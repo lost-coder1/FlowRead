@@ -1078,7 +1078,12 @@ is current.**
   was a correctness fix, not housekeeping**: the hosted copy still described an accessibility
   service the app no longer uses and called usage access *optional* when §8.4 now makes it required,
   so it went false the moment the swap merged. A permissions change is therefore a policy change —
-  the two travel together exactly as §8.6's allowlist does.
+  the two travel together exactly as §8.6's allowlist does. **Published 2026-11-30 and verified by
+  fetching the live page back byte-identical** to `privacy_policy.html`, against the hosted file and
+  not the commit. **Verified from the artifact, not the config:** versionCode 49, versionName
+  1.5.10, targetSdk 36, `jar verified`, **no `application-debuggable`**, and the permission set is
+  now `SYSTEM_ALERT_WINDOW` · `PACKAGE_USAGE_STATS` · `FOREGROUND_SERVICE_SPECIAL_USE` ·
+  `RECEIVE_BOOT_COMPLETED`, with no accessibility permission and no `SCHEDULE_EXACT_ALARM` (§17).
 - **The listing's art is uploaded** (16.10): 8 screenshots and the 1024×500 feature graphic, built
   by `scripts/store-art/build.py`. The promo video is four cuts, English and Hindi in both
   orientations (§27).
