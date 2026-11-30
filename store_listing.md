@@ -1,6 +1,6 @@
 # FlowRead — Play Store Listing (Task 16.10)
 
-> **Status:** draft, 2026-11-02. English copy ready for review. **Hindi not written** — owner
+> **Status:** draft, 2026-11-28. English copy ready for review. **Hindi not written** — owner
 > supplies per `Claude.md` §17.
 >
 > Written on the **habit framing** (§0.1). The Phase 15 speed-reading drafts underperformed with a
@@ -9,8 +9,8 @@
 > **Character limits are hard.** Play rejects over-length fields silently in the editor.
 > Title ≤ 30 · Short description ≤ 80 · Full description ≤ 4000.
 >
-> **Measured, not estimated:** title 28/30, short 71/80, full **3891/4000** (109 characters of
-> headroom, after the book-drops line was cut on 2026-11-02).
+> **Measured, not estimated:** title 28/30, short 71/80, full **3958/4000** (42 characters of
+> headroom, after the book-drops line was restored on 2026-11-28).
 
 ---
 
@@ -62,22 +62,22 @@ Alternates:
 You already want to read more. The problem is never the wanting — it's that the feed is one tap
 closer than the book.
 
-FlowRead sits in that gap. You pick the apps that tend to eat your time. When you open one,
-FlowRead offers you a page or two first. Read them and the app opens. Don't want to? Tap
-"Continue anyway" and it opens immediately.
+FlowRead sits in that gap. You pick the apps that eat your time. When you open one, FlowRead
+offers you a page or two first. Read them and the app opens. Don't want to? Tap "Continue
+anyway" and it opens immediately.
 
 That escape hatch is on every single nudge, always visible, never behind a timer. FlowRead is not
 an app blocker and will never pretend to be one. Nothing is locked, nothing is punished, and
-skipping costs you nothing — no broken streak, no guilt screen.
+skipping costs nothing — no broken streak, no guilt screen.
 
 
 SOMETHING TO READ, ALREADY ON YOUR PHONE
 
-88 complete books, free and legal — public domain and officially free titles, including Hindi
+150 complete books, free and legal — public domain and officially free titles, including Hindi
 ones. Ambedkar, Phule, Tagore, Austen, Tolstoy, Marcus Aurelius. Download once and the book is
 yours offline forever.
 
-So the nudge never drops you on an empty import screen. There is always something to read.
+So the nudge never drops you on an empty screen. There is always something to read.
 
 
 READ THE WAY THAT SUITS YOU
@@ -85,23 +85,22 @@ READ THE WAY THAT SUITS YOU
 Five reading modes, switch between them mid-book without losing your place:
 
 • Page — clean, swipeable pages, like a normal book
-• Focus — the first part of each word bolded to pull your eye along
+• Focus — the first part of each word bolded, to pull your eye along
 • Scroll — a steady, hands-free crawl at your own speed
 • RSVP — one word at a time, in a fixed spot, so your eyes never move
-• Chunk — a few words at a time, for when one at a time is too slow
+• Chunk — a few words at a time, when one is too slow
 
 Reading faster is there if you want it. It is no longer the point.
 
 
 YOUR OWN FILES TOO
 
-Open PDF, DOCX and TXT files from your device. FlowRead strips out the page numbers, headers and
-footers so you read the text, not the furniture. Tables, images and equations become tappable
-placeholders instead of garbled lines.
+Open your own PDF, DOCX and TXT files. FlowRead strips out page numbers, headers and footers so
+you read the text, not the furniture, and turns tables, images and equations into tappable
+placeholders.
 
-Jump between speed reading and the original page at any point and keep your exact position. Tap
-any word for a definition from an offline dictionary. Scanned pages can be read on-device with
-OCR, in English and Hindi.
+Jump between speed reading and the original page any time, keeping your place. Tap any word
+for an offline dictionary definition.
 
 Full Hindi interface, not just Hindi books.
 
@@ -111,42 +110,48 @@ PRIVATE BECAUSE OF HOW IT IS BUILT
 No account. No sign-up. No email. Open the app and start reading.
 
 Your files are opened and processed on your phone. They are never uploaded, never sent to us, and
-never seen by anyone else. That is not a promise about our intentions — there is simply no server
-for them to go to.
+never seen by anyone else. That is not a promise about our intentions — there is no server for
+them to go to.
 
-FlowRead sends a small number of anonymous counts so we know which features are used. No
-identifier of any kind, nothing about what you read, and you can turn it off in Settings.
+FlowRead sends a few anonymous counts so we know which features are used. No identifier of any
+kind, nothing about what you read, and you can turn it off in Settings.
 
 
 WHAT IT COSTS
 
-Free, with no ads and no time limit: every reading mode, the whole book library, your own files,
-the dictionary, and reading nudges for one app.
+Free, with no ads and no time limit: all five reading modes, the whole 150-book library, your own
+PDFs, the offline dictionary, highlights and saved words, and reading nudges for one app.
 
-A one-time purchase unlocks everything in the app, permanently, with no subscription. It is a
-real option and it is not going away.
+One purchase opens the rest. You choose how to pay, not what you get:
 
-FlowRead Plus, monthly or yearly, adds nudge scheduling and stricter nudges if the gentle one
-isn't enough. Cancel any time in Google Play — one tap, no retention screen.
+• A new curated book every month — yours to keep, even if you cancel
+• Nudge as many apps as you like
+• DOCX, TXT and the URL reader
+• OCR for scanned PDFs, English and Hindi, on-device
+• Dashboard, themes and reading fonts
+
+Lifetime is one payment, yours forever, no subscription. FlowRead Plus is the same thing paid
+monthly or yearly — every plan unlocks exactly these, only the billing period changes. Cancel any
+time in Google Play: one tap, no retention screen.
 
 
 ABOUT THE PERMISSIONS
 
-Reading nudges need Android's accessibility service to notice when one of your chosen apps opens.
-FlowRead asks for the narrowest form of it: it cannot read your screen — that ability is switched
-off in the service's own configuration, not just unused — and Android only tells it about the apps
-you picked yourself. Nothing it sees is stored, logged or sent anywhere.
+Reading nudges need Android's accessibility service to notice when a chosen app opens. FlowRead
+asks for the narrowest form of it: it cannot read your screen — that ability is switched off in
+the service's own configuration, not just unused — and Android only tells it about the apps you
+picked yourself. Nothing it sees is stored, logged or sent anywhere.
 
-Usage access is optional and makes the timing more accurate. Declining it keeps nudges working.
+Usage access is optional and improves the timing. Declining it keeps nudges working.
 
-Nudges are entirely optional. Skip the setup and FlowRead is simply a good offline reader.
+Nudges are optional. Skip the setup and FlowRead is simply a good offline reader.
 
 
 HONESTLY, THE LIMITS
 
 • Downloading a book needs internet once. Reading never does.
 • DRM-locked files (Kindle, Adobe Digital Editions) cannot be opened. No app can.
-• Two-column academic papers can read out of order in the word-by-word modes.
+• Two-column papers can read out of order in word-by-word modes.
 • Handwriting is not reliably recognised.
 • Reading nudges are Android-only and need permissions you grant yourself.
 
@@ -182,7 +187,7 @@ their own, so the nudge is first and the reader is not.
 | # | Shot | Caption to burn in | Why here |
 |---|---|---|---|
 | 1 | The nudge screen, with **"Continue anyway" clearly visible** | *A gentle nudge. Never a wall.* | This is the product and the differentiator. The escape hatch being visible in the screenshot is also what stops hard-blocker users installing and one-starring (§9.1). |
-| 2 | Free Books catalogue, scrolled to show real titles | *88 free books. Yours offline.* | Answers "what would I even read?" immediately — the objection that kills a reading app at install. |
+| 2 | Free Books catalogue, scrolled to show real titles | *150 free books. Yours offline.* | Answers "what would I even read?" immediately — the objection that kills a reading app at install. |
 | 3 | Page mode reading a real book | *Read like a book.* | Proves it is a genuine reader, not a utility wrapped around a blocker. |
 | 4 | Home screen: in-progress book on top, streak visible | *The habit, building.* | The retention loop, and the only shot that shows progress over time. |
 | 5 | Settings → reading nudge, app picker and the off switch in frame | *You pick the apps. You can stop any time.* | Pre-empts the trust objection an accessibility-service app has to clear, and shows the control is one tap. |
@@ -205,12 +210,37 @@ to ₹4,999 (§4) — hardcoding it means a listing edit later.
 an app blocker, and burying it would attract exactly the users who want a blocker and will leave a
 one-star review when they find out it isn't.
 
+**The cost block names the paid benefits, and they are the paywall's own list.** `What it costs`
+mirrors `paywall.unified.feature1-4` plus the drops line, so the listing and the in-app paywall
+cannot drift: DOCX/TXT/URL · OCR · unlimited nudge apps · dashboard, themes, fonts · a book a
+month. A listing that says only "unlocks everything" names no benefit at all, and the reader
+deciding whether to pay is the one person who needs them named.
+
+**The free line says "your own PDFs", not "your own files".** DOCX, TXT, the URL reader and OCR
+are all Pro (§3, §22 rule 5), so "your own files" overclaimed the free tier — the kind of
+confident wrong statement §1.5 treats as a silent failure, and a one-star review when a free
+user's DOCX hits a paywall.
+
+**The cost block says every plan unlocks the same features.** That is what
+`paywall.plan.sub_extra` already tells users in-app, and §3's accepted gap says it plainly: the
+subscription has no recurring exclusive, so monthly, yearly and lifetime differ only in billing
+period. Do not write listing copy implying the subscription is a richer tier until it genuinely
+has one. Subscription terms stay disclosed either way — Play requires it.
+
 **"No analytics" is not claimed anywhere.** It was in the old policy and it stopped being true.
 
-**The monthly book drops are not mentioned** — **cut 2026-11-02**, because 16.4 is not built and
-§4 already records that the subscription carries no recurring value at launch. In the app that is
-an accepted gap; in a listing it is a promise made to someone before they pay, which is a
-different thing. **Put the line back when 16.4 ships, not before.**
+**The monthly book drops are mentioned — restored 2026-11-28**, because 16.4 shipped and the
+drops are live (two choices in the first month). The line had been cut on 2026-11-02 while the
+feature was unbuilt, since promising unshipped content to someone before they pay is the dark
+pattern §1.3 forbids.
+
+**The line names no count, deliberately — "a new curated book arrives every month".** §12 forbids
+hardcoding a drop count in app copy (derive it from `dropChoices.length` or omit it), and §27
+makes the same point about the promo: a listing is the one place a wrong number cannot be
+corrected without a resubmit. "One book a month" stays true at two choices, at three, at ten.
+
+**It also states the book survives cancellation**, which §12 explicitly permits the benefit copy
+to say — a claimed book is the reader's for good.
 
 ## Hindi (§17)
 

@@ -1,0 +1,35 @@
+<en-US>
+• The reading nudge now works from usage access alone — Android's accessibility service is no longer used.
+• That fixes payment apps refusing to run while FlowRead was installed.
+• Settings now shows whether the reading watch is running, and can restart it.
+• If your phone stops the watch, FlowRead tells you instead of going quiet.
+• Nudges fire every time you open a chosen app, and the next one follows your own interval.
+</en-US>
+<de-DE>
+• Der Lese-Nudge braucht nur noch Nutzungszugriff — der Android-Bedienungshilfedienst entfällt.
+• Das behebt Zahlungs-Apps, die mit installiertem FlowRead den Dienst verweigerten.
+• Die Einstellungen zeigen jetzt, ob die Lese-Überwachung läuft, und starten sie neu.
+• Stoppt dein Handy sie, sagt FlowRead es dir, statt still zu bleiben.
+• Nudges kommen bei jedem Öffnen, der nächste nach deinem eigenen Intervall.
+</de-DE>
+<es-ES>
+• El aviso de lectura ya solo usa el acceso de uso: el servicio de accesibilidad de Android queda atrás.
+• Esto corrige las apps de pago que se negaban a funcionar con FlowRead instalado.
+• Ajustes ya muestra si la vigilancia de lectura está activa, y puede reiniciarla.
+• Si tu móvil la detiene, FlowRead te avisa en vez de quedarse callado.
+• Los avisos salen cada vez que abres una app elegida, según tu propio intervalo.
+</es-ES>
+<pt-BR>
+• O aviso de leitura agora usa só o acesso de uso — o serviço de acessibilidade do Android saiu.
+• Isso corrige apps de pagamento que se recusavam a funcionar com o FlowRead instalado.
+• Ajustes agora mostram se o monitor de leitura está ativo, e podem reiniciá-lo.
+• Se o celular parar o monitor, o FlowRead avisa em vez de ficar em silêncio.
+• Os avisos saem toda vez que você abre um app escolhido, no seu próprio intervalo.
+</pt-BR>
+<ja-JP>
+• 読書ナッジは利用状況へのアクセスだけで動くようになり、ユーザー補助サービスは使いません。
+• これにより、FlowRead を入れていると決済アプリが動かなくなる問題が直りました。
+• 設定に読書ウォッチの稼働状況が表示され、再起動もできます。
+• 端末がウォッチを止めた場合、黙ったままにせずお知らせします。
+• 選んだアプリを開くたびにナッジが出て、次は自分で決めた間隔で届きます。
+</ja-JP>

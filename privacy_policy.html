@@ -13,7 +13,7 @@
 </head>
 <body>
   <h1>FlowRead — Privacy Policy</h1>
-  <p><strong>Last updated: 24 November 2026</strong></p>
+  <p><strong>Last updated: 30 November 2026</strong></p>
 
   <h2>Overview</h2>
   <p>FlowRead has no accounts, no sign-up, and no login. We never ask for your name, email address,
@@ -130,32 +130,39 @@
   <p>To list the apps you can choose for reading reminders, FlowRead reads only the names of apps
   that have a launcher icon. It does not request permission to see your full list of installed apps.</p>
 
-  <h2>Accessibility service</h2>
+  <h2>Reading reminders, and the usage access they need</h2>
   <p>FlowRead includes an optional reading-reminder feature. If you turn it on, you choose which apps
-  you want to be reminded in — for example a social media app you want to scroll less. To notice when
-  one of those apps opens, FlowRead uses Android's accessibility service.</p>
-  <p>The service is deliberately built with the narrowest possible access:</p>
+  you want to be reminded in &mdash; for example a social media app you want to scroll less. To notice
+  when one of those apps opens, FlowRead needs Android&rsquo;s <strong>usage access</strong>
+  permission.</p>
+  <p>This permission is <strong>required for the reminder feature</strong>. If you do not grant it,
+  the feature does not work at all, and FlowRead says so rather than running in a reduced mode. The
+  rest of the app &mdash; reading your own files, the library, the dictionary, every reading mode
+  &mdash; works fully without it.</p>
+  <p>What FlowRead does with it is deliberately the narrowest thing the permission allows:</p>
   <ul>
-    <li><strong>It cannot read anything on your screen.</strong> The ability to read screen content is
-    switched off in the service's own configuration, so it is not something FlowRead could choose to
-    do. It never sees your messages, your passwords, what you type, or what you browse.</li>
-    <li>It is told only about the apps you picked yourself. Android is given that list and sends
-    FlowRead nothing about any other app.</li>
-    <li>All it receives is that one of your chosen apps has come to the front. That information is
-    used immediately to decide whether to offer you a page, and is never stored, never logged, and
-    never transmitted.</li>
+    <li><strong>It reads only which app is currently in the foreground.</strong> It cannot read
+    anything on your screen. This is not a setting FlowRead chose &mdash; the Android interface it
+    uses simply does not offer screen content. It never sees your messages, your passwords, what you
+    type, or what you browse.</li>
+    <li>The name of the app in front is compared against the list you picked yourself and then
+    discarded. It is <strong>never stored, never logged, and never transmitted</strong> &mdash;
+    including for apps that are not on your list.</li>
+    <li>It is also used to confirm you are still in the app before showing a reminder, so FlowRead
+    does not interrupt you about an app you have already left, and to show you how long you have
+    spent in that app today. Both are read at the moment they are needed and immediately
+    discarded.</li>
   </ul>
-  <p>The feature is off until you turn it on, and you can turn it off at any time in FlowRead's
-  settings or in Android's accessibility settings. FlowRead does not use the accessibility service for
-  any purpose other than this feature.</p>
-
-  <h2>Usage access (optional)</h2>
-  <p>If you grant usage access, FlowRead uses it for two things: to confirm you are still in the app
-  before showing a reminder, so it does not interrupt you about an app you have already left, and to
-  show you how long you have spent in that app today. This is read at the moment it is needed and
-  immediately discarded. It is never stored or transmitted.</p>
-  <p>This permission is optional. Declining it does not disable reading reminders; it only makes them
-  slightly less precise, and FlowRead explains the difference in settings.</p>
+  <p>While the feature is switched on and you have at least one app chosen, FlowRead runs a
+  background service so it can notice those apps opening. Android requires this service to show a
+  notification, and FlowRead does not make that notification permanent &mdash; you may dismiss it.
+  <strong>The service stops itself</strong> when you switch the feature off or remove your last
+  chosen app, and its notification goes with it.</p>
+  <p>Showing a reminder over another app also requires Android&rsquo;s &ldquo;display over other
+  apps&rdquo; permission. FlowRead draws over another app only at the moment it offers you a page.</p>
+  <p>The feature is off until you turn it on, and you can turn it off at any time in FlowRead&rsquo;s
+  settings, or withdraw usage access in Android&rsquo;s settings. FlowRead does not use either
+  permission for any purpose other than this feature.</p>
 
   <h2>Children</h2>
   <p>FlowRead does not knowingly collect any data from anyone, including children.</p>

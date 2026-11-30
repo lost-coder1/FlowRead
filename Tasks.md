@@ -8,12 +8,17 @@ decision taken. Completed work and resolved device findings live in
 **[Tasks-archive.md](Tasks-archive.md)**. The split rule: anything that would change a future
 decision stays here or in `Claude.md`; a record of an action already taken goes to the archive.
 
-**Last updated:** 2026-11-30 — **16.38 built, device-verified and pushed on `nudge-usagestats-backend`
-(`075f0fa`), not merged.** FlowRead's `AccessibilityService` makes Google Pay refuse UPI payments;
-detection is now a `specialUse` foreground service over `UsageStatsManager`, and §8.4, §8.3, §8.2
-rule 8, §9 and §2 were amended before the code. **Two things gate the release and neither is
-code:** the Play Console `specialUse` declaration (16.39, roughly a coin flip) and an overnight OEM
-survival test on a battery-managing phone. Hindi for ~18 new strings is drafted, not signed off.
+**Last updated:** 2026-11-30 — **16.38 merged to `master` (`4dd1347`), and 1.5.10 / versionCode 49
+is the release that carries it.** FlowRead's `AccessibilityService` makes Google Pay refuse UPI
+payments; detection is now a `specialUse` foreground service over `UsageStatsManager`, and §8.4,
+§8.3, §8.2 rule 8, §9 and §2 were amended before the code. **Hindi for the ~18 new strings is
+signed off** (owner, 2026-11-30). **16.39's demo video is built** (`9b24799`) — see that task.
+**The privacy policy had to be rewritten and re-published with this release**: the hosted copy
+described an accessibility service the app no longer uses and called usage access optional when it
+is now required, so it was false the moment 16.38 merged. **Still gating, and neither is code:**
+the Play Console `specialUse` declaration itself (16.39, roughly a coin flip) and an overnight OEM
+survival test on a battery-managing phone — the latter is a *watch item on the release*, not a
+blocker, since §8.4 already treats a dead service as an expected state the app must report.
 **Also open from the same run:** Project Gutenberg returned 503 site-wide maintenance on
 2026-11-30, and since **127 of the 150 catalogue entries point at `gutenberg.org`**, most of the
 free library could not be downloaded; the app's mirror fallback worked but `gutenberg.pglaf.org`

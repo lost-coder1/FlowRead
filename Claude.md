@@ -1068,9 +1068,17 @@ is current.**
 - **Device verification is current as of 2026-11-23** (owner). The branches that were outstanding —
   `nudge-book-selection-fix`, `reader-type-preset`, `feature-discovery-tips`, `paywall-placements` —
   are verified, along with the nudge gate's page counting and the session recorder.
-- **Hindi is signed off as of 2026-11-23** (owner), including the 38 investment keys and the 16.1 /
-  16.3 strings. Signed off **provisionally — revisit on user feedback**, which is a copy judgement
-  and not a licence to let a key go missing: §16 still means an absent key renders raw.
+- **Hindi is signed off as of 2026-11-30** (owner) — the 38 investment keys, the 16.1 / 16.3
+  strings, and the ~18 usage-access strings 16.38 added. Signed off **provisionally — revisit on
+  user feedback**, which is a copy judgement and not a licence to let a key go missing: §16 still
+  means an absent key renders raw.
+- **1.5.10 / versionCode 49 is the release carrying 16.38's detection swap** (2026-11-30, `master`).
+  Notes in `release-notes-1.5.10.txt`, measured against Play's 500-character limit per locale before
+  writing rather than after. **The privacy policy was rewritten and re-published with it, and that
+  was a correctness fix, not housekeeping**: the hosted copy still described an accessibility
+  service the app no longer uses and called usage access *optional* when §8.4 now makes it required,
+  so it went false the moment the swap merged. A permissions change is therefore a policy change —
+  the two travel together exactly as §8.6's allowlist does.
 - **The listing's art is uploaded** (16.10): 8 screenshots and the 1024×500 feature graphic, built
   by `scripts/store-art/build.py`. The promo video is four cuts, English and Hindi in both
   orientations (§27).
