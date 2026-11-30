@@ -56,26 +56,59 @@ Subtype property value: `habit_interception_app_foreground_detection`
 
 ---
 
-## 2. Demo video script (Play requires one)
+## 2. Demo video — recorded and rendered 2026-11-30
 
-Target length 45–60s, screen recording, no narration needed — captions carry it.
-Record on a device in English; §27's Hindi footage debt does not apply, this is not a promo.
+**File:** `video/out/fgs-demo.mp4` (1080x2340, 97s, silent). **Source capture:**
+`video/public/clips/fgs/demo.mp4`. **Composition:** `FgsDemo` in `video/src/flowread/FgsDemo.tsx`.
 
-1. **0–8s** — FlowRead Settings → Nudge. Show the feature toggle **off**. Pull down the
-   notification shade: **no FlowRead notification**. Caption: *"Nudge off — no service running."*
-2. **8–18s** — Turn the nudge on. Tap "Choose apps", select Instagram. Caption: *"The user
-   nominates their own distracting app."*
-3. **18–26s** — The usage-access disclosure screen, then Settings → Usage access → FlowRead →
-   grant. Caption: *"FlowRead explains what it needs before asking."*
-4. **26–32s** — Shade again: the FlowRead notification is now present and reads its calm copy.
-   Caption: *"The service starts only once a target app is chosen."*
-5. **32–45s** — Open Instagram, scroll. The nudge screen appears. Show **both** buttons: "Start
-   reading" and "Continue to Instagram anyway". Caption: *"A prompt, never a block — always one
-   tap to continue."* (§8.1 — the escape hatch must be legible in frame, per §27 rule 2.)
-6. **45–55s** — Back to Settings, remove the last target app. Shade: **notification gone**.
-   Caption: *"Remove the last app and the service stops."*
+Shot on the owner's Galaxy S23 FE (Android 16) against the real build. Deliberately **not** a cut
+of Section 27's store promo, and that promo cannot stand in for it: the promo footage predates this
+change, so there is no foreground-service notification anywhere in it, and that notification is the
+single thing the reviewer most needs to see.
 
-Beat 6 is the one that matters to a reviewer and it is the one we would be tempted to cut.
+Three rules, each the opposite of the promo's:
+- **Portrait, full frame, unscaled.** Letterboxing into the promo's 1920x1080 would shrink the phone
+  UI to a third of the frame, and notification text has to stay readable.
+- **Silent.** A reviewer may watch muted, so nothing audible is load-bearing.
+- **Captions get their own band below the footage, never over it.** The bottom of the phone screen
+  is where "Continue to Chrome anyway" lives, and Section 27 rule 2 exists because a caption
+  claiming choice over footage that hid the escape hatch is worse than no video. Each caption is
+  also timed to land *after* the thing it describes is on screen.
+
+**What the video shows, in order:**
+1. Settings, nudge section: the chosen app, **Usage access: On**, **Display over other apps: On**,
+   **Reading watch: Running**. The service is the user's own configuration, made visible.
+2. The notification drawer, with the service's own words: *"Watching for the apps you chose --
+   FlowRead sees only which app is open. Tap to change this."*
+3. The chosen app is opened. The nudge appears, with **Start reading** and **Continue to [App]
+   anyway** both fully in frame, and the honest *"Nudge 1 of 3 today"* line beneath them.
+4. In Settings the feature is switched off. The section collapses.
+5. The drawer again: **the notification is gone.** The service stopped itself.
+6. Switched back on: **Reading watch: Running** returns.
+
+**Beat 5 is the one the reviewer is actually scoring.** "Does not run when it has nothing to do" is
+the criterion we claim and the only one of the five provable on camera. The original script removed
+the last target app; the recorded cut uses the feature toggle, which exercises the same `stopSelf()`
+path through `FlowReadNudgeService.sync()` and is unambiguous on screen.
+
+### Capturing it again, if it is ever needed
+
+Three things cost real time and are worth not rediscovering:
+
+- **The target app must have no personal content.** The first capture nudged off Reddit and caught
+  a real feed, a real incoming call with the caller's name and photo, and a bank notification
+  carrying a payment amount. A Play submission publishes all of that. The shipped cut nudges off
+  **Chrome, parked on FlowRead's own privacy-policy page**. Section 27 rule 4 already says the feed
+  is drawn, never recorded; this is the same rule one step further out.
+- **Clear the notification drawer immediately before each shade beat, and re-post ours after.**
+  Section 8.4 forbids `setOngoing(true)`, so a Clear takes FlowRead's notification too and
+  `NudgeFeature.restartWatch()` is what brings it back. Samsung also collapses low-importance
+  notifications under "N more notifications", which has to be tapped open or the beat shows nothing.
+- **Drive the device with pre-measured coordinates, not a live bridge.** The WebView's content is
+  not in the accessibility tree, so elements can only be located through the Chrome DevTools
+  endpoint -- and each such call costs ~10s over wireless debugging. Timing captions to a script's
+  sleeps drifted the first attempt to 465s against a 120s recording limit. Position the screen with
+  one DevTools call *before* the recording starts, then use `adb shell input tap` alone during it.
 
 ---
 

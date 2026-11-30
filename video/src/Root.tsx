@@ -3,6 +3,7 @@ import "./flowread/fonts";
 import { Promo, TOTAL_FRAMES } from "./flowread/Promo";
 import { PromoVertical, V_WIDTH, V_HEIGHT } from "./flowread/PromoVertical";
 import { FPS, WIDTH, HEIGHT } from "./flowread/theme";
+import { FgsDemo, W as FGS_W, H as FGS_H, TOTAL_FRAMES as FGS_FRAMES } from "./flowread/FgsDemo";
 import { Locale } from "./flowread/strings";
 
 /* Four renders off two compositions: the orientation is layout, the locale is
@@ -28,5 +29,18 @@ export const RemotionRoot: React.FC = () => (
         defaultProps={{ locale }}
       />
     ))}
+
+    {/* The Play Console demo for the specialUse foreground service
+        declaration. Not a cut of the promo and not derived from it: a reviewer
+        needs the notification drawer legible, so this one is portrait, full
+        frame, silent and plainly captioned. See FgsDemo.tsx. */}
+    <Composition
+      id="FgsDemo"
+      component={FgsDemo}
+      durationInFrames={FGS_FRAMES}
+      fps={FPS}
+      width={FGS_W}
+      height={FGS_H}
+    />
   </>
 );
