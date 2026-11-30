@@ -86,8 +86,11 @@ final class NudgeGate {
      *
      * Much shorter in "every open" mode: a minute there means the very next
      * open — the thing the user explicitly asked to be nudged on — is swallowed.
+     *
+     * The general 60s arm was the one the removed "Nth open" trigger landed on;
+     * with that gone every nudge is raised by either the open or the threshold,
+     * so only the two named graces remain (Claude.md 9.3).
      */
-    private static final long NUDGE_SHOWN_GRACE_MS = 60_000L;
     private static final long NUDGE_SHOWN_GRACE_EVERY_OPEN_MS = 10_000L;
 
     /**
@@ -385,26 +388,42 @@ final class NudgeGate {
     /**
      * Whether a package is the one the user is looking at right now.
      *
-     * The accessibility service is told only about the user's own picks, so it
-     * never learns that they left — it would happily raise a nudge about an app
-     * closed ten minutes ago. The last resume in the usage-event log settles it.
+     * Still asked separately from the poll's own reading, because a nudge must
+     * never be raised about an app the user has already left -- the gate is
+     * reached from more than one path and only this answers "are they still
+     * there". See currentForegroundPackage for the scope rules.
+     */
+    static boolean isForeground(Context ctx, String pkg) {
+        if (pkg == null) return false;
+        return pkg.equals(currentForegroundPackage(ctx));
+    }
+
+    /**
+     * The package most recently resumed, or null if that cannot be determined.
      *
-     * This reads the name of whichever app resumed most recently, which may be
-     * an app the user never selected. It is compared and discarded: nothing is
-     * stored, logged or sent, and the accessibility service's own package filter
-     * is untouched. Logged against Claude.md 9.4a as a deliberate, scoped use of
-     * a permission the user granted separately and explicitly.
+     * Since Claude.md 9.4's swap away from the accessibility service this is the
+     * *only* detection input the app has: FlowReadNudgeService polls it, and
+     * everything downstream -- the open count, the sitting, the timed check --
+     * is derived from the answer. It was previously a confirmation step layered
+     * on top of accessibility events, which is why it used to be allowed to fail
+     * quietly.
+     *
+     * Scope (Claude.md 1.4, 9.4): this names whatever app is in front, including
+     * apps the user never selected. The system used to filter to the user's picks
+     * before we saw anything and no longer does, so the filtering is ours: every
+     * caller compares against the target list and discards. The value is never
+     * stored, logged or sent.
      */
     @SuppressWarnings("deprecation")
-    static boolean isForeground(Context ctx, String pkg) {
-        if (pkg == null || !hasUsageAccess(ctx)) return false;
+    static String currentForegroundPackage(Context ctx) {
+        if (!hasUsageAccess(ctx)) return null;
         try {
             UsageStatsManager usm =
                     (UsageStatsManager) ctx.getSystemService(Context.USAGE_STATS_SERVICE);
-            if (usm == null) return false;
+            if (usm == null) return null;
             long now = System.currentTimeMillis();
             UsageEvents events = usm.queryEvents(now - FOREGROUND_LOOKBACK_MS, now);
-            if (events == null) return false;
+            if (events == null) return null;
             final int resumed = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
                     ? UsageEvents.Event.ACTIVITY_RESUMED
                     : UsageEvents.Event.MOVE_TO_FOREGROUND;
@@ -414,49 +433,27 @@ final class NudgeGate {
                 events.getNextEvent(e);
                 if (e.getEventType() == resumed) last = e.getPackageName();
             }
-            /* "Could not tell" and "they left" both have to answer no, but they
-               are different failures and only one of them is normal. An empty
-               event stream means the query is not working on this device, and a
-               silent no would look identical to a working feature nobody is
-               tripping (Claude.md 1.5). One line, at the only moment it matters. */
+            /* "Could not tell" and "nobody is in front" are different failures and
+               only one of them is normal. An empty stream means the query is not
+               working on this device -- which, now that this is the only input,
+               means the whole feature is dead rather than degraded. One line, at
+               the only moment it matters (Claude.md 1.5). */
             if (last == null) {
-                Log.d(TAG, "foreground check inconclusive: no resume events in the window");
-                return false;
+                Log.d(TAG, "foreground read inconclusive: no resume events in the window");
             }
-            return pkg.equals(last);
+            return last;
         } catch (Exception e) {
-            return false;
+            return null;
         }
     }
 
-    /**
-     * How long until this app could next produce a nudge from inside a session,
-     * or -1 when no timed check is worth scheduling at all.
-     *
-     * Only the minutes threshold can be crossed while the user sits still —
-     * "every open" needs an open and the opens fallback needs a new session — so
-     * everything else returns -1 rather than waking up for nothing.
+    /* nextCheckDelayMs() was removed on 2026-11-30. It computed how long the
+     * service could sleep before the threshold came due, and that sleep is the
+     * defect described on POLL_INTERVAL_MS in FlowReadNudgeService: a poll that
+     * stops looking cannot see an open. The cadence is fixed now and nothing
+     * asks this question, so the method went with the design that needed it
+     * rather than being left to look load-bearing.
      */
-    static long nextCheckDelayMs(Context ctx, String pkg) {
-        SharedPreferences p = prefs(ctx);
-        if (!isEnabled(p) || !isTarget(p, pkg)) return -1;
-        String modes = p.getString(KEY_TRIGGER_MODE, MODE_THRESHOLD);
-        if (!modes.contains(MODE_THRESHOLD)) return -1;
-        /* The check has to prove the user is still in the app before it fires,
-           and isForeground is the only thing that can prove it. Without usage
-           access there is no proof, and a timer that nudges anyway is the ambush
-           N19 was about. The threshold still works on navigation events, which
-           are proof of presence in themselves. */
-        if (!hasUsageAccess(ctx)) return -1;
-        JSONObject app = appState(loadState(p), pkg);
-        if (app.optInt("nudges", 0) >= intPref(p, KEY_DAILY_CAP, DEFAULT_DAILY_CAP)) return -1;
-        if (!modes.contains(MODE_EVERY_OPEN) && app.optInt("dismissals", 0)
-                >= intPref(p, KEY_BACKOFF_DISMISSALS, DEFAULT_BACKOFF_DISMISSALS)) return -1;
-        long untilThreshold = Math.max(0L, intPref(p, KEY_MIN_MINUTES, DEFAULT_MIN_MINUTES)
-                - sessionMinutes(app)) * 60_000L;
-        long untilFree = Math.max(0L, app.optLong("suppressUntil", 0L) - System.currentTimeMillis());
-        return Math.max(untilThreshold, untilFree);
-    }
 
     static Decision decide(Context ctx, String pkg) {
         return decide(ctx, pkg, false);
@@ -467,9 +464,21 @@ final class NudgeGate {
      * check for the user who is sitting still. Says whether this moment should
      * produce a nudge, along with the figures the decision was made on.
      *
-     * fromTimer events are not user actions: they must not touch lastSeen and
-     * must not count as an open, or a long sitting would inflate the open count
-     * it is standing in for.
+     * fromTimer events are not user actions: they must not count as an open, or
+     * a long sitting would inflate the open count.
+     *
+     * They DO refresh lastSeen, which reverses what this said before 2026-11-30,
+     * and the reason is the detection swap (Claude.md 9.3). lastSeen is what
+     * decides whether a later return is the same sitting or a new open, and
+     * under the accessibility build it was refreshed constantly by the window
+     * events a user generates while navigating. The poll produces no such
+     * events: a user who opens one feed and scrolls it for ten minutes would
+     * leave lastSeen stranded at minute zero, so glancing at a notification and
+     * coming straight back would read as a brand-new open, reset the sitting
+     * and burn one off the count -- destroying the threshold trigger for the
+     * exact user it exists for. A poll that found the app in front is stronger
+     * proof of presence than a window event ever was, so it is allowed to say
+     * so.
      */
     static Decision decide(Context ctx, String pkg, boolean fromTimer) {
         SharedPreferences p = prefs(ctx);
@@ -486,13 +495,33 @@ final class NudgeGate {
             if (!fromTimer) {
                 long lastSeen = app.optLong("lastSeen", 0L);
                 newOpen = now - lastSeen > SESSION_GAP_MS;
-                app.put("lastSeen", now);
                 if (newOpen) {
                     app.put("opens", app.optInt("opens", 0) + 1);
                     anchorSession(app);
                 }
-                saveState(p, state);
             }
+            /* Unconditional, including from the timer -- see the note above.
+               Every path that reaches here has just confirmed this app is in
+               front, so saying "last seen now" is simply true. */
+            app.put("lastSeen", now);
+
+            /* A sitting with no start never accumulates (owner-reported defect,
+               2026-11-30). sessionMinutes() answers 0 for sessionStart <= 0, and
+               only anchorSession writes one -- which until now happened solely
+               on a new open. So a record with no sessionStart, which is what
+               Reset and a fresh day both produce, could sit at zero minutes
+               forever: the threshold never came due, and because the poll kept
+               finding the same app in front it never counted a new open either,
+               so nothing ever anchored it. Both triggers died silently for that
+               app, permanently, which is the failure 1.5 exists to prevent.
+
+               Anchoring here closes it: we have just confirmed the user is in
+               the app, so if no sitting is running, one starts now. It cannot
+               disturb a live sitting, because a live one has a start. */
+            if (app.optLong("sessionStart", 0L) <= 0L) {
+                anchorSession(app);
+            }
+            saveState(p, state);
 
             /* Suppressed: the user either just unlocked this app by reading, or
                just chose to continue anyway. Either way, leave them alone. */
@@ -539,14 +568,14 @@ final class NudgeGate {
                and neither has anything to say about the other's moment. */
             boolean overMinutes = threshold && !newOpen
                     && minutes >= intPref(p, KEY_MIN_MINUTES, DEFAULT_MIN_MINUTES);
-            /* Kept as the open-time half of the same toggle when usage access is
-               denied: the wall clock can time a sitting the user is navigating
-               around in, but nothing can confirm they are still there when they
-               are not, so an ungranted setup still needs something that fires on
-               an open. An open count only moves when a session starts. */
-            boolean overOpens = threshold && newOpen && !hasUsageAccess(ctx)
-                    && opens >= intPref(p, KEY_MIN_OPENS, DEFAULT_MIN_OPENS);
-            if (!overEveryOpen && !overMinutes && !overOpens) {
+            /* The "Nth open today" fallback was removed on 2026-11-30 with the
+               swap to usage-stats detection (Claude.md 9.3). It existed for the
+               user who had granted accessibility but not usage access, and that
+               combination can no longer occur: usage access is the only input,
+               so without it there is no service running to reach this code at
+               all. The branch was unreachable, and an unreachable branch is a
+               lie about how the gate works. */
+            if (!overEveryOpen && !overMinutes) {
                 return no("no trigger met (modes=" + modes + ", fromTimer=" + fromTimer
                         + ", newOpen=" + newOpen
                         + ", minutes=" + minutes + ", opens=" + opens + ")", pkg);
@@ -562,14 +591,9 @@ final class NudgeGate {
                and wrong for an open: with both toggles on it swallowed the next
                open for five minutes, which is the one thing that mode promises
                not to do, and which Settings explicitly tells the user it does. */
-            long grace;
-            if (overEveryOpen) {
-                grace = NUDGE_SHOWN_GRACE_EVERY_OPEN_MS;
-            } else if (overMinutes) {
-                grace = THRESHOLD_GRACE_MS;
-            } else {
-                grace = NUDGE_SHOWN_GRACE_MS;
-            }
+            long grace = overEveryOpen
+                    ? NUDGE_SHOWN_GRACE_EVERY_OPEN_MS
+                    : THRESHOLD_GRACE_MS;
             app.put("suppressUntil", now + grace);
             saveState(p, state);
             Log.d(TAG, "nudging for " + pkg + " (modes=" + modes + ", fromTimer=" + fromTimer
@@ -673,13 +697,14 @@ final class NudgeGate {
      * open they chose and must not be counted as one.
      *
      * Without this the return was usually a new session: the nudge screen is in
-     * front while they decide, so the target emits no events, and lastSeen goes
-     * stale past SESSION_GAP_MS -- a timer-raised nudge makes that near
-     * certain, since the timer does not touch lastSeen either. The open count
-     * then climbs by one every time the user skips. Harmless under "every time
-     * I open it", where the return is suppressed anyway, but the opens fallback
-     * gates on exactly that number, so an ungranted setup reached "Nth open
-     * today" early -- counting its own interruptions as the user's opens.
+     * front while they decide, so nothing confirms the target is still there and
+     * lastSeen goes stale past SESSION_GAP_MS. The open count then climbs by one
+     * every time the user skips -- the app counting its own interruptions as the
+     * user's opens. Harmless under "every time I open it", where the return is
+     * suppressed anyway, and no longer able to trip a trigger now that the opens
+     * fallback is gone, but it still reaches the user: Settings reports the open
+     * count, and a wrong number on screen is the confident wrong number 1.5
+     * forbids.
      *
      * Only moves lastSeen, so a genuine open later still starts a new session
      * on the ordinary gap rule.

@@ -51,6 +51,25 @@ function renderUpload() {
         <span class="home-collection-chevron" aria-hidden="true">›</span>
       </button>
 
+      <!-- The watch has stopped (§8.4). Not an offer and not a tip: something
+           the user switched on is off, and on Xiaomi, Realme, Oppo, Vivo and
+           Samsung the phone did it without telling anyone. §1.5 forbids letting
+           that fail silently, and this is the surface that carries it — the
+           quiet repair has already been tried and failed by the time this
+           shows, so it is genuinely news and genuinely needs them.
+
+           Above the setup prompt deliberately: a broken feature outranks an
+           offer to set one up, and the two can never both apply anyway
+           (shouldPromptSetup is false once an app is chosen). -->
+      <div id="nudge-watch-off" class="nudge-setup-prompt" hidden>
+        <p class="nudge-setup-title">${t('nudge.watch_off.title')}</p>
+        <p class="nudge-setup-body">${t('nudge.watch_off.body')}</p>
+        <div class="nudge-setup-actions">
+          <button class="btn btn-ghost" id="btn-nudge-watch-dismiss" type="button">${t('nudge.watch_off.btn_dismiss')}</button>
+          <button class="btn btn-primary" id="btn-nudge-watch-fix" type="button">${t('nudge.watch_off.btn_fix')}</button>
+        </div>
+      </div>
+
       <!-- One-time nudge setup offer, and since Task 16.3 (2026-11-01) it is the
            second chance rather than the first ask: onboarding now asks inline
            (§10.2), so shouldPromptSetup() — which is false as soon as any app is
@@ -207,6 +226,26 @@ function renderUpload() {
     event.target.value = '';
   });
 
+  const watchOff = qs('#nudge-watch-off');
+  if (watchOff && typeof NudgeFeature !== 'undefined' && NudgeFeature.watchAlarmRaised()) {
+    watchOff.hidden = false;
+    qs('#btn-nudge-watch-fix').addEventListener('click', async function() {
+      const ok = await NudgeFeature.restartWatch();
+      if (ok) {
+        watchOff.hidden = true;
+        showToast(t('nudge.watch_off.fixed'));
+      } else {
+        /* It still will not start, so the card stays and says what to do about
+           it. Hiding it here would be the silent failure twice over. */
+        showToast(t('settings.nudge.watch_restart_failed'));
+      }
+    });
+    qs('#btn-nudge-watch-dismiss').addEventListener('click', function() {
+      watchOff.hidden = true;
+      NudgeFeature.dismissWatchAlarm();
+    });
+  }
+
   const nudgePrompt = qs('#nudge-setup-prompt');
   if (nudgePrompt && typeof NudgeFeature !== 'undefined' && NudgeFeature.shouldPromptSetup()) {
     nudgePrompt.hidden = false;
@@ -300,9 +339,12 @@ function renderHomeTip() {
   if (typeof TipsFeature === 'undefined') return;
 
   /* The setup prompt is an actual pending decision and wins the slot outright.
-     Two offers stacked read as a to-do list rather than a suggestion. */
+     Two offers stacked read as a to-do list rather than a suggestion. The
+     stopped-watch card outranks both for the same reason and then some. */
   const prompt = qs('#nudge-setup-prompt');
   if (prompt && !prompt.hidden) return;
+  const stopped = qs('#nudge-watch-off');
+  if (stopped && !stopped.hidden) return;
 
   /* Nothing to discover before there is anything to read. A fresh install has
      just been through onboarding and may be looking at the setup card; a tip on

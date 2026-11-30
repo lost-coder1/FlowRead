@@ -47,21 +47,38 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
-        <!-- Reading-habit nudge (Claude.md section 9). Notices only that a
-             user-chosen app came to the front; res/xml declares
-             canRetrieveWindowContent="false" so it cannot read the screen. -->
+        <!-- Reading-habit nudge (Claude.md section 9.4).
+             Was an AccessibilityService through 1.5.9. It is a specialUse
+             foreground service polling UsageStatsManager because Google Pay, and
+             any app reading Play Integrity's appAccessRiskVerdict, refuses to
+             work while an accessibility service is enabled. specialUse is
+             mandatory at targetSdk 34+ and none of the other thirteen types
+             applies; the Play Console justification and demo script are in
+             docs/fgs-specialuse-declaration.md and are a release gate. -->
         <service
             android:name=".FlowReadNudgeService"
             android:label="@string/nudge_service_label"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            android:foregroundServiceType="specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Detects when a user-selected app is in the foreground, so the app can offer a reading prompt. Requires a persistent process because UsageStatsManager has no listener API." />
+        </service>
+
+        <!-- The OEM problem, half-addressed (Claude.md 9.4). Xiaomi, Realme,
+             Oppo, Vivo and Samsung battery managers stop foreground services,
+             and a reboot stops one everywhere. This restarts the watch so the
+             user does not silently lose the feature overnight; it is not a fix,
+             which is why the app also checks and says so on the home screen. -->
+        <receiver
+            android:name=".FlowReadNudgeBootReceiver"
+            android:enabled="true"
             android:exported="false">
             <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/nudge_accessibility_service" />
-        </service>
+        </receiver>
 
     </application>
 
@@ -83,15 +100,24 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"
         tools:node="remove" />
 
-    <!-- Nudge system (Claude.md section 9).
+    <!-- Nudge system (Claude.md section 9.4).
          SYSTEM_ALERT_WINDOW is what makes the nudge legal to show over another
          app: from Android 10 a background activity start is dropped without it.
-         PACKAGE_USAGE_STATS is OPTIONAL — it upgrades the trigger from "3rd open
-         today" to "15 minutes in the app today". Denied, the nudge still works.
-         Both are special permissions granted from a settings page, not a dialog. -->
+         It is not itself a payment-app trigger — those block on an app actively
+         drawing an overlay, which only happens at the moment of a nudge.
+         PACKAGE_USAGE_STATS is now REQUIRED, reversing 9.4's old rule 3: since
+         the swap away from the accessibility service it is the only detection
+         input there is, so without it there is no feature rather than a degraded
+         one. Both are special permissions granted from a settings page.
+         FOREGROUND_SERVICE and ..._SPECIAL_USE are normal permissions, granted at
+         install and not user-revocable. RECEIVE_BOOT_COMPLETED is what lets the
+         watch come back after a reboot. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!-- Lets the target-app picker see launchable apps on API 30+.
          Deliberately NOT QUERY_ALL_PACKAGES: that is Play-policy-sensitive and

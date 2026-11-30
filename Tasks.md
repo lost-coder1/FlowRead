@@ -8,7 +8,18 @@ decision taken. Completed work and resolved device findings live in
 **[Tasks-archive.md](Tasks-archive.md)**. The split rule: anything that would change a future
 decision stays here or in `Claude.md`; a record of an action already taken goes to the archive.
 
-**Last updated:** 2026-11-23 — **1.5.7 / 45 built and signed, awaiting upload.** **`ocr-progressive-read`
+**Last updated:** 2026-11-30 — **16.38 built, device-verified and pushed on `nudge-usagestats-backend`
+(`075f0fa`), not merged.** FlowRead's `AccessibilityService` makes Google Pay refuse UPI payments;
+detection is now a `specialUse` foreground service over `UsageStatsManager`, and §8.4, §8.3, §8.2
+rule 8, §9 and §2 were amended before the code. **Two things gate the release and neither is
+code:** the Play Console `specialUse` declaration (16.39, roughly a coin flip) and an overnight OEM
+survival test on a battery-managing phone. Hindi for ~18 new strings is drafted, not signed off.
+**Also open from the same run:** Project Gutenberg returned 503 site-wide maintenance on
+2026-11-30, and since **127 of the 150 catalogue entries point at `gutenberg.org`**, most of the
+free library could not be downloaded; the app's mirror fallback worked but `gutenberg.pglaf.org`
+was trickling at ~1.6 KB/s, which showed as a progress bar frozen at "0.1 MB" — see 16.40.
+
+**Previously:** 2026-11-23 — **1.5.7 / 45 built and signed, awaiting upload.** **`ocr-progressive-read`
 carries ten commits, all device-verified, and is ready to merge:** 16.32's three phases, 16.34, and
 16.35. **Merged to `master` 2026-11-23** (`41ec41b`), with 16.33 following in `71f92ec`. **Hindi signed
 off by the owner 2026-11-23** for the 22 strings of the first branch; `reader.placeholder.table`
@@ -908,6 +919,139 @@ in a promo cannot be corrected without a re-render, which is a harder fix than a
 **Also now stale in the same footage:** the library opens on classics rather than the promo-era
 caste titles (`_CATEGORY_ORDER`, 2026-11-24), so any shot of the first screen of the shelf shows an
 ordering that no longer exists.
+
+---
+
+## Task 16.38 — Detection moves off `AccessibilityService` — **built 2026-11-30, device-verified; Play declaration owed**
+
+**Branch `nudge-usagestats-backend`, commit `075f0fa`, pushed. Not merged, not released.**
+
+**Why.** Google Pay refuses UPI payments on any device where FlowRead's accessibility service is
+enabled, and names FlowRead on a security screen telling the user to uninstall unverified apps.
+Reproduced by the owner on their own Galaxy S23 FE against a **Play Store install**
+(`installer=com.android.vending`, 1.5.9 / 48), so it fires on Play Integrity's `KNOWN_CONTROLLING`
+verdict and is not limited to sideloaded copies. Any bank or fintech can read the same signal.
+Enforcement is India-only today; India is the primary market.
+
+**No mitigation exists.** The documented exemption is Play's enhanced accessibility review, whose
+policy page lists **monitoring apps** as ineligible — which is what this service is. §8.4 is
+therefore reversed rather than defended, and the two alternatives are recorded there as rejected:
+two backends split by region (both Play declarations, both review risks, and "is this user in
+India" fails silently whichever way it guesses), and `disableSelf()` between nudges (a manual
+re-grant every time).
+
+**What shipped in the branch.** A `specialUse` foreground service polling `UsageStatsManager` at a
+fixed 15s, screen-on only. Usage access becomes **required** (§8.4 rule 3 reversed, owner signed
+off), the "Nth open today" fallback is removed rather than left unreachable, `SYSTEM_ALERT_WINDOW`
+stays, and a boot receiver restores the watch after a reboot or an app update. Settings, onboarding
+and the permission modal carry two required rows instead of three mixed ones.
+
+**Four defects found only by running it on a device** — all four are written up on the commit and in
+the code, because none would have been caught by a build:
+- the poll must never stop looking (two cadences meant `every_open` fired once and never again);
+- a sitting with no `sessionStart` never accumulates, so **Reset killed both triggers permanently**;
+- the watch-stopped notification asked for an exact alarm, prompting for "Alarms & reminders" — the
+  permission §17 removed deliberately;
+- `restartWatch()` believed its own first answer and raised "your nudges have stopped" against a
+  watch that was starting correctly.
+
+**One change that is not about the swap.** A completed read bought the app a flat **60 minutes** of
+silence, overriding the threshold the user set, and because the windows overlap it made the feature
+look broken across two apps at once. §8.2 rule 8 already says the sitting restarts from zero, which
+answers when the next nudge is due. The unlock now buys the user's own threshold, floored at the
+every-open grace. Owner decision, 2026-11-30.
+
+**Device-verified on Samsung SM-S711B / Android 16:** GPay works again; the threshold nudge fires at
+the user's setting; two selected apps nudge **independently, 16 seconds apart**, confirming the
+per-app clocks (`SESSION_GAP_MS` is read from `apps[package]`, so nothing crosses between apps).
+
+**Open, and the first two gate a release:**
+1. **Play Console declaration** — see Task 16.39.
+2. **Overnight OEM survival test.** Samsung, Xiaomi, Realme, Oppo and Vivo battery managers stop
+   foreground services while leaving every permission granted. The build is on the owner's device;
+   the question is whether the watch notification is still in the drawer in the morning. §8.4 treats
+   a dead watch as an expected state, which is why the home card, the Settings row and the
+   notification exist — but if it dies nightly on mainstream Indian hardware, the trade is worse
+   than the GPay block and the branch should not merge.
+3. **Hindi sign-off** on ~18 new strings, drafted by Claude, 803/803 symmetric (§16).
+4. **versionCode bump at build time.** §21: never reuse one, and the repo cannot tell you what Play
+   has already received.
+
+**Upgrade path still owed before merge.** Existing nudge users' accessibility grant dies on update
+and they must grant usage access. Letting that happen silently is the §1.5 failure this whole branch
+was written to avoid.
+
+---
+
+## Task 16.39 — Play Console: declare the foreground service, withdraw the accessibility declaration — **open, owner 2026-11-30**
+
+Blocks the release of 16.38 and is the gate on whether that branch was worth building. **Assessed
+honestly as about a coin flip** — the full scoring is in `docs/fgs-specialuse-declaration.md`, which
+holds the justification text and the demo-video script.
+
+**What changes in the Console, in the order it has to be done:**
+1. **App content → Sensitive app permissions → Accessibility API.** The declaration is withdrawn.
+   It is no longer true the moment this build uploads, and a filed declaration that does not match
+   the APK is the kind of mismatch that costs an account, not a review.
+2. **App content → Foreground service permissions.** New declaration for `specialUse`. Needs the
+   justification text, the subtype value, and a **demo video showing the feature in use** — Play
+   requires one, and the script's sixth beat (remove the last app, the notification disappears) is
+   the beat a reviewer actually watches. It is true in code now, so it is honest to film.
+3. **App content → Data safety.** Re-check it still answers *no sensitive data collected*. It does —
+   §8.6's allowlist keeps target package names out of analytics, and that is what makes the answer
+   true. The form was last re-filed 2026-11-21 as *Optional*.
+4. **Privacy policy.** Re-read it for any sentence describing accessibility as the detection
+   mechanism. **§21's rule applies: record a publish against the hosted file, never against the
+   commit** — committing is not publishing, and that exact mistake left production pinging against
+   an understated policy for two builds.
+
+**Five criteria Play scores a `specialUse` grant against, and where we actually stand:** three clean
+passes (no other FGS type fits; delivers user-visible value; does not run when not needed — now true
+in code, not merely claimed), and **two weak**: "is initiated by the user or is user perceptible"
+and "runs only as long as necessary". Our honest answer to both is *indefinitely, because the user
+chose indefinitely, and can end it in one tap*.
+
+**The strongest argument is the migration itself** — we are moving away from accessibility toward a
+narrower API, which is the direction Play has pushed the whole ecosystem. That reads better than
+arguing our use case is special, because it is not.
+
+**If it is rejected, this does not revert to accessibility.** The GPay block is what made
+accessibility unshippable, so a rejection means the nudge feature has no viable detection backend on
+Play and the decision moves up a level — ship the honest-limitations disclosure and accept the
+feature is degraded, or find a third mechanism. Decide that before filing, not after.
+
+---
+
+## Task 16.40 — A stalled download is indistinguishable from a broken app — **open, owner 2026-11-30**
+
+**Found by the owner**, testing *The Brothers Karamazov* and *Frankenstein*: both sat at "0.1 MB"
+indefinitely. **Not our bug, but our silent failure.**
+
+**What was actually happening.** `www.gutenberg.org` returned **HTTP 503 with `retry-after: 21600`**
+and a site-wide *"temporarily unavailable while we perform maintenance"* page. `_fetchBook()`
+behaved correctly — it saw the non-OK response, set `_pgDown`, and fell back to
+`gutenberg.pglaf.org`. The mirror was alive but crawling, presumably because every Gutenberg client
+was failing over to it at once: **65 KB in 40s, then 0 bytes in 25s**. At that rate a 2 MB book is
+twenty minutes. Measured the same evening: `aleph.gutenberg.org` served 8 KB/s but is **http-only**,
+which Android blocks by default at targetSdk 36; `gutenberg.readingroo.ms` was dead.
+
+**The defect is that none of that reached the user.** `_readWithProgress` has no stall detection:
+once the stream opens it reports bytes and nothing else, so a source trickling at 1.6 KB/s looks
+exactly like an app that has hung. The error taxonomy already distinguishes `network` from `server`
+(§1.5, and the reason `_fetchBook` carries `reason` at all) — it simply is not consulted after the
+first byte arrives. **Owed:** a stall timeout in `_readWithProgress` — no bytes for ~20s says the
+source is slow or unavailable and offers to cancel — plus two i18n keys. Small, contained, and it
+would have turned an evening's confusion into one honest sentence.
+
+**The larger finding, which is a product decision and not a bug.** **127 of the 150 catalogue
+entries point at `gutenberg.org`** (next: `castefreeindia.com` 18, `mkgandhi.org` 3, `tipitaka.org`
+1, `archive.org` 1). So one host's bad day takes out 85% of the free library. §12.1 chose linking
+over hosting deliberately and for good legal reasons, so this concentration is the accepted cost of
+that decision rather than an oversight — but it is worth deciding knowingly rather than discovering
+again. Options, none of them taken: a second mirror that actually works over https; a longer-lived
+cache of the catalogue's most-opened titles; or accepting it and fixing only the honesty of the
+failure. **Nothing in §12.1 changes either way** — a mirror of Project Gutenberg is the same
+public-domain material from the same project.
 
 ---
 

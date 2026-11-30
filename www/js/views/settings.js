@@ -858,14 +858,15 @@ function _bindNudgeSettings() {
   }
 
   /* THE choke point for anything that can send the user to a system settings
-     page (Play's accessibility declaration, §10.1).
+     page (§8.4, §9).
      
      The disclosure used to guard only the master toggle, which was enough when
      that was the only way in. It is not: the permission rows have their own
      Grant buttons and the trigger toggles ask for permissions too, and on a
-     fresh install both were reachable immediately. A reviewer installing the app
-     and tapping Grant would have been sent to Android's Accessibility settings
-     having been told nothing — while the Play declaration asserts the opposite.
+     fresh install both were reachable immediately. A user tapping Grant would
+     have been sent to a system settings page having been told nothing.
+     §8.4's swap removed Play's accessibility disclosure requirement but not
+     this one — the grant it guards is now the one the whole feature rests on.
      
      Every route to a grant goes through here. Do not call
      promptMissingPermissions or any open*Settings from a new control without it. */
@@ -891,16 +892,21 @@ function _bindNudgeSettings() {
       if (on && !NudgeFeature.hasSeenDisclosure()) {
         this.checked = false;
         withDisclosure(function() {
-          /* Usage access is not asked for here — only the time-based trigger
-             needs it, so it is requested when that trigger is switched on. */
-          NudgeFeature.promptMissingPermissions({ usageAccess: false });
+          /* Both grants are asked for here now: since §8.4 usage access is the
+             detection input rather than an upgrade to one trigger, so deferring
+             it to the trigger toggle would leave the feature switched on and
+             unable to work. */
+          NudgeFeature.promptMissingPermissions();
         });
         return;
       }
       NudgeFeature.setEnabled(on);
       syncDetailVisibility();
       syncNudgePermissions();
-      if (on) NudgeFeature.promptMissingPermissions({ usageAccess: false });
+      /* Switching off is a reason to stop the watch, not only to stop nudging
+         (§8.4 rule 3) — the native side decides, this just asks it to look. */
+      NudgeFeature.syncService().then(syncNudgePermissions);
+      if (on) NudgeFeature.promptMissingPermissions();
     });
   }
   syncDetailVisibility();
@@ -948,14 +954,14 @@ function _bindNudgeSettings() {
       await NudgeFeature.setTrigger(pair[1], this.checked);
       syncModeVisibility();
       syncNudgeStatus();
-      /* Ask at the moment the choice makes the permission mean something. The
-         time trigger is the only one that needs usage access; without it that
-         setting silently degrades to counting opens. */
+      /* Both triggers need the same two grants since §8.4 — there is no
+         longer a trigger-specific permission to ask for at the moment the
+         trigger is chosen. Still asked here, because a user who skipped the
+         grants when switching the feature on is choosing a trigger that cannot
+         fire, and saying so at that moment is cheaper than a status line. */
       if (this.checked) {
         withDisclosure(function() {
-          NudgeFeature.promptMissingPermissions({
-            usageAccess: pair[1] === NudgeFeature.MODE_THRESHOLD,
-          });
+          NudgeFeature.promptMissingPermissions();
         });
       }
     });
@@ -1061,19 +1067,15 @@ async function syncNudgeStatus() {
      but as context inside the ⓘ rather than a third line on screen. */
   if (NudgeFeature.hasTrigger(NudgeFeature.MODE_THRESHOLD)) {
     long.push(t('settings.nudge.status_minutes', { n: st.minutes, target: st.minMinutes }));
+    short.push(t('settings.nudge.status_compact_mins', {
+      n: st.minutes, target: st.minMinutes,
+    }));
+    /* rawMinutes is -1 only when usage access is missing, and since §8.4 that
+       state has no nudge feature to report on — Settings shows the missing
+       grant instead, above. The old "opens are counted too" branch went with
+       the fallback trigger it described. */
     if (st.rawMinutes >= 0) {
-      short.push(t('settings.nudge.status_compact_mins', {
-        n: st.minutes, target: st.minMinutes,
-      }));
       long.push(t('settings.nudge.status_today_total', { n: st.rawMinutes }));
-    } else {
-      /* No usage access: nothing can confirm the user is still in the app, so
-         the sitting is only timed while they are navigating and the open count
-         covers the moment of opening. Say so (§1.5). */
-      short.push(t('settings.nudge.status_compact_opens', {
-        n: st.opens, target: st.minOpens,
-      }));
-      long.push(t('settings.nudge.status_by_opens', { n: st.opens, target: st.minOpens }));
     }
   }
 
@@ -1118,15 +1120,18 @@ async function syncNudgePermissions() {
   if (!host || typeof NudgeFeature === 'undefined') return;
 
   const state = await NudgeFeature.permissionState();
+  /* Both are required since §8.4's swap. Usage access leads because it is the
+     detection input the whole feature now rests on, where it used to be an
+     optional upgrade sitting last. There is no longer an optional row here at
+     all, which is why nothing passes `required: false`. */
   const rows = [
     {
-      id: 'accessibility',
-      granted: state.accessibility,
-      label: t('settings.nudge.perm_accessibility'),
-      note: t('settings.nudge.perm_accessibility_note'),
-      short: t('settings.nudge.perm_accessibility_short'),
-      open: NudgeFeature.openAccessibilitySettings,
-      required: true,
+      id: 'usage',
+      granted: state.usageAccess,
+      label: t('settings.nudge.perm_usage'),
+      note: t('settings.nudge.perm_usage_note'),
+      short: t('settings.nudge.perm_usage_short'),
+      open: NudgeFeature.openUsageAccessSettings,
     },
     {
       id: 'overlay',
@@ -1135,31 +1140,41 @@ async function syncNudgePermissions() {
       note: t('settings.nudge.perm_overlay_note'),
       short: t('settings.nudge.perm_overlay_short'),
       open: NudgeFeature.openOverlaySettings,
-      required: true,
-    },
-    {
-      id: 'usage',
-      granted: state.usageAccess,
-      label: t('settings.nudge.perm_usage'),
-      note: t('settings.nudge.perm_usage_note'),
-      short: t('settings.nudge.perm_usage_short'),
-      open: NudgeFeature.openUsageAccessSettings,
-      required: false,
     },
   ];
 
-  host.innerHTML = rows.map(function(r) {
+  let html = rows.map(function(r) {
     const status = r.granted
       ? '<span class="nudge-perm-ok">' + t('settings.nudge.perm_on') + '</span>'
       : '<button class="btn btn-primary settings-inline-btn" data-perm="' + r.id + '">' +
           t('settings.nudge.perm_grant') + '</button>';
-    const optional = r.required ? '' : ' <span class="nudge-perm-optional">' +
-      t('settings.nudge.perm_optional') + '</span>';
     return '<div class="settings-row nudge-perm-row">' +
-        '<span class="settings-row-label">' + r.label + optional + '</span>' + status +
+        '<span class="settings-row-label">' + r.label + '</span>' + status +
       '</div>' +
       infoHint('perm-' + r.id, r.short, r.note);
   }).join('');
+
+  /* The watch's own row, and it is not a permission (§8.4).
+     A granted permission does not mean a running service: the OEM battery
+     managers stop one and leave the other alone, which is exactly the state
+     that would otherwise look fully configured while no nudge can ever arrive.
+     Shown only once the grants are in, or it reads as a third thing to fix on a
+     screen where the real answer is the two above it. */
+  if (state.usageAccess && state.overlay && state.serviceWanted) {
+    html += '<div class="settings-row nudge-perm-row">' +
+        '<span class="settings-row-label">' + t('settings.nudge.watch_label') + '</span>' +
+        (state.serviceRunning
+          ? '<span class="nudge-perm-ok">' + t('settings.nudge.watch_on') + '</span>'
+          : '<button class="btn btn-primary settings-inline-btn" data-watch="restart">' +
+              t('settings.nudge.watch_restart') + '</button>') +
+      '</div>';
+    if (!state.serviceRunning) {
+      html += infoHint('watch-off', t('settings.nudge.watch_off_short'),
+                       t('settings.nudge.watch_off_note'));
+    }
+  }
+
+  host.innerHTML = html;
 
   qsa('[data-perm]', host).forEach(function(btn) {
     btn.addEventListener('click', async function() {
@@ -1169,4 +1184,15 @@ async function syncNudgePermissions() {
       if (!opened) showToast(t('settings.nudge.perm_no_screen'));
     });
   });
+
+  const restart = qs('[data-watch]', host);
+  if (restart) {
+    restart.addEventListener('click', async function() {
+      /* A phone that refuses the start must not be answered with a cheerful
+         "done" — the user would walk away believing it is fixed (§1.5). */
+      const ok = await NudgeFeature.restartWatch();
+      if (!ok) showToast(t('settings.nudge.watch_restart_failed'));
+      syncNudgePermissions();
+    });
+  }
 }

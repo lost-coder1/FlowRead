@@ -22,6 +22,10 @@ const NudgeFeature = (function() {
   const KEY_DISCLOSED = 'fr_nudge_disclosed';
   const KEY_TRIGGER_MODE = 'fr_nudge_trigger_mode';
   const KEY_PROMPTED = 'fr_nudge_prompted';
+  /* "The watch stopped and would not restart" — §8.4. Set on the transition so
+     the notification fires once rather than on every resume, and read by the
+     home card. localStorage per §20: UI state, not purchase state. */
+  const KEY_WATCH_ALARM = 'fr_nudge_watch_alarm';
 
   /* The two triggers are independent, not a choice between them: a user can
      have either, both, or neither. Stored as a comma-separated list, which
@@ -97,7 +101,33 @@ const NudgeFeature = (function() {
      re-nudges instantly and traps the user in a loop. Just long enough to cover
      the return to the app they asked to be let into. */
   const EVERY_OPEN_SKIP_SUPPRESS_MINUTES = 2;
-  const UNLOCK_SUPPRESS_MINUTES = 60;
+
+  /* What a completed read buys the app it was earned on.
+   
+     This was a flat 60 minutes, and it was wrong (owner, 2026-11-30). It
+     overrode the one number the user actually set: someone who chose "nudge me
+     after 5 minutes" read their pages, went back to the app, and then had an
+     hour of silence they never asked for. §8.2 rule 8 says meeting the
+     threshold *restarts that app's sitting from zero* — which means the next
+     nudge is due after the interval the user chose, counted from the read. A
+     fixed hour on top of that contradicts the rule it was supposed to
+     implement.
+   
+     It was also what made the feature look broken on two apps at once, because
+     the windows overlap: read on X at 16:48 and the hour runs to 17:48, so
+     testing X again at 17:06 produced nothing and looked like the second app
+     not working. One silence, three symptoms.
+   
+     So: the user's own threshold governs. The floor is the every-open grace,
+     for the reason that constant exists — the app returning to the front is
+     itself the thing the poll sees next, and a zero window re-nudges instantly.
+     With only "every time I open it" on there is no threshold to honour, so the
+     floor is the whole answer and the next genuine open nudges, which is what
+     that mode promises. */
+  function _unlockSuppressMinutes() {
+    if (!hasTrigger(MODE_THRESHOLD)) return EVERY_OPEN_SKIP_SUPPRESS_MINUTES;
+    return Math.max(EVERY_OPEN_SKIP_SUPPRESS_MINUTES, settings().minMinutes);
+  }
 
   /* How old a handoff may be before it is junk rather than a live interception. */
   const STALE_AFTER_MS = 120000;
@@ -191,65 +221,50 @@ const NudgeFeature = (function() {
 
   /* ─── Permissions ──────────────────────────────────────────────────── */
 
+  const _NO_PERMS = {
+    overlay: false, usageAccess: false,
+    serviceRunning: false, serviceWanted: false,
+  };
+
   async function permissionState() {
     const p = _plugin();
-    if (!p) return { accessibility: false, overlay: false, usageAccess: false, available: false };
+    if (!p) return Object.assign({ available: false }, _NO_PERMS);
     try {
       const s = await p.getPermissionState();
       return {
         available: true,
-        accessibility: !!(s && s.accessibility),
         overlay: !!(s && s.overlay),
         usageAccess: !!(s && s.usageAccess),
+        /* Two different questions, and §8.4 forbids collapsing them. The grant
+           can be held while the watch is dead — that is precisely what the OEM
+           battery managers do — so a UI that reads only the permission would
+           report a working feature to someone who will never be nudged. */
+        serviceRunning: !!(s && s.serviceRunning),
+        serviceWanted: !!(s && s.serviceWanted),
       };
     } catch (_) {
-      return { accessibility: false, overlay: false, usageAccess: false, available: true };
+      return Object.assign({ available: true }, _NO_PERMS);
     }
   }
 
-  /* Accessibility and overlay are both required; usage access only upgrades the
-     trigger from "Nth open today" to "minutes in app today", so its absence is
-     reported plainly rather than treated as a failure (§1.5). */
+  /* Usage access and overlay are both required since §8.4's swap — usage access
+     is no longer an upgrade to the trigger, it is the only detection input there
+     is, so without it there is no feature rather than a degraded one. */
   function isFullyConfigured(state) {
-    return !!(state && state.accessibility && state.overlay
+    return !!(state && state.usageAccess && state.overlay
               && NudgeAppsFeature.getTargets().length > 0);
   }
 
-  /* The last line of defence on Play's prominent-disclosure requirement.
-     
-     Callers are expected to have shown the disclosure already — Settings routes
-     every control through its own withDisclosure() — but this is the function
-     that actually sends a user to the Accessibility settings page, and the
-     declaration filed with Play asserts that no user reaches it without having
-     been told what the service can and cannot see. Asserting that in a form
-     while leaving one unguarded path in the UI is how an audit goes wrong, so
-     the guarantee lives here too, where it cannot be forgotten by a new caller.
-     
-     Resolves false when the user backs out of the disclosure, which is the same
-     answer the caller already handles for "no settings screen available". */
-  async function openAccessibilitySettings() {
+  /* Ask the native side to start or stop the watch to match current settings.
+     The WebView is the only thing that notices the user coming back to the app,
+     which is the one moment an OEM-killed service can be revived (§8.4). */
+  async function syncService() {
     const p = _plugin();
-    if (!p) return false;
-    if (!hasSeenDisclosure()) {
-      return new Promise(function(resolve) {
-        showDisclosure(function() {
-          setEnabled(true);
-          openAccessibilitySettings().then(resolve, function() { resolve(false); });
-        }, function() { resolve(false); });
-      });
-    }
+    if (!p || typeof p.syncService !== 'function') return null;
     try {
-      /* Android 14+ reserves the per-service screen for privileged callers, so
-         on most current phones this lands on a list that does not mention
-         FlowRead anywhere. Saying what to look for is the difference between
-         three obvious taps and an abandoned grant (N30, §1.5). The hint is
-         passed down because only the native side can draw over the settings
-         screen that is about to cover this one. */
-      const r = await p.openAccessibilitySettings({
-        listHint: t('settings.nudge.perm_accessibility_path'),
-      });
-      return !!(r && r.opened);
-    } catch (_) { return false; }
+      const r = await p.syncService();
+      return { running: !!(r && r.running), wanted: !!(r && r.wanted) };
+    } catch (_) { return null; }
   }
 
   async function openOverlaySettings() {
@@ -261,11 +276,39 @@ const NudgeFeature = (function() {
     } catch (_) { return false; }
   }
 
+  /* The choke point, inherited from openAccessibilitySettings when §8.4 swapped
+     the detection backend.
+
+     Play's accessibility disclosure requirement no longer applies to us, but
+     §1.5 and §9 require the *why* before any permission ask regardless — and
+     this is now the grant the entire feature rests on, so if anything the duty
+     is heavier than it was. Callers are expected to have shown the disclosure
+     already, but the guarantee lives here too, because call sites get added and
+     forgotten. That is the whole reason it was written this way the first time.
+
+     Resolves false when the user backs out of the disclosure, which is the same
+     answer the caller already handles for "no settings screen available". */
   async function openUsageAccessSettings() {
     const p = _plugin();
     if (!p) return false;
+    if (!hasSeenDisclosure()) {
+      return new Promise(function(resolve) {
+        showDisclosure(function() {
+          setEnabled(true);
+          openUsageAccessSettings().then(resolve, function() { resolve(false); });
+        }, function() { resolve(false); });
+      });
+    }
     try {
-      const r = await p.openUsageAccessSettings();
+      /* Usage access has no per-app deep link at all: it lands on an unsorted
+         list of every app on the device with nothing pointing at FlowRead.
+         Saying what to look for is the difference between three obvious taps
+         and an abandoned grant (§1.5). The hint is passed down because only the
+         native side can draw over the settings screen that is about to cover
+         this one. */
+      const r = await p.openUsageAccessSettings({
+        listHint: t('settings.nudge.perm_usage_path'),
+      });
       return !!(r && r.opened);
     } catch (_) { return false; }
   }
@@ -347,28 +390,27 @@ const NudgeFeature = (function() {
   /* Each grant is a trip to a system settings page, so asking for all three up
      front is the worst version of this — it is three interruptions before the
      feature has done anything (§9.4a). Instead each is requested when the
-     choice that needs it is made: accessibility and overlay when the nudge is
-     switched on at all, usage access only when the time-based trigger is turned
-     on, because that is the only thing that needs it.
+     choice that needs it is made.
+
+     Since §8.4's swap there are two, not three, and both are required: usage
+     access is the detection input and overlay is what makes the nudge legal to
+     draw. The old `usageAccess` option on this call is gone with the degraded
+     mode it selected — callers that passed it were choosing whether to ask for
+     an upgrade, and there is no longer an upgrade to ask for.
      Everything is skippable: "Later" leaves the controls in Settings. */
-  async function promptMissingPermissions(opts) {
+  async function promptMissingPermissions() {
     const state = await permissionState();
     if (!state.available) return;
     const rows = [];
-    if (!state.accessibility) {
-      rows.push({ id: 'accessibility', open: openAccessibilitySettings,
-                  label: t('settings.nudge.perm_accessibility'),
-                  note: t('settings.nudge.perm_accessibility_short') });
+    if (!state.usageAccess) {
+      rows.push({ id: 'usage', open: openUsageAccessSettings,
+                  label: t('settings.nudge.perm_usage'),
+                  note: t('settings.nudge.perm_usage_short') });
     }
     if (!state.overlay) {
       rows.push({ id: 'overlay', open: openOverlaySettings,
                   label: t('settings.nudge.perm_overlay'),
                   note: t('settings.nudge.perm_overlay_short') });
-    }
-    if (opts && opts.usageAccess && !state.usageAccess) {
-      rows.push({ id: 'usage', open: openUsageAccessSettings,
-                  label: t('settings.nudge.perm_usage'),
-                  note: t('settings.nudge.perm_usage_short') });
     }
     if (!rows.length) return;
     _showPermissionModal(rows);
@@ -561,7 +603,7 @@ const NudgeFeature = (function() {
       try {
         await p.launchApp({
           packageName: ctx.packageName,
-          suppressMinutes: UNLOCK_SUPPRESS_MINUTES,
+          suppressMinutes: _unlockSuppressMinutes(),
           dismissed: false,
         });
         /* Deliberately NOT _goHome() here, unlike the escape path. The view left
@@ -778,7 +820,7 @@ const NudgeFeature = (function() {
       if (p && typeof p.suppressApp === 'function') {
         p.suppressApp({
           packageName: ctx.packageName,
-          minutes: UNLOCK_SUPPRESS_MINUTES,
+          minutes: _unlockSuppressMinutes(),
           dismissed: false,
         }).catch(function() {});
       }
@@ -1049,6 +1091,12 @@ const NudgeFeature = (function() {
   async function handleResume() {
     if (!isAvailable()) return false;
 
+    /* Coming back to the front is the one moment we can tell whether the watch
+       survived (§8.4). Deliberately not awaited: it is a background repair and
+       a report, and nothing on this path should wait on a native round-trip
+       before showing the user what they came back for. */
+    checkWatchHealth();
+
     /* A freshly delivered interception always wins. */
     if (await _handleIncoming()) return true;
 
@@ -1085,6 +1133,101 @@ const NudgeFeature = (function() {
     await _handleIncoming();
   }
 
+  /* ─── The watch, and the phones that stop it (§8.4) ─────────────────── */
+
+  /* Xiaomi, Realme, Oppo, Vivo and Samsung battery managers stop foreground
+     services while leaving every permission granted, and Android 13's Task
+     Manager lets any user do the same deliberately. §8.4 calls a dead watch an
+     expected state rather than an edge case, and §1.5 forbids letting it fail
+     silently — so the app asks, every time it comes back to the front, whether
+     the thing the user configured is actually running.
+
+     Known limitation, stated rather than hidden: nothing can notice this while
+     the app is closed, because the only process that could have noticed is the
+     one that died. So this is detect-on-return, and the honest consequence is
+     that a user who never reopens FlowRead is never told. That is why the
+     service's own notification disappearing is itself part of the signal, and
+     why the home card is not the only surface (Settings carries a row too). */
+  async function watchNeedsRestart() {
+    const state = await permissionState();
+    if (!state.available) return false;
+    /* serviceWanted is the native side's own answer to "should this be
+       running", so a user who has switched the feature off or removed their
+       last app is never told their watch has stopped — it is supposed to be
+       stopped. */
+    return !!(state.serviceWanted && !state.serviceRunning);
+  }
+
+  /* Returns true only if the watch is actually running afterwards. A phone that
+     refuses the start must not be answered with a cheerful toast (§1.5).
+
+     The re-check is what makes that answer true rather than merely prompt.
+     startForegroundService() returns the moment the request is queued, not when
+     the service exists, so the first read of `running` is a race the service
+     always loses — which on the first device test raised the "your nudges have
+     stopped" notification against a watch that was starting correctly as the
+     message was written. Ask again, briefly, before believing the first no. */
+  async function restartWatch() {
+    let r = await syncService();
+    if (!(r && r.running)) {
+      for (let i = 0; i < 3 && !(r && r.running); i++) {
+        await new Promise(function(done) { setTimeout(done, 400); });
+        const state = await permissionState();
+        r = { running: !!(state && state.serviceRunning), wanted: !!(state && state.serviceWanted) };
+      }
+    }
+    const running = !!(r && r.running);
+    if (running) _clearWatchAlarm();
+    return running;
+  }
+
+  /* Try the quiet repair first, and only report what could not be repaired.
+
+     Most stops are recoverable from here — the service was killed but nothing
+     is preventing it starting again — and a user who is told their nudges broke
+     and then finds them working has been alarmed for nothing. So: attempt the
+     start, and raise the card and the notification only for the stop that
+     survives it. That is also the stop worth telling them about, because it is
+     the one that needs them to change a battery setting.
+
+     The notification fires once per transition, not once per resume: without
+     the flag, every return to the app would re-post it. */
+  async function checkWatchHealth() {
+    try {
+      if (!(await watchNeedsRestart())) { _clearWatchAlarm(); return false; }
+      if (await restartWatch()) return false;
+      if (localStorage.getItem(KEY_WATCH_ALARM) !== 'true') {
+        localStorage.setItem(KEY_WATCH_ALARM, 'true');
+        if (typeof NotificationsFeature !== 'undefined'
+            && typeof NotificationsFeature.notifyWatchStopped === 'function') {
+          NotificationsFeature.notifyWatchStopped();
+        }
+      }
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function _clearWatchAlarm() {
+    if (localStorage.getItem(KEY_WATCH_ALARM) !== 'true') return;
+    localStorage.removeItem(KEY_WATCH_ALARM);
+    if (typeof NotificationsFeature !== 'undefined'
+        && typeof NotificationsFeature.clearWatchStoppedNotice === 'function') {
+      NotificationsFeature.clearWatchStoppedNotice();
+    }
+  }
+
+  /* What the home card asks. Reads the flag rather than the live state because
+     the card renders synchronously with the rest of home, and because the flag
+     already means "stopped, and could not be restarted" — which is the only
+     version of this worth putting a card in front of someone for. */
+  function watchAlarmRaised() {
+    return isAvailable() && localStorage.getItem(KEY_WATCH_ALARM) === 'true';
+  }
+
+  function dismissWatchAlarm() {
+    _clearWatchAlarm();
+  }
+
   /* ─── First-run setup prompt (N4) ──────────────────────────────────── */
 
   /* Deliberately one card, not a first-boot walk through three system settings
@@ -1108,7 +1251,7 @@ const NudgeFeature = (function() {
     const afterDisclosure = function() {
       setEnabled(true);
       NudgeAppsFeature.openPicker(function() {
-        promptMissingPermissions({ usageAccess: hasTrigger(MODE_THRESHOLD) });
+        promptMissingPermissions();
       });
       if (typeof onDone === 'function') onDone();
     };
@@ -1140,9 +1283,14 @@ const NudgeFeature = (function() {
     isFullyConfigured: isFullyConfigured,
     hasSeenDisclosure: hasSeenDisclosure,
     showDisclosure: showDisclosure,
-    openAccessibilitySettings: openAccessibilitySettings,
     openOverlaySettings: openOverlaySettings,
     openUsageAccessSettings: openUsageAccessSettings,
+    syncService: syncService,
+    watchNeedsRestart: watchNeedsRestart,
+    restartWatch: restartWatch,
+    checkWatchHealth: checkWatchHealth,
+    watchAlarmRaised: watchAlarmRaised,
+    dismissWatchAlarm: dismissWatchAlarm,
     renderNudge: renderNudge,
     startReading: startReading,
     continueToApp: continueToApp,

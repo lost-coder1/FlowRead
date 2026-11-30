@@ -1,6 +1,5 @@
 package com.flowread.app;
 
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -13,9 +12,9 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
-import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
-import android.text.TextUtils;
 import android.util.Base64;
 import android.widget.Toast;
 
@@ -169,8 +168,9 @@ public class FlowReadNudgePlugin extends Plugin {
     /* ── Target selection ────────────────────────────────────────────── */
 
     /**
-     * Persists the chosen packages and re-narrows the accessibility filter
-     * immediately, so the service never watches an app the user just removed.
+     * Persists the chosen packages and brings the watch into line immediately,
+     * so the service never watches an app the user just removed -- and does not
+     * exist at all once they have removed the last one (Claude.md 9.4 rule 3).
      */
     @PluginMethod
     public void setTargetApps(PluginCall call) {
@@ -179,7 +179,10 @@ public class FlowReadNudgePlugin extends Plugin {
             JSONArray arr = packages != null ? new JSONArray(packages.toList()) : new JSONArray();
             NudgeGate.prefs(getContext()).edit()
                     .putString(NudgeGate.KEY_APPS, arr.toString()).apply();
-            FlowReadNudgeService.refreshTargets();
+            /* Claude.md 9.4 rule 3: the service must not exist when there is
+               nothing to watch for. Choosing the first app starts it; removing
+               the last one stops it and takes the notification down. */
+            FlowReadNudgeService.sync(getContext());
             call.resolve();
         } catch (Exception e) {
             call.reject("Could not save the selected apps.", e);
@@ -188,32 +191,43 @@ public class FlowReadNudgePlugin extends Plugin {
 
     /* ── Permissions ─────────────────────────────────────────────────── */
 
+    /**
+     * Two separate questions, and Claude.md 9.4 forbids collapsing them.
+     *
+     * "usageAccess" is the grant. "serviceRunning" is whether the watch is
+     * actually alive, which on Xiaomi, Realme, Oppo, Vivo and Samsung is a
+     * different answer: those battery managers stop foreground services while
+     * leaving every permission in place. Reporting the feature as working on
+     * the strength of the permission alone is exactly the silent failure 1.5
+     * forbids, so the UI gets both and says which is missing.
+     */
     @PluginMethod
     public void getPermissionState(PluginCall call) {
         JSObject ret = new JSObject();
-        ret.put("accessibility", isAccessibilityEnabled());
         ret.put("overlay", hasOverlay());
         ret.put("usageAccess", hasUsageAccess());
+        ret.put("serviceRunning", FlowReadNudgeService.isRunning());
+        ret.put("serviceWanted", FlowReadNudgeService.shouldRun(getContext()));
         call.resolve(ret);
     }
 
     /**
-     * Read from the system setting rather than the static instance: the service
-     * may be enabled but not yet connected right after the user returns from
-     * Settings, and the static would still be null.
+     * Ask the service to start or stop to match the current settings.
+     *
+     * Exposed because the WebView is the only thing that notices the user
+     * coming back from a settings screen, or returning to the app at all --
+     * which is the moment an OEM-killed service can be revived without the user
+     * being told anything (Claude.md 9.4).
      */
-    private boolean isAccessibilityEnabled() {
+    @PluginMethod
+    public void syncService(PluginCall call) {
         try {
-            Context ctx = getContext();
-            String expected = ctx.getPackageName() + "/" + FlowReadNudgeService.class.getName();
-            String enabled = Settings.Secure.getString(ctx.getContentResolver(),
-                    Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-            if (TextUtils.isEmpty(enabled)) return false;
-            for (String part : enabled.split(":")) {
-                if (expected.equalsIgnoreCase(part.trim())) return true;
-            }
-        } catch (Exception ignored) {}
-        return false;
+            FlowReadNudgeService.sync(getContext());
+        } catch (Exception ignored) { }
+        JSObject ret = new JSObject();
+        ret.put("running", FlowReadNudgeService.isRunning());
+        ret.put("wanted", FlowReadNudgeService.shouldRun(getContext()));
+        call.resolve(ret);
     }
 
     private boolean hasOverlay() {
@@ -226,115 +240,49 @@ public class FlowReadNudgePlugin extends Plugin {
 
     /**
      * Delegates to NudgeGate, which is where the check has to live: the gate and
-     * the accessibility service both need it to tell "permission denied" apart
-     * from "nothing recorded yet", and neither can reach a Plugin instance.
+     * the nudge service both need it to tell "permission denied" apart from
+     * "nothing recorded yet", and neither can reach a Plugin instance.
      */
     private boolean hasUsageAccess() {
         return NudgeGate.hasUsageAccess(getContext());
     }
 
     /**
-     * AOSP Settings reads a deep-link target out of these two extras. Both are
-     * internal keys rather than public API, which is why the result is always
-     * verified and never assumed -- see openAccessibilitySettings.
-     */
-    /**
-     * Not exposed as a Settings constant -- the field is hidden API, so the
-     * action is sent as the literal string the platform registers. That is the
-     * reason openAccessibilityDetails verifies the intent resolves and treats
-     * failure as ordinary rather than exceptional.
-     */
-    private static final String ACTION_ACCESSIBILITY_DETAILS =
-            "android.settings.ACCESSIBILITY_DETAILS_SETTINGS";
-
-    private static final String EXTRA_FRAGMENT_ARG_KEY = ":settings:fragment_args_key";
-    private static final String EXTRA_SHOW_FRAGMENT_ARGS = ":settings:show_fragment_args";
-
-    /**
-     * Opens FlowRead's own entry in Accessibility, not the top-level menu (N30).
-     *
-     * The top-level screen buries the service behind "Installed apps" -- three
-     * taps and a hunt through a list, at the exact moment the feature is asking
-     * for the one grant it cannot work without. Since this is the grant rate for
-     * the whole pivot mechanic, the extra taps are not cosmetic.
-     *
-     * Neither the action nor its targeting extras are public API, so neither is
-     * relied on: anything other than a clean start falls back to the top-level
-     * screen, which stays correct everywhere.
-     *
-     * Verified on device 2026-10-13 (Android 16): from API 34 the details
-     * activity is gated behind android.permission.OPEN_ACCESSIBILITY_DETAILS_SETTINGS,
-     * a privileged permission an app like this cannot hold, so startActivity
-     * throws SecurityException and we fall back. It still resolves for API
-     * 29-33, which is why the attempt is worth making rather than deleting.
-     * Note resolveActivity succeeds there even though the start is denied, so
-     * the try/catch is what actually carries the fallback, not the resolve check.
-     *
-     * { deepLinked } tells JS which of the two happened, because a user left on
-     * a list has to be told what to look for.
-     */
-    @PluginMethod
-    public void openAccessibilitySettings(PluginCall call) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-                && openAccessibilityDetails()) {
-            JSObject ret = new JSObject();
-            ret.put("opened", true);
-            ret.put("deepLinked", true);
-            call.resolve(ret);
-            return;
-        }
-        /* Landing on a list that does not mention FlowRead anywhere needs a
-           word about what to look for. It has to be a platform toast, not an
-           in-app one: the settings screen covers the WebView immediately, so
-           anything drawn in the page is shown to nobody. The text arrives from
-           JS because that is where i18n lives (section 17). */
-        String hint = call.getString("listHint");
-        openSettings(call, new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
-        if (hint != null && !hint.isEmpty()) toastOverSettings(hint);
-    }
-
-    /**
      * Posted to the UI thread and deliberately after startActivity, so it lands
      * on top of the settings screen rather than the page the user is leaving.
+     *
+     * Kept after the accessibility route was deleted (Claude.md 9.4): the usage
+     * access list has exactly the same problem that justified it -- it is a bare
+     * list of every app on the phone, with nothing pointing at FlowRead.
      */
     private void toastOverSettings(final String text) {
         try {
-            new android.os.Handler(android.os.Looper.getMainLooper()).post(new Runnable() {
+            new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
                 @Override
                 public void run() {
                     try {
                         Toast.makeText(getContext(), text, Toast.LENGTH_LONG).show();
-                    } catch (Exception ignored) {}
+                    } catch (Exception ignored) { }
                 }
-            });
-        } catch (Exception ignored) {}
+            }, 400L);
+        } catch (Exception ignored) { }
     }
 
-    /** @return true only if the per-service screen actually started. */
-    private boolean openAccessibilityDetails() {
-        try {
-            String component = new ComponentName(getContext(), FlowReadNudgeService.class)
-                    .flattenToString();
-            Intent i = new Intent(ACTION_ACCESSIBILITY_DETAILS);
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            /* Which of the two Settings reads varies by release and by OEM, and
-               sending one without the other is how this silently degrades to the
-               top-level list on some builds. */
-            i.putExtra(EXTRA_FRAGMENT_ARG_KEY, component);
-            Bundle args = new Bundle();
-            args.putString(EXTRA_FRAGMENT_ARG_KEY, component);
-            i.putExtra(EXTRA_SHOW_FRAGMENT_ARGS, args);
-            if (i.resolveActivity(getContext().getPackageManager()) == null) return false;
-            getContext().startActivity(i);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
+    /**
+     * The grant the whole feature now rests on (Claude.md 9.4 rule 1).
+     *
+     * ACTION_USAGE_ACCESS_SETTINGS lands on an unsorted list of every app on the
+     * device with no way to deep-link to one row, so the hint is not a nicety:
+     * it is the difference between three taps and an abandoned grant. It must be
+     * a platform toast rather than an in-app one, because the settings screen
+     * covers the WebView immediately and anything drawn in the page is shown to
+     * nobody. The text arrives from JS because that is where i18n lives (17).
+     */
     @PluginMethod
     public void openUsageAccessSettings(PluginCall call) {
+        String hint = call.getString("listHint");
         openSettings(call, new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
+        if (hint != null && !hint.isEmpty()) toastOverSettings(hint);
     }
 
     @PluginMethod

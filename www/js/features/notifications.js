@@ -14,6 +14,7 @@ const NotificationsFeature = (function() {
   const NOTIF_PRIMARY = 1001;
   const NOTIF_STREAK = 1002;
   const NOTIF_OFFLINE = 1003;
+  const NOTIF_WATCH_OFF = 1004;
   const CHANNEL_ID = 'flowread_reminder';
   const STREAK_NUDGE_DELAY_MS = 45 * 60 * 1000;
   const DAILY_WORDS_THRESHOLD = 100;
@@ -227,6 +228,52 @@ const NotificationsFeature = (function() {
       const r = await p.checkPermissions();
       return !!(r && r.display === 'granted');
     } catch (_) { return false; }
+  }
+
+  /* ─── The nudge watch has stopped (§8.4) ─────────────────────────────
+   * Posted when the app notices, on coming back to the front, that the watch
+   * the user configured is not running — which on Xiaomi, Realme, Oppo, Vivo
+   * and Samsung is something the phone did without telling anybody.
+   *
+   * Honest limitation, and it is a real one (§1.5): nothing can notice this
+   * while FlowRead is closed, because the process that could have noticed is
+   * the one that was killed. So this fires on return, not at the moment of
+   * death, and its job is to survive the user walking away from the home card
+   * without acting on it. It is a backstop for the card, not a watchdog.
+   *
+   * Deliberately not throttled by §10's "once per few hours" rule: this is not
+   * a reading reminder competing for attention, it is a report that a feature
+   * the user switched on is off. It fires at most once per stop, because the
+   * caller only reaches here on a transition.
+   */
+  async function notifyWatchStopped() {
+    const p = _plugin();
+    if (!p) return false;
+    if (!(await _hasPermission())) return false;
+    try {
+      await p.schedule({
+        notifications: [{
+          id: NOTIF_WATCH_OFF,
+          title: t('nudge.watch_off.notif_title'),
+          body: t('nudge.watch_off.notif_body'),
+          /* isExactNotification:false is not optional and is easy to omit:
+             without it Capacitor asks the platform for an exact alarm, which on
+             Android 13+ makes the system prompt for "Alarms & reminders" — a
+             permission §17 removed deliberately and says not to re-add. Every
+             other schedule() in this file carries the same pair; so must any
+             new one. allowWhileIdle keeps Doze from swallowing it. */
+          isExactNotification: false,
+          schedule: { at: new Date(Date.now() + 1000), allowWhileIdle: true },
+        }],
+      });
+      return true;
+    } catch (_) { return false; }
+  }
+
+  async function clearWatchStoppedNotice() {
+    const p = _plugin();
+    if (!p) return;
+    try { await p.cancel({ notifications: [{ id: NOTIF_WATCH_OFF }] }); } catch (_) {}
   }
 
   /* ─── Offline-triggered nudge ─────────────────────────────────────────
@@ -454,5 +501,7 @@ const NotificationsFeature = (function() {
     requestPermission: requestPermission,
     lastStatus: lastStatus,
     cancelOffline: cancelOffline,
+    notifyWatchStopped: notifyWatchStopped,
+    clearWatchStoppedNotice: clearWatchStoppedNotice,
   };
 })();
