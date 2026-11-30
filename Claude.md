@@ -74,8 +74,9 @@ this is not a hard app-blocker.**
 - **Plugins:** keep-awake@8 · @capacitor/share 8.0.2 (outbound only, reuses the existing
   `${applicationId}.fileprovider`) · @capacitor/network 8.0.1 (read-only status listener).
 - **IAP:** custom `FlowReadIapPlugin` over Play Billing **9.1.0**. Not @capacitor/in-app-purchases.
-- **Habit interception:** `AccessibilityService` (§8.4, signed off 2026-09-20). `UsageStatsManager`
-  is optional and supplementary.
+- **Habit interception:** a `specialUse` **foreground service** polling `UsageStatsManager`
+  (§8.4, signed off 2026-11-30). **Usage access is required, not supplementary.** This replaces the
+  `AccessibilityService` that shipped through 1.5.9 — see §8.4 for why, which is not a preference.
 - **Analytics:** plain `fetch()` to a Cloudflare Worker. No SDK, try/catch, silent failure.
 - **Fonts:** Roboto (free default); Inter · Source Sans 3 · Open Sans · Lato (paid, bundled);
   DM Mono (labels/numbers); Noto Sans Devanagari (UI + content, via Google Fonts).
@@ -102,6 +103,7 @@ video/             — §27's store promo (Remotion). Not in the app bundle; `ou
 android/app/src/main/java/com/flowread/app/
   FlowReadIapPlugin.java · FlowReadOcrPlugin.java · FlowReadDeviceSyncPlugin.java
   MainActivity.java · FlowReadNudgePlugin.java · FlowReadWidgetProvider.java
+  FlowReadNudgeService.java · FlowReadNudgeBootReceiver.java   — §8.4's detection backend
 android/variables.gradle   — compileSdk/targetSdk/minSdk live HERE, not in app/build.gradle
 android/app/build.gradle   — versionCode/versionName, ML Kit + Billing deps
 android/gradle.properties  — UNTRACKED; pins org.gradle.java.home to JDK 21
@@ -384,6 +386,15 @@ never behind a timer or a second tap. No guilt, shaming or anxiety copy.
    zeroes its open count, clears the dismissal streak, and **refunds one nudge against the daily
    cap** — without the refund the reset is hollow. The cap still holds between reads, so the only way
    past it is to have read. Leaving a nudged read early credits nothing.
+   **What the unlock then buys is the user's own threshold, never a fixed figure** (owner,
+   2026-11-30, correcting a flat 60 minutes). "Restarts the sitting from zero" already says when the
+   next nudge is due — after the interval they chose, counted from the read — and an hour layered on
+   top silently overrode the one number they set. It also made the feature look broken across two
+   apps at once, because the hours overlap: a read on one app at 16:48 silenced it past every test
+   until 17:48, which reads as "the second app doesn't work". Floored at the every-open grace, since
+   the app returning to the front is the next thing detection sees and a zero window re-nudges
+   instantly. With only `every_open` on there is no threshold to honour and the floor is the whole
+   answer.
 
 ### 8.3 Triggering
 **The minutes threshold counts the current sitting, not the day** — delimited by the same
@@ -393,9 +404,12 @@ live sitting against it is timing it against a standing-still number).
 
 **The two toggles are orthogonal:** `every_open` is about the moment of opening, the threshold about
 the stretch. A threshold nudge therefore never fires at the moment an app opens — at that instant the
-sitting is zero minutes old. The **"Nth open today" fallback is retained** for the ungranted case:
-nothing can confirm presence when the user is not navigating, so a denied grant still needs a trigger
-that fires on an open.
+sitting is zero minutes old. The **"Nth open today" fallback is gone** (2026-11-30). It existed for
+the case where usage access was denied but accessibility was granted, and §8.4's swap makes that case
+impossible: usage access is now the *only* detection input, so a user without it has no nudge feature
+at all rather than a degraded one. `NudgeGate`'s `overOpens` branch and its `!hasUsageAccess(ctx)`
+guard are dead code and must be removed rather than left to rot — a branch that can no longer be
+reached is a lie about how the gate works.
 
 **All counters reset at local midnight with no scheduler** — the boundary is re-derived from
 `Calendar` on every query and `loadState()` discards the day blob on a date-key change. Lazy rollover
@@ -404,12 +418,29 @@ is safe because nothing reads a counter before rewriting it. Two things survive 
 in progress at midnight is the same session). The read credit does **not**.
 
 **Interception happens *during*, not after.** The threshold must be able to fire from inside a
-session, by two mechanisms because neither covers the other: **navigation events** (a same-session
-window change re-tests the threshold — free, they were already arriving) and **one pending timed
-check** (a single feed produces no window changes, so the service keeps exactly one `Handler` message
-pending, clamped 30s–10min, re-arming only while the app is still in front — **never a poll loop**,
-§20). **The timed check requires usage access**, because `isForeground()` is the only proof the user
-has not already left and a timer that nudges without it is an ambush.
+session. There is now **one mechanism, not two**: the foreground service's own poll. The navigation
+events that used to re-test the threshold for free came from the accessibility API and no longer
+exist, so the poll carries both jobs — noticing an app come to the front, and re-testing the
+threshold while it stays there.
+
+**The poll is the one place §20's "no tight polling" has to be argued rather than obeyed**, so the
+terms are fixed here: it runs **only while the screen is on** (with the screen off nothing is in the
+foreground and there is nothing to detect, so a `SCREEN_OFF` receiver stops it dead), it reads
+`queryEvents` — a binder read of a ring buffer the system already maintains, no wakelock, no alarm —
+and it runs at **exactly one cadence, `POLL_INTERVAL_MS` (15s), always**.
+
+**That it is one and not two is load-bearing, and it was got wrong once** (owner-reported,
+2026-11-30). The first build inherited the accessibility service's pending check and slept until the
+threshold was next due, up to ten minutes. The accessibility build could afford that because window
+events woke it; a poll has no such safety net. Asleep with a target in front it cannot see the user
+leave, cannot see them open the *other* target, and on waking finds the same package it last saw and
+concludes nothing happened — so `every_open` stopped firing after the first nudge. **Comparing
+against the previous look is only a sound test for "they have just arrived" because the previous
+look was fifteen seconds ago.** Do not reintroduce a second cadence, and do not raise the interval
+without measuring battery on a real device.
+
+**`isForeground()` is still what gates an interruption**, for the reason it always was: it is the
+only proof the user has not already left, and a timer that nudges without it is an ambush.
 
 **Three grace periods that are three different moments. They do not overlap, and changing one does
 not change the others:**
@@ -430,39 +461,84 @@ what decides the grace and whether the skip counts toward the back-off.** The ga
 `overEveryOpen` from `overMinutes` correctly; use it. None of this dodges the gate: the dismissal
 still counts toward the back-off and the nudge has already come off the cap.
 
-### 8.4 Detection — `AccessibilityService` (signed off 2026-09-20)
-`UsageStatsManager` alone cannot do this: nothing keeps the app alive to notice an app-open, and
-polling needs a foreground service whose notification Android 8+ makes undismissable — ruled out by
-the owner. Three binding constraints:
+### 8.4 Detection — a `specialUse` foreground service (signed off 2026-11-30)
 
-1. **Minimum possible scope.** `canRetrieveWindowContent="false"`, `typeWindowStateChanged` only, so
-   the service is *structurally* incapable of reading screen content. `packageNames` is narrowed at
-   runtime via `setServiceInfo()` to exactly the user's picks. **Do not widen either without a logged
-   decision** — this is both the §1.4 guarantee and the Play Console API justification.
-2. **`SYSTEM_ALERT_WINDOW` is required**, not optional: from Android 10 the background activity start
-   that raises the nudge is dropped without it.
-3. **`PACKAGE_USAGE_STATS` is optional and must stay so.** What it buys is **presence** —
-   `isForeground()` — plus the day's total for display. It explicitly does **not** time the sitting.
-   Denied, the threshold fires on navigation events and "Nth open" covers the moment of opening;
-   Settings says which is which in plain language (§1.5).
+**This section was reversed, and the reason is not a preference.** Through 1.5.9 detection was an
+`AccessibilityService`, chosen on 2026-09-20 because polling needed a foreground service "whose
+notification Android 8+ makes undismissable". **Both halves of that reasoning failed:**
 
-**Scope note:** `isForeground()` reads the most recent resume from `queryEvents`, which can name an
-app the user never selected. It is compared to the target and discarded — never stored, logged or
-sent (§1.4) — and the accessibility filter is untouched. A use of a separately-granted permission,
-not a widening of accessibility scope, but it *is* a widening of what usage access is used for.
+- **The cost was overstated and is now out of date.** From Android 13 (API 33) a foreground-service
+  notification is swipe-dismissable by default; stickiness is opt-in via `setOngoing(true)`. The
+  decision was taken against a price that mostly no longer exists. **Do not call `setOngoing(true)`** —
+  that would reinstate the exact cost this section was originally decided on.
+- **The accessibility route acquired a cost nobody priced.** Google Pay refuses UPI payments on any
+  device with FlowRead's accessibility service enabled, via Play Integrity's `appAccessRiskVerdict`.
+  Verified on the owner's own device, 2026-11-30, on a **Play Store install** — so the block fires on
+  the `KNOWN_CONTROLLING` verdict and is not limited to sideloaded `UNKNOWN_` copies. It is a
+  platform signal any bank or fintech can read, not GPay-specific code, and it names FlowRead on a
+  security screen telling the user to uninstall unverified apps. Enforcement is India-only today;
+  India is the primary market. There is no mitigation: the documented exemption is Play's enhanced
+  accessibility review, whose policy page lists **monitoring apps** as ineligible, which is what this
+  service is.
+
+**Rejected alternatives, so they are not re-proposed:** shipping two detection backends split by
+region (one binary, both Play declarations, both review risks, and "is this user in India" is not a
+reliable question — a wrong guess fails silently either way, which §1.5 forbids); and
+`disableSelf()` on the accessibility service between nudges (the user would have to re-grant by hand
+through Settings every time).
+
+Four binding constraints:
+
+1. **Usage access is required, and that is a reversal of this section's old rule 3.** It is now the
+   only detection input: no grant, no feature. Settings and onboarding must say so plainly rather
+   than offering a degraded mode that no longer exists (§1.5).
+2. **`SYSTEM_ALERT_WINDOW` is still required**, unchanged: from Android 10 the background activity
+   start that raises the nudge is dropped without it. **It is not itself a payment-app trigger** —
+   GPay blocks on an app *actively drawing* an overlay, which FlowRead only does at the moment of a
+   nudge, and nobody nominates GPay as a target.
+3. **The service stops when it has nothing to do.** No targets, or the feature switched off, means
+   `stopSelf()` and no notification. This is not tidiness: it is one of the five criteria Play's
+   `specialUse` review scores, and the declaration claims it. **A claim in a Play form that the code
+   does not honour is the kind of thing that costs an account.**
+4. **Minimum possible scope, as before.** The service reads a package name and nothing else. It
+   cannot read screen content — not as a matter of configuration this time but because the API
+   simply does not offer it, which is a stronger guarantee than the old
+   `canRetrieveWindowContent="false"` was.
+
+**Scope note, carried over and now larger:** `queryEvents` names whatever app is in front, including
+apps the user never selected. It is compared to the target list and discarded — never stored, logged
+or sent (§1.4). Under the accessibility build the system filtered to the user's picks before we saw
+anything; it no longer does, so **the filtering is now ours to get right** and the discard is the
+whole guarantee.
 
 **Never use `QUERY_ALL_PACKAGES`** — Play-policy-sensitive, needs a declaration form. A `<queries>`
 element filtering `MAIN`/`LAUNCHER` gives the same list for free.
 
-**A prominent disclosure must precede *every* route to the grant.** The guarantee lives at the choke
-point — `openAccessibilitySettings()` guards itself — because call sites get added and forgotten. And
-**"enabled by default" is not "set up"**: `fr_nudge_enabled` is absent on a fresh install and reads
-as on, so UI gating on it alone exposes permission controls to a user told nothing.
+**The prominent disclosure survives the swap and still lives at the choke point.** Play's
+accessibility disclosure requirement no longer applies, but §1.5 and §9 require the *why* before any
+permission ask regardless, and the usage-access grant is the one that now gates the entire feature.
+`openUsageAccessSettings()` guards itself, for the same reason `openAccessibilitySettings()` did:
+call sites get added and forgotten. And **"enabled by default" is not "set up"**: `fr_nudge_enabled`
+is absent on a fresh install and reads as on, so UI gating on it alone exposes permission controls to
+a user told nothing.
 
-**Declared to Play as: App functionality only, no sensitive data collected, `isAccessibilityTool`
-unset.** That last is the honest answer; claiming otherwise is a fast rejection. "No sensitive data"
-rests on §8.6's allowlist keeping target package names out of analytics — **an event that ever
-carried one would make the filed declaration false.** No iOS implementation planned.
+**The OEM problem is real and is mitigated, not solved.** Xiaomi, Realme, Oppo, Vivo and Samsung
+battery managers stop foreground services — on idle, on reboot, or until the user finds a per-OEM
+autostart setting. Those brands are most of the Indian market, and an accessibility service was
+*more* resilient to them. Android 13's Task Manager also lets any user stop the service directly. So
+a dead service is an expected state, not an edge case, and §1.5 forbids letting it fail silently:
+**the app must detect that the service is not running and say so, on the home screen and in a
+notification**, the same way the accessibility grant was surfaced. **Never report the feature as
+working on the strength of the permission alone** — the grant can be held while the service is dead,
+and that is precisely the OEM failure.
+
+**Declared to Play as: App functionality only, no sensitive data collected.** The
+`isAccessibilityTool` question no longer arises. The `specialUse` declaration and its demo-video
+script are drafted in `docs/fgs-specialuse-declaration.md` and are a **release gate** — if that
+review fails, this section does not revert to accessibility, because the GPay block is the thing
+that made accessibility unshippable. "No sensitive data" still rests on §8.6's allowlist keeping
+target package names out of analytics — **an event that ever carried one would make the filed
+declaration false.** No iOS implementation planned.
 
 ### 8.5 Reading mode on nudge-entry
 **Page mode** — `forceEngine: 'page'` for that read only, never writing `fr_last_engine`. Resumes the
@@ -555,10 +631,13 @@ nudge *is* the pivot and a user who never sets it up has a plain reader. Three t
   needs to notice when you open Instagram" — and the service does nothing without a target anyway.
 - **Every route past it is skippable without dead-ending.** The forward button reads *Not now* until
   the grants are in; backing out of the disclosure or settings returns to the same screen.
-- **Usage access is offered, never required** (§8.4) — an explicitly optional third row that must
-  never gate the forward button, shown only when a trigger that uses it is on.
+- **Usage access is required** (§8.4, reversed 2026-11-30 — it was "offered, never required"). It is
+  the grant the whole feature now rests on, so it is a required row and the forward button stays
+  *Not now* until it is in. **It still may not dead-end:** skipping leaves the controls in Settings
+  and the home setup card, exactly as before. What changed is the honesty of the label, not the
+  escapability of the screen.
 
-**Onboarding does not restate the prominent disclosure** — it calls `openAccessibilitySettings()`,
+**Onboarding does not restate the prominent disclosure** — it calls `openUsageAccessSettings()`,
 which carries the guarantee at the choke point. One copy of that text in one place is the point.
 
 **The home setup card is kept, not absorbed.** `shouldPromptSetup()` is false once any app is chosen,

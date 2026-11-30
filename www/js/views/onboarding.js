@@ -149,7 +149,7 @@ const OnboardingFlow = (function() {
            <button class="btn btn-ghost settings-inline-btn settings-inline-btn--cta" id="btn-onb-pick">${escapeHtml(t('onboarding.nudge.change_btn'))}</button>
          </div>`
       : `<div class="onboarding-actions-inline">
-           <button class="btn btn-ghost" id="btn-onb-pick">${escapeHtml(t('onboarding.nudge.pick_btn'))}</button>
+           <button class="btn btn-ghost settings-inline-btn settings-inline-btn--cta" id="btn-onb-pick">${escapeHtml(t('onboarding.nudge.pick_btn'))}</button>
          </div>`;
 
     return `
@@ -234,46 +234,31 @@ const OnboardingFlow = (function() {
   /* Rendered from live permission state, so returning from the system settings
      screen shows what actually happened rather than what we hoped. The rows
      call the same NudgeFeature entry points Settings uses — in particular
-     openAccessibilitySettings(), which carries N29's prominent-disclosure
-     guarantee at the choke point. Onboarding deliberately does NOT restate the
-     disclosure: one copy of it, in one place, is the whole point of N29. */
+     openUsageAccessSettings(), which carries the prominent-disclosure
+     guarantee at the choke point (§8.4). Onboarding deliberately does NOT
+     restate the disclosure: one copy of it, in one place, is the whole point. */
   function _permissions(state) {
     const pkg = _chosenApp();
     const label = pkg ? NudgeAppsFeature.labelFor(pkg) : '';
+    /* Two rows, both required, since §8.4 made usage access the detection
+       input rather than an optional upgrade to one trigger. It leads, because
+       it is the one the feature cannot work without.
+
+       §9 was amended with that reversal and kept the half that matters: this
+       screen still may not dead-end. The forward button reads "Not now" until
+       both grants are in, and skipping leaves the controls in Settings and the
+       home setup card. What changed is the honesty of the label, not the
+       escapability of the screen. */
     const rows = [
-      { id: 'accessibility', granted: state.accessibility, required: true,
-        label: t('settings.nudge.perm_accessibility'),
-        note:  t('settings.nudge.perm_accessibility_short') },
-      { id: 'overlay', granted: state.overlay, required: true,
+      { id: 'usage', granted: state.usageAccess,
+        label: t('settings.nudge.perm_usage'),
+        note:  t('settings.nudge.perm_usage_short') },
+      { id: 'overlay', granted: state.overlay,
         label: t('settings.nudge.perm_overlay'),
         note:  t('settings.nudge.perm_overlay_short') },
     ];
 
-    /* Usage access, offered and never required (§9.4a). Without it §9.3a's timed
-       check cannot run at all — it needs isForeground() to prove the user has
-       not already left, and a timer firing without that proof is the ambush N19
-       was about — so the threshold trigger degrades to firing only on
-       navigation events, missing exactly the person sitting still on one feed.
-       That is the case N22/N28 existed to fix, and `triggers()` defaults to
-       MODE_THRESHOLD, so a new user lands in the degraded mode by default and
-       was never told. Asking here costs a row on a screen they are already on,
-       at the one moment they have just understood why FlowRead watches for
-       app-opens.
-
-       Shown only when a trigger that actually uses it is on, matching what
-       Settings asks for — never ask for a permission the user's own
-       configuration has no use for. */
-    const wantsUsage = typeof NudgeFeature.hasTrigger === 'function' &&
-                       NudgeFeature.hasTrigger(NudgeFeature.MODE_THRESHOLD);
-    if (wantsUsage) {
-      rows.push({ id: 'usage', granted: state.usageAccess, required: false,
-                  label: t('settings.nudge.perm_usage'),
-                  note:  t('settings.nudge.perm_usage_short') });
-    }
-
-    /* Only the required pair decides whether this screen is satisfied. An
-       optional grant must never be what stands between the user and Continue. */
-    const ready = rows.every(function(r) { return !r.required || r.granted; });
+    const ready = rows.every(function(r) { return r.granted; });
 
     return `
       <div class="onboarding-screen">
@@ -287,9 +272,7 @@ const OnboardingFlow = (function() {
                  two surfaces should look like one feature, and the note sits as
                  a sibling paragraph there rather than inside the label. */
               return `<div class="settings-row nudge-perm-row">
-                  <span class="settings-row-label">${escapeHtml(r.label)}${
-                    r.required ? '' : ' <span class="onboarding-perm-optional">' +
-                      escapeHtml(t('settings.nudge.perm_optional')) + '</span>'}</span>
+                  <span class="settings-row-label">${escapeHtml(r.label)}</span>
                   ${r.granted
                     ? `<span class="onboarding-perm-on">${escapeHtml(t('settings.nudge.perm_on'))}</span>`
                     : `<button class="btn btn-primary settings-inline-btn" data-grant="${r.id}">${
@@ -349,7 +332,7 @@ const OnboardingFlow = (function() {
     else {
       /* Permission state is a native round-trip, so the screen is drawn from a
          pessimistic default first if it throws — never left blank (§1.5). */
-      let state = { accessibility: false, overlay: false };
+      let state = { usageAccess: false, overlay: false };
       try { state = await NudgeFeature.permissionState(); } catch (_) {}
       html = _permissions(state);
     }
@@ -422,9 +405,8 @@ const OnboardingFlow = (function() {
           const id = btn.getAttribute('data-grant');
           btn.disabled = true;
           try {
-            if (id === 'accessibility')  await NudgeFeature.openAccessibilitySettings();
-            else if (id === 'usage')      await NudgeFeature.openUsageAccessSettings();
-            else                          await NudgeFeature.openOverlaySettings();
+            if (id === 'usage') await NudgeFeature.openUsageAccessSettings();
+            else                await NudgeFeature.openOverlaySettings();
           } catch (_) {}
           /* Backing out of the disclosure or the settings screen resolves false
              and lands here, so re-rendering is what reflects either outcome. */
@@ -465,7 +447,7 @@ const OnboardingFlow = (function() {
        the same as one made here. */
     if (_nudgeAvailable() && typeof logEvent === 'function') {
       NudgeFeature.permissionState().then(function(state) {
-        if (state && state.accessibility && state.overlay) {
+        if (state && state.usageAccess && state.overlay) {
           logEvent('nudge_permission_granted');
         }
       }).catch(function() {});

@@ -6,6 +6,15 @@
     <string name="custom_url_scheme">com.flowread.app</string>
     <!-- Shown by Android in Settings > Accessibility. This is a user-facing
          disclosure, so it must match what the service actually does. -->
+    <!-- The watch notification. Android requires a foreground service to carry
+         one; Claude.md 9.4 requires it to be calm and honest, and never ongoing.
+         It says what is being watched for and that nothing is read, because the
+         drawer is where a suspicious user will go looking. -->
+    <string name="nudge_watch_channel">Reading nudge</string>
+    <string name="nudge_watch_channel_desc">Shown while FlowRead is watching for the apps you chose.</string>
+    <string name="nudge_watch_title">Watching for the apps you chose</string>
+    <string name="nudge_watch_text">FlowRead sees only which app is open. Tap to change this.</string>
+
     <string name="nudge_service_label">FlowRead reading nudge</string>
     <string name="nudge_service_description">Lets FlowRead notice when you open an app you chose, so it can offer you a page to read first. FlowRead only sees the name of the apps you picked. It cannot read anything on your screen, and nothing leaves your device. You can turn this off here at any time.</string>
 </resources>
