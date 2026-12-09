@@ -417,7 +417,7 @@ globally, India included.
 | 17.7 | `platform.js` — the Capacitor/browser seam | — | 28.5 |
 | 17.8 | `/read` on that seam, stating plainly that the nudge is Android-only | 17.7, 17.5 | 28.5 |
 | 17.9 | Domain, Cloudflare DNS, WordPress in `/blog`, `flowread-tokens.css` | — | 28.4 | ✅ **mostly done 2026-12-10** — see below; **Cloudflare deferred** |
-| 17.10 | Landing page | 17.9 | 28.4 | ✅ **live 2026-12-10**, first draft |
+| 17.10 | Landing page | 17.9 | 28.4 | ✅ **redesigned and live 2026-12-10** (branch `site-landing-redesign`) |
 | 17.11 | The funnel tools (screen-time→books, reading-speed test, how-long-is-this-book) | 17.9 | 28.4 | two of three live 2026-12-10 |
 | 17.12 | In-app review ask, sequenced **behind** §14's share offer | — | 28.7 |
 | 17.13 | Drop curation for Tier 1 readers — curation only, never a regional re-ordering of the shelf | — | 28.1, 12 |
@@ -433,6 +433,35 @@ Live: `/` (landing), `/tools/`, `/tools/scroll-to-books/`, `/tools/reading-speed
 (placeholder, `noindex`), `/404.html`, `robots.txt`, `sitemap.xml`, and **WordPress at `/blog`**
 (install id `31985176`, core auto-updates `all`, installed via the API's `directory` parameter so
 the static root is untouched). Files live in the repo under `site/` and were uploaded over TUS.
+
+**17.10's redesign — 2026-12-10, branch `site-landing-redesign`.** The first landing page was
+text on a dark background and read as one. The rebuild uses the store assets: four of §27's
+`video/public/clips/en` clips re-encoded to 540px-wide muted loops (17–200 KB each, `preload="none"`,
+fetched and played only when scrolled into view) inside CSS device frames, plus the raw home
+screenshot as a still. Total media weight **784 KB**. Sections: hero · proof strip · three-step
+"a nudge, not a wall" · three alternating feature rows · a privacy statement · the habit ·
+lifetime-first pricing · FAQ · closing CTA. Copy is habit-first for Tier 1 (§28.1) and names no
+figure that is not real.
+
+**Three things worth keeping from building it:**
+- **A store screenshot can go stale and become a false claim.** `FlowReadSettingsNudge.jpeg` shows
+  *"Usage access (optional)"*, which 16.38 made **required** (§8.4). It is excluded from the site, and
+  **17.3 must re-shoot it before the `en-US` listing ships** — the same image is a candidate for the
+  Play listing, where it would contradict both the app and the privacy policy.
+- **The CDN serves stale HTML after an upload.** Files uploaded over TUS are on disk immediately but
+  `hcdn` kept serving the previous `index.html`; `hosting_cache_clear` (scope `all`) fixes it. **Any
+  future deploy ends with a purge and a byte-comparison against the local file**, or "it's live" is a
+  guess.
+- **`--force-device-scale-factor` lies about mobile.** A headless capture at `--window-size=390` with
+  DPR 2 renders a **195 CSS px** viewport and clips everything, which looks exactly like a real
+  overflow bug. Measuring `scrollWidth` against `clientWidth` at 390/768/1440 showed no overflow at
+  any width. Measure, don't squint.
+
+**Design decision recorded, because it bends §15 slightly:** body copy on the site uses
+`--text-2`, mixed in `site/css/site.css` from `--text` and `--bg`. `--text-muted` is ~3.5:1 on the
+page background, which fails WCAG AA for normal-size text on a website read at desk distance. No new
+palette entry was added — the tone is derived from two existing tokens — and labels, captions and
+meta still use `--text-muted`, where the size earns it.
 
 **Still owed on these three:**
 - **Cloudflare is deliberately not in front yet.** The domain is on Hostinger nameservers, SSL is

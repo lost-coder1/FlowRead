@@ -19,16 +19,16 @@ ErrorDocument 404 /404.html
 </IfModule>
 
 # --- Security headers ------------------------------------------------------
+# No <If> blocks: LiteSpeed (which is what this account runs) ignores them
+# silently, so the CSP written that way was never actually served. Checked with
+# curl -I rather than assumed. These are the headers that do apply, and a CSP
+# strict enough to be worth having would have to allow for WordPress in /blog,
+# so it is deliberately left to be set per-directory later rather than half-set.
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
-  # No third-party scripts, fonts or frames on the hand-built pages. WordPress
-  # is excluded because its admin needs inline styles and media embeds.
-  <If "!(%{REQUEST_URI} =~ m#^/blog#)">
-    Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
-    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
-  </If>
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), interest-cohort=()"
 </IfModule>
 
 # --- Caching ---------------------------------------------------------------
