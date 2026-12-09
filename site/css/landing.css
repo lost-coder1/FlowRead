@@ -232,28 +232,51 @@
   border: 1px solid var(--border); background: var(--surface);
   border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column;
 }
+/* The demo is a screen, not a second paragraph. It is inset, bordered and
+   carries the app's own active-tab label, so the eye reads "this is the app in
+   that mode" before it reads any words. The sample text is set small and dim on
+   purpose: at the size the description is, the two blocks competed and the card
+   became three grey paragraphs with a heading loose in the middle. */
+.mode-screen {
+  margin: var(--space-2) var(--space-2) 0;
+  border: 1px solid var(--border); border-radius: var(--r);
+  background: var(--page-stage-bg); overflow: hidden;
+}
+.mode-tab {
+  display: inline-block; position: relative;
+  margin: 0.5rem 0.65rem 0; padding-bottom: 0.4rem;
+  font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.1em;
+  color: var(--accent);
+}
+.mode-tab::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+  height: 2px; background: var(--accent);
+}
+.mode-screen::after {
+  content: ""; display: block; height: 1px; background: var(--border);
+  margin-top: -1px;
+}
 .mode-demo {
-  height: 132px; padding: var(--space-2); overflow: hidden; position: relative;
-  background: var(--page-stage-bg);
-  font-size: 0.62rem; line-height: 1.6;
-  color: color-mix(in srgb, var(--text) 62%, var(--bg));
-  -webkit-mask-image: linear-gradient(#000 70%, transparent);
-  mask-image: linear-gradient(#000 70%, transparent);
+  height: 112px; padding: var(--space-2) 0.65rem; overflow: hidden; position: relative;
+  font-size: 0.55rem; line-height: 1.65;
+  color: color-mix(in srgb, var(--text) 52%, var(--bg));
+  -webkit-mask-image: linear-gradient(#000 64%, transparent);
+  mask-image: linear-gradient(#000 64%, transparent);
 }
 .mode-demo p { margin: 0 0 0.4em; }
 .mode-demo--page p + p { text-indent: 1.4em; }
-.mode-demo b { font-weight: 700; color: var(--text); }
-.mode-demo--solo { color: var(--text); }
+.mode-demo b { font-weight: 700; color: color-mix(in srgb, var(--text) 78%, var(--bg)); }
 .mode-demo--scroll .creep { animation: fr-creep 16s linear infinite; }
 @keyframes fr-creep { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 .mode-demo--solo {
   display: grid; place-items: center; -webkit-mask-image: none; mask-image: none;
-  font-size: 1.15rem; letter-spacing: 0.01em; text-align: center;
+  font-size: 1rem; letter-spacing: 0.01em; text-align: center;
+  color: color-mix(in srgb, var(--text) 86%, var(--bg));
 }
 .mode-demo--solo .orp { color: var(--rsvp-orp); }
 .mode-demo--solo .stack { display: grid; gap: 0.5rem; justify-items: center; }
-.mode-demo--solo .rule { width: 34px; height: 1px; background: var(--text-dim); }
-.mode-meta { padding: var(--space-3) var(--space-2); border-top: 1px solid var(--border); }
+.mode-demo--solo .rule { width: 30px; height: 1px; background: var(--text-dim); }
+.mode-meta { padding: var(--space-3) var(--space-2) var(--space-2); }
 .mode-meta h3 {
   font-size: var(--step-1); line-height: 1.15; letter-spacing: -0.015em;
   color: var(--text); margin-bottom: 0.4rem;
