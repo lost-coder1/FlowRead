@@ -4,24 +4,6 @@
 
 @import url("site.css");
 
-/* ---------- shared rhythm ---------- */
-.section { padding-block: clamp(4rem, 9vw, 8rem); position: relative; }
-.section--tight { padding-block: clamp(2.5rem, 5vw, 4rem); }
-.section-head { max-width: 46rem; margin-bottom: var(--space-4); }
-.section-head h2 { font-size: var(--step-3); margin-bottom: var(--space-2); }
-.section-head p { color: var(--text-2); font-size: var(--step-1); margin: 0; }
-
-/* ---------- sticky glass header ---------- */
-.site-head {
-  position: sticky; top: 0; z-index: 20;
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-  backdrop-filter: saturate(140%) blur(10px);
-  -webkit-backdrop-filter: saturate(140%) blur(10px);
-  transition: border-color var(--t-hover);
-}
-.site-head .btn { padding: 0.45em 0.9em; font-size: var(--step--1); }
-.nav-cta { margin-left: 0; }
-
 /* ---------- hero ---------- */
 .hero { padding-block: clamp(3.5rem, 8vw, 7rem) clamp(3rem, 6vw, 5rem); overflow: hidden; }
 /* The warm wash of the store art, rebuilt in CSS so it scales and weighs nothing. */
@@ -52,26 +34,6 @@
 .trust { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-top: var(--space-3); padding: 0; list-style: none; }
 .trust li { font-size: var(--step--1); color: var(--text-muted); display: flex; align-items: center; gap: 0.45em; }
 .trust li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-2); flex: none; }
-
-/* ---------- device frame ---------- */
-.device { width: min(300px, 78vw); margin-inline: auto; position: relative; }
-.device--lg { width: min(330px, 80vw); }
-.device-screen {
-  position: relative; aspect-ratio: 1080 / 2340; overflow: hidden;
-  border-radius: 22px; border: 1px solid var(--border);
-  background: var(--bg);
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent) inset,
-              0 24px 70px -20px rgba(0, 0, 0, 0.85);
-}
-.device-screen img, .device-screen video { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* A thin warm rim, so the phone reads as an object against a dark page. */
-.device::after {
-  content: ""; position: absolute; inset: -1px; border-radius: 23px; pointer-events: none;
-  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 22%, transparent), transparent 42%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude; padding: 1px;
-}
-.device-caption { text-align: center; font-size: var(--step--1); color: var(--text-muted); margin-top: var(--space-2); font-family: var(--font-mono); }
 
 /* ---------- proof strip ---------- */
 .proof { border-block: 1px solid var(--border); background: var(--surface); }
@@ -140,12 +102,6 @@
 .faq .answer { padding: 0 var(--space-3) var(--space-3); color: var(--text-2); }
 .faq .answer p:last-child { margin-bottom: 0; }
 
-/* ---------- closing CTA ---------- */
-.closer { text-align: center; }
-.closer h2 { font-size: var(--step-3); margin-inline: auto; max-width: 20ch; }
-.closer p { color: var(--text-2); margin-inline: auto; max-width: 42ch; }
-.closer .btn-row { justify-content: center; }
-
 /* ---------- scroll reveal (opt-out honoured) ---------- */
 .js .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.5s ease, transform 0.5s ease; }
 .js .reveal.is-in { opacity: 1; transform: none; }
@@ -156,14 +112,6 @@
 /* The trust row reads as a sentence, not a wrapped list, when it is held in. */
 .trust { max-width: 32rem; }
 
-/* On a phone the header is the brand and one action. The links are all repeated
-   in the footer, and a wrapped second row of nav above the fold is clutter. */
-@media (max-width: 46rem) {
-  .site-head .nav { display: none; }
-  .site-head .bar { justify-content: space-between; }
-  .nav-cta { margin-left: auto; }
-}
-
 /* ---------- the apps it watches for ---------- */
 .applogos {
   display: flex; align-items: center; gap: var(--space-3);
@@ -171,21 +119,6 @@
 }
 .applogos .label { font-size: var(--step--1); color: var(--text-muted); margin-right: -0.4rem; }
 .applogos svg { display: block; width: 21px; height: 21px; color: var(--text-muted); }
-
-/* ---------- benefits (what you get, not how many) ---------- */
-.benefits { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
-@media (min-width: 48rem) { .benefits { grid-template-columns: repeat(3, 1fr); } }
-.benefit {
-  border: 1px solid var(--border); background: var(--surface);
-  border-radius: var(--r-lg); padding: var(--space-3);
-}
-.benefit h3 { font-size: var(--step-1); margin-bottom: 0.5rem; letter-spacing: -0.01em; }
-.benefit p { color: var(--text-2); margin: 0; font-size: var(--step-0); }
-.benefit .sum {
-  display: block; margin-top: var(--space-2); padding-top: var(--space-2);
-  border-top: 1px solid var(--border);
-  font-family: var(--font-mono); font-size: var(--step--1); color: var(--accent);
-}
 
 /* ---------- steps, each with the screen it describes ---------- */
 .steps--media { display: grid; gap: var(--space-3); grid-template-columns: 1fr; counter-reset: none; }
@@ -300,9 +233,6 @@
   background: var(--surface-2); border: 1px solid var(--border);
   color: var(--accent-2); font-family: var(--font-mono); font-size: 0.72rem;
 }
-
-/* ---------- Google Play glyph inside the button ---------- */
-.btn .play { width: 1em; height: 1em; margin-right: 0.5em; vertical-align: -0.12em; fill: currentColor; }
 
 @media (max-width: 46rem) {
   /* The app row stays one line of marks: the trailing aside wraps into three

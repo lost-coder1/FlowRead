@@ -12,7 +12,16 @@
 
 <header class="site-head">
 	<div class="wrap bar">
-		<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>">Flow<span>Read</span></a>
+		<?php
+		// The mark is a root-relative path, not home_url(): WordPress lives in
+		// /blog, so home_url() would point at /blog/assets. An href in markup
+		// resolves against the document root, which is where the image is.
+		?>
+		<a class="brand brand-mark" href="<?php echo esc_url( flowread_site_root_url() . '/' ); ?>">
+			<img src="/assets/img/icon.webp" srcset="/assets/img/icon.webp 1x, /assets/img/icon@2x.webp 2x"
+			     width="30" height="30" alt="">
+			<span class="wm">Flow<span>Read</span></span>
+		</a>
 		<?php
 		if ( has_nav_menu( 'primary' ) ) {
 			wp_nav_menu(
@@ -28,6 +37,7 @@
 			flowread_fallback_nav();
 		}
 		?>
+		<a class="btn btn-primary nav-cta" href="https://play.google.com/store/apps/details?id=com.flowread.app"><?php esc_html_e( 'Get the app', 'flowread' ); ?></a>
 	</div>
 </header>
 

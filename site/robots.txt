@@ -1,5 +1,11 @@
 User-agent: *
 Allow: /
-Disallow: /read/
+
+# /read/ is a placeholder until the web reader ships. It carries a noindex meta
+# tag, which is the thing that actually keeps it out of the index — so it must
+# stay crawlable. A Disallow here would stop Google reading that tag, and a
+# disallowed page that is linked from every footer can still be listed as a
+# bare URL with no description.
 
 Sitemap: https://useflowread.com/sitemap.xml
+Sitemap: https://useflowread.com/blog/wp-sitemap.xml

@@ -44,7 +44,13 @@ function flowread_styles() {
 	// The tokens file sits at the document root, beside the hand-built pages it
 	// is shared with (Claude.md §28.4), not inside the WordPress install.
 	wp_enqueue_style( 'flowread-tokens', flowread_site_root_url() . '/flowread-tokens.css', array(), '1.0.0' );
-	wp_enqueue_style( 'flowread-theme', get_stylesheet_uri(), array( 'flowread-tokens' ), '1.0.0' );
+	// The site's shared chrome — header, footer, buttons, cards, section rhythm —
+	// is /css/site.css, the same file the hand-built pages load. The blog used to
+	// restate all of it in style.css, which is how /blog drifted into looking like
+	// a different site: a change to the header had to be made twice and was made
+	// once. style.css now carries only what is specific to a blog.
+	wp_enqueue_style( 'flowread-site', flowread_site_root_url() . '/css/site.css', array( 'flowread-tokens' ), '1.0.0' );
+	wp_enqueue_style( 'flowread-theme', get_stylesheet_uri(), array( 'flowread-site' ), '1.0.0' );
 }
 add_action( 'wp_enqueue_scripts', 'flowread_styles' );
 
@@ -63,10 +69,11 @@ add_filter( 'excerpt_more', 'flowread_excerpt_more' );
 function flowread_fallback_nav() {
 	?>
 	<nav class="nav" aria-label="<?php esc_attr_e( 'Main', 'flowread' ); ?>">
-		<a href="/tools/"><?php esc_html_e( 'Tools', 'flowread' ); ?></a>
-		<a href="/read/"><?php esc_html_e( 'Web reader', 'flowread' ); ?></a>
-		<a href="/blog/" aria-current="page"><?php esc_html_e( 'Blog', 'flowread' ); ?></a>
+		<a href="/#how"><?php esc_html_e( 'How it works', 'flowread' ); ?></a>
+		<a href="/#reading"><?php esc_html_e( 'Reading', 'flowread' ); ?></a>
 		<a href="/#pricing"><?php esc_html_e( 'Pricing', 'flowread' ); ?></a>
+		<a href="/tools/"><?php esc_html_e( 'Tools', 'flowread' ); ?></a>
+		<a href="/blog/" aria-current="page"><?php esc_html_e( 'Blog', 'flowread' ); ?></a>
 	</nav>
 	<?php
 }
