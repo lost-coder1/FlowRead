@@ -1,0 +1,50 @@
+# FlowRead static site — Apache/LiteSpeed config for the document root.
+# WordPress lives in /blog and ships its own .htaccess; nothing here may
+# shadow it, so no rewrite rule in this file touches /blog.
+
+ErrorDocument 404 /404.html
+
+# --- HTTPS and canonical host ---------------------------------------------
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Leave WordPress and real files alone.
+  RewriteRule ^blog(/|$) - [L]
+
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^(.*)$ https://%1/$1 [R=301,L]
+</IfModule>
+
+# --- Security headers ------------------------------------------------------
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  # No third-party scripts, fonts or frames on the hand-built pages. WordPress
+  # is excluded because its admin needs inline styles and media embeds.
+  <If "!(%{REQUEST_URI} =~ m#^/blog#)">
+    Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self' 'unsafe-inline'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+  </If>
+</IfModule>
+
+# --- Caching ---------------------------------------------------------------
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/html "access plus 1 hour"
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/webp "access plus 30 days"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript application/json image/svg+xml
+</IfModule>
+
+Options -Indexes

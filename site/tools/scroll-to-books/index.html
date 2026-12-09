@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Books you could have read instead of scrolling — FlowRead</title>
+<meta name="description" content="Turn your daily screen time into finished books a year, at your own reading speed. Every assumption is shown and adjustable.">
+<link rel="canonical" href="https://useflowread.com/tools/scroll-to-books/">
+<meta property="og:title" content="How many books is your scrolling worth?">
+<meta property="og:description" content="Daily screen time, converted into finished books a year — with the arithmetic shown.">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap bar">
+    <a class="brand" href="/">Flow<span>Read</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/tools/" aria-current="page">Tools</a>
+      <a href="/read/">Web reader</a>
+      <a href="/blog/">Blog</a>
+      <a href="/#pricing">Pricing</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Tool</p>
+    <h1 class="prose">Books you could have read instead of scrolling</h1>
+    <p class="lede prose">Not all of it — nobody swaps every minute. Set the share you would
+      realistically trade and see what it comes to.</p>
+
+    <div class="grid grid-2" style="margin-top:var(--space-4); align-items:start">
+      <div class="calc">
+        <div class="field">
+          <label for="mins">Time a day in feeds and short video
+            <span class="val" id="mins-val">120 min</span></label>
+          <input type="range" id="mins" min="10" max="360" step="5" value="120">
+        </div>
+        <div class="field">
+          <label for="share">The share you would actually swap for reading
+            <span class="val" id="share-val">25%</span></label>
+          <input type="range" id="share" min="5" max="100" step="5" value="25">
+        </div>
+        <div class="field">
+          <label for="wpm">Your reading speed
+            <span class="val" id="wpm-val">238 wpm</span></label>
+          <input type="range" id="wpm" min="120" max="450" step="2" value="238">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="len">Length of a book you would read
+            <span class="val" id="len-val">80,000 words</span></label>
+          <input type="range" id="len" min="40000" max="160000" step="5000" value="80000">
+        </div>
+
+        <div class="readout" aria-live="polite">
+          <span class="big mono" id="books">3.3</span>
+          <p class="muted" id="books-label">books a year</p>
+          <p class="small mono" id="detail"></p>
+        </div>
+      </div>
+
+      <div>
+        <h2>How this is worked out</h2>
+        <p class="muted mono small" id="formula"></p>
+        <div class="assumptions">
+          <p><strong>Reading speed.</strong> The default, 238 words a minute, is the average for
+            silent reading of non-fiction in English found by a 2019 meta-analysis of 190 studies.
+            It is a starting point, not a verdict on you — the
+            <a href="/tools/reading-speed/">speed test</a> gives you your own number.</p>
+          <p><strong>Book length.</strong> 80,000 words is typical for general non-fiction. Novels
+            run longer, and a short classic can be 40,000.</p>
+          <p><strong>What is not claimed.</strong> Nothing here says reading faster means
+            understanding more, and nothing says scrolling is worthless. This is one arithmetic
+            trade, shown plainly: minutes, a speed, a book length.</p>
+          <p><strong>Nothing leaves this page.</strong> No account, no analytics on what you enter.</p>
+        </div>
+        <div class="btn-row" style="margin-top:var(--space-3)">
+          <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.flowread.app">Get the nudge on Android</a>
+          <a class="btn" href="/read/">Try the reader here</a>
+        </div>
+        <p class="small">FlowRead is the app that makes the swap happen: name the app that takes
+          your evenings, and it offers you a few pages first — with a one-tap way through, always.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap"><p class="small"><a href="/">FlowRead</a> · <a href="/tools/">All tools</a> ·
+    <a href="https://lost-coder1.github.io/flowread-privacy/privacy_policy.html">Privacy policy</a></p></div>
+</footer>
+
+<script>
+(function () {
+  var els = {
+    mins: document.getElementById('mins'),
+    share: document.getElementById('share'),
+    wpm: document.getElementById('wpm'),
+    len: document.getElementById('len')
+  };
+  var out = {
+    mins: document.getElementById('mins-val'),
+    share: document.getElementById('share-val'),
+    wpm: document.getElementById('wpm-val'),
+    len: document.getElementById('len-val'),
+    books: document.getElementById('books'),
+    label: document.getElementById('books-label'),
+    detail: document.getElementById('detail'),
+    formula: document.getElementById('formula')
+  };
+  var nf = new Intl.NumberFormat('en-US');
+
+  function hrs(mins) {
+    var h = Math.floor(mins / 60), m = Math.round(mins % 60);
+    if (h && m) return h + ' h ' + m + ' min';
+    if (h) return h + ' h';
+    return m + ' min';
+  }
+
+  function render() {
+    var mins = +els.mins.value, share = +els.share.value,
+        wpm = +els.wpm.value, len = +els.len.value;
+
+    var swapped = mins * share / 100;            // minutes a day given to reading
+    var wordsYear = swapped * wpm * 365;
+    var books = wordsYear / len;
+
+    out.mins.textContent = hrs(mins);
+    out.share.textContent = share + '%';
+    out.wpm.textContent = wpm + ' wpm';
+    out.len.textContent = nf.format(len) + ' words';
+
+    // One decimal under ten, whole numbers above — a number nobody can act on is noise.
+    out.books.textContent = books < 10 ? books.toFixed(1) : Math.round(books);
+    out.label.textContent = (books >= 0.95 && books < 1.05 ? 'book' : 'books') + ' a year';
+    out.detail.textContent = hrs(Math.round(swapped)) + ' a day · '
+      + nf.format(Math.round(wordsYear)) + ' words a year';
+    out.formula.textContent = Math.round(swapped) + ' min × ' + wpm + ' words/min × 365 days ÷ '
+      + nf.format(len) + ' words per book';
+  }
+
+  Object.keys(els).forEach(function (k) {
+    els[k].addEventListener('input', render);
+  });
+  render();
+})();
+</script>
+</body>
+</html>

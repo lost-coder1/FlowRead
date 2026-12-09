@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How fast do you actually read? — FlowRead</title>
+<meta name="description" content="A timed passage and an honest words-per-minute number. Runs entirely in your browser; nothing is stored or sent.">
+<link rel="canonical" href="https://useflowread.com/tools/reading-speed/">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap bar">
+    <a class="brand" href="/">Flow<span>Read</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="/tools/" aria-current="page">Tools</a>
+      <a href="/read/">Web reader</a>
+      <a href="/blog/">Blog</a>
+      <a href="/#pricing">Pricing</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Tool</p>
+    <h1 class="prose">How fast do you actually read?</h1>
+    <p class="lede prose">Read the passage at your normal pace — not fast, normal. Press start, and
+      press done the moment you finish the last line.</p>
+
+    <div class="calc" style="margin-top:var(--space-4)">
+      <div class="btn-row">
+        <button class="btn btn-primary" id="start">Start reading</button>
+        <button class="btn" id="done" disabled>I've finished</button>
+        <button class="btn" id="again" hidden>Try again</button>
+        <span class="mono muted" id="clock" aria-live="off">0.0 s</span>
+      </div>
+
+      <article id="passage" class="prose" style="margin-top:var(--space-3); color:var(--text-dim)" aria-hidden="true">
+        <p>It was the best of times, it was the worst of times, it was the age of wisdom, it was
+        the age of foolishness, it was the epoch of belief, it was the epoch of incredulity, it was
+        the season of Light, it was the season of Darkness, it was the spring of hope, it was the
+        winter of despair, we had everything before us, we had nothing before us, we were all going
+        direct to Heaven, we were all going direct the other way — in short, the period was so far
+        like the present period, that some of its noisiest authorities insisted on its being
+        received, for good or for evil, in the superlative degree of comparison only.</p>
+        <p>There were a king with a large jaw and a queen with a plain face, on the throne of
+        England; there were a king with a large jaw and a queen with a fair face, on the throne of
+        France. In both countries it was clearer than crystal to the lords of the State preserves of
+        loaves and fishes, that things in general were settled for ever.</p>
+      </article>
+
+      <div class="readout" id="result" hidden aria-live="polite">
+        <span class="big mono" id="wpm">—</span>
+        <p class="muted">words a minute</p>
+        <p class="small mono" id="detail"></p>
+        <p class="small" id="verdict"></p>
+      </div>
+    </div>
+
+    <div class="assumptions prose">
+      <p><strong>The passage.</strong> The opening of <em>A Tale of Two Cities</em>, which is in the
+        public domain. Word count is taken from the text on this page, not estimated.</p>
+      <p><strong>What this measures.</strong> One pass, one passage, on a screen. It does not test
+        comprehension, and a single reading varies by mood, tiredness and how interesting the text
+        is. Treat it as a rough number for the
+        <a href="/tools/scroll-to-books/">books calculator</a>, not a score.</p>
+      <p><strong>For reference</strong>, a 2019 meta-analysis of 190 studies put average silent
+        reading of English non-fiction at about 238 words a minute. Faster is not better if you
+        stop taking it in.</p>
+      <p><strong>Nothing leaves this page.</strong> No account, no result stored.</p>
+    </div>
+
+    <div class="btn-row" style="margin-top:var(--space-4)">
+      <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.flowread.app">Read more on Android</a>
+      <a class="btn" href="/tools/scroll-to-books/">Turn this into books a year</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap"><p class="small"><a href="/">FlowRead</a> · <a href="/tools/">All tools</a> ·
+    <a href="https://lost-coder1.github.io/flowread-privacy/privacy_policy.html">Privacy policy</a></p></div>
+</footer>
+
+<script>
+(function () {
+  var passage = document.getElementById('passage');
+  var startBtn = document.getElementById('start');
+  var doneBtn = document.getElementById('done');
+  var againBtn = document.getElementById('again');
+  var clock = document.getElementById('clock');
+  var result = document.getElementById('result');
+  var wpmOut = document.getElementById('wpm');
+  var detail = document.getElementById('detail');
+  var verdict = document.getElementById('verdict');
+
+  // Counted from the DOM, so editing the passage can never make the number a lie.
+  var words = passage.textContent.trim().split(/\s+/).filter(function (w) {
+    return /[A-Za-z0-9]/.test(w);
+  }).length;
+
+  var t0 = 0, timer = null;
+
+  function tick() {
+    clock.textContent = ((Date.now() - t0) / 1000).toFixed(1) + ' s';
+  }
+
+  startBtn.addEventListener('click', function () {
+    passage.style.color = 'var(--text)';
+    passage.setAttribute('aria-hidden', 'false');
+    result.hidden = true;
+    startBtn.disabled = true;
+    doneBtn.disabled = false;
+    againBtn.hidden = true;
+    t0 = Date.now();
+    timer = setInterval(tick, 100);
+    tick();
+    doneBtn.focus();
+  });
+
+  doneBtn.addEventListener('click', function () {
+    clearInterval(timer);
+    var secs = (Date.now() - t0) / 1000;
+    doneBtn.disabled = true;
+    againBtn.hidden = false;
+    result.hidden = false;
+
+    // Under four seconds nobody read 150 words. Say so rather than print a fantasy (§1.5).
+    if (secs < 4) {
+      wpmOut.textContent = '—';
+      detail.textContent = secs.toFixed(1) + ' s for ' + words + ' words';
+      verdict.textContent = 'That was too quick to be a reading of it. Press try again.';
+      return;
+    }
+    var wpm = Math.round(words / (secs / 60));
+    wpmOut.textContent = wpm;
+    detail.textContent = words + ' words in ' + secs.toFixed(1) + ' s';
+    verdict.textContent = wpm > 700
+      ? 'Faster than careful reading usually goes — worth a second run to be sure it stuck.'
+      : 'Use this in the books calculator for a figure that is actually yours.';
+  });
+
+  againBtn.addEventListener('click', function () {
+    passage.style.color = 'var(--text-dim)';
+    passage.setAttribute('aria-hidden', 'true');
+    result.hidden = true;
+    againBtn.hidden = true;
+    startBtn.disabled = false;
+    clock.textContent = '0.0 s';
+    startBtn.focus();
+  });
+})();
+</script>
+</body>
+</html>

@@ -199,11 +199,17 @@ lifetime option stays prominently offered and genuinely purchasable, cancellatio
 and the store copy describes what a subscriber actually receives. An anchor that misdescribes
 itself is where this would become one.
 
-**⚠️ Known gap, accepted 2026-10-30:** at launch the subscription carries **no recurring value**
-— the drops, badges, scheduling and strict mode are all unbuilt, so a subscriber pays monthly
-for what ₹2,999 buys outright. This is the thing the design intent below explicitly warns
-against, and it is what drives month-two cancellation. Accepted for now given the anchor
-strategy; **revisit when the drops ship.**
+**⚠️ Known gap, accepted 2026-10-30 and still open.** The subscription carries **no recurring
+value** — a subscriber pays monthly for what ₹2,999 buys outright. This is the thing the design
+intent below explicitly warns against, and it is what drives month-two cancellation. Accepted at
+launch given the anchor strategy.
+
+**This note used to end *revisit when the drops ship*. They shipped, in 1.5.9/1.5.10, and the gap
+got wider** (2026-12-01): the 2026-11-24 decision gave the drops to **both** paid tiers, so the
+one line that separated them went away and ₹2,999 now dominates ₹999/yr outright. **Nothing
+queued will close this gap** — it closes only when the subscription holds something recurring by
+nature, which is an open product decision. Until then, store copy describes the subscription as a
+way to pay over time, which is what it is.
 
 **Design intent behind the split:** the free tier must remain genuinely generous. Subscription value must be *recurring* value, never a re-labeling of static value. Lifetime Pro exists permanently as the non-recurring option and must never be discontinued or degraded to push subscription uptake.
 
@@ -717,11 +723,27 @@ the one that is easy to get wrong in good faith. A publisher putting a PDF on th
 anyone to download grants no redistribution right whatsoever. Reading it is permitted; serving a
 copy from somewhere else is publishing it. The absence of a paywall is not a licence.
 
-**Linking and hosting are different legal positions.** The 23 off-site catalogue entries
-(`castefreeindia.com`, `mkgandhi.org`, `tipitaka.org`, `archive.org`) are *references* to someone
-else's server — FlowRead is not the distributor. Serving the same file from a domain this project
-controls makes it the publisher. Both are acceptable; **they are not interchangeable**, and moving
-a book from the first to the second is a legal change, not a hosting change.
+**Linking and hosting are different legal positions — and this note had the catalogue on the wrong
+side of its own rule until 2026-12-10.** The distinction is sound and unchanged: a reference to
+someone else's server leaves FlowRead out of the distribution chain, serving the file from a domain
+this project controls makes it the publisher, and moving a book between the two is a legal change
+rather than a hosting change.
+
+The error was factual, and it was found by reading the Hostinger account rather than the catalogue:
+**`castefreeindia.com` is the owner's own site**, a WordPress install on the same Premium plan that
+now hosts `useflowread.com`. Counted from `free-books.json`, the 23 "off-site" entries are **18
+self-published** (`castefreeindia.com`) and **5 third-party** (`mkgandhi.org` 3, `tipitaka.org` 1,
+`archive.org` 1). So for 78% of them FlowRead has been the publisher all along, while this paragraph
+claimed the referrer position for all 23.
+
+Worth being precise about what did and did not go wrong. **The sourcing was fine** — those 18 are
+public-domain or permissively licensed, which is the test §12.1 actually sets, and `Tasks.md` Q4
+records the WordPress media library as the intended home for drop files, so nothing was done in
+ignorance. **The reasoning was wrong**, and that is the part that matters for a rule written to be
+leaned on later: a paragraph that tells you you are not the distributor, when you are, is worse than
+no paragraph, because it answers a question you would otherwise go and check. The lesson generalises
+past this section — a claim about infrastructure should be verified against the infrastructure, which
+took one API call once anyone thought to make it.
 
 **Non-negotiable, regardless of convenience:** Z-Library, Library Genesis, Anna's Archive, and any
 equivalent shadow library. Not as a source, not as a mirror, not as a fallback, not "just for the
@@ -1075,11 +1097,11 @@ Before uploading any release build, run §25's check. Before any new dependency.
 - **Current phase:** Phase 16 — Reading Habit Pivot (§19). Day-to-day tracking in `Tasks.md`;
   completed detail in `Tasks-archive.md`.
 - **The pivot is released.** **1.5.4 / versionCode 42 went to production on 2026-11-02** at a
-  **20% staged rollout**, clearing the backlog of builds 33–42 that had sat in Internal testing
-  since September. The privacy policy is rewritten, version-controlled as `privacy_policy.html`
+  **full 100% rollout from day one** (owner, corrected 2026-12-01 — the 20% staged rollout this
+  section recorded never happened, here or on any later release), clearing the backlog of builds
+  33–42 that had sat in Internal testing since September. The privacy policy is rewritten, version-controlled as `privacy_policy.html`
   and published; the listing text describes the subscription and the habit framing.
-  **Verify against actual Play Console state before assuming current** — including whether the
-  staged rollout has since been advanced past 20%.
+  **Verify against actual Play Console state before assuming current.**
 - **Latest build:** **1.5.6 / versionCode 44** (2026-11-17) — 1.5.5's six reading changes plus
   the analytics receiver. **This is the first build in which §9.6's pings actually send**:
   `ENDPOINT` is filled, so installing it starts collecting. **Two things are owed before it is
@@ -1109,16 +1131,20 @@ Before uploading any release build, run §25's check. Before any new dependency.
   should look at directly — the nudge gate's page counting, where a backward swipe used to unlock
   the app outright, and the reading-session recorder, where a backward jump used to discard a
   session's streak day. The onboarding additions also need the Hindi checked on a narrow screen.
-- **Immediate priority:** device-verify 1.5.5 / 43, then **16.4 Phase C → D** (remote catalogue,
-  then the monthly drops). The drops are what close §4's stated gap: until they ship a subscriber
-  pays monthly for what the lifetime tier buys outright. **16.8 (home screen widget) is deferred
-  by the owner** until the app has traction; **16.5 (leaderboard)** still needs Q5 and a backend.
+- **16.4 shipped end to end and the drops are live** (owner, 2026-12-01) — Phase C's remote
+  catalogue and Phase D's drops went out in 1.5.9/1.5.10 and the monthly cadence is running.
+  **This section used to say the drops close §4's gap. They did not**, because the 2026-11-24
+  decision moved them to both paid tiers, so the subscription gained nothing exclusive by their
+  shipping. See §4's amended gap note.
+- **Immediate priority:** give the subscription a genuinely recurring exclusive, and add a price
+  rung under ₹2,999. **16.8 (home screen widget) is deferred by the owner** until the app has
+  traction; **16.5 (leaderboard)** still needs Q5 and a backend.
 - **Toolchain:** targetSdk 36, minSdk 24 (7.0, raised from 5.1 in 1.4.5 — dropped ~1,641 device
   models), Capacitor 8.5.2, Billing 9.1.0, `@capacitor/network` 8.0.1, `@capacitor/share` 8.0.2.
   **JDK 21 and Node ≥22 required** — read §3.3 before building on a new machine.
 - **Target platforms:** Android first. iOS store setup not started, and no iOS path is planned for
   the nudge system or the widget.
-- **Target launch of pivot:** done — 2026-11-02, 1.5.4 / 42, staged at 20%.
+- **Target launch of pivot:** done — 2026-11-02, 1.5.4 / 42, at 100% rollout.
 - **Distribution context (for product decisions, not implementation):** the product is in a
   **distribution** bottleneck, not a retention or monetization one. That is why the share card
   (§15) is prioritized partly for reach, and why Phase 16 favours mechanics with plausible
@@ -1467,6 +1493,216 @@ have wanted one, retiring through `markDone()` the first time a highlight is mad
 gives a notification something true and specific to say, which is also exactly how it becomes
 nagging. §11's discipline applies, and "revisit your highlights" must never fire on a book the user
 touched an hour ago.
+
+---
+
+## 28. International Expansion — the reasoning behind contract §28 (2026-12-10)
+
+> **Numbering note:** from §24 onward this file's section numbers run one behind the contract's
+> (this file's §24 is the contract's §23, its §27 the contract's §26). This section is keyed to the
+> contract's **§28 by name, not by position** — it is the newest section in both files.
+
+### 28.1 Why the comparison set is friction apps, not readers
+
+FlowRead is a reading-habit app (§0.1), so the question "what may we charge" is answered by what a
+user pays to stop doomscrolling, not by what they pay to read faster. The speed-reading set prices
+low and erratically — Spreeder's lifetime is reported at about $67 but two sources read the same
+figure as monthly, which is itself a sign of how thin that market's data is. The friction set is
+consistent, and it is expensive.
+
+**Researched 2026-12-10, from third-party comparison sites rather than official pricing pages.**
+That caveat is load-bearing: these sites disagree with each other by 2× on Opal and by 60% on
+Unpluq, and several are affiliate-funded. **Verify each competitor's own store listing before
+filing a price in Play Console.** Figures as reported:
+
+| App | Monthly | Annual | Lifetime | Free tier |
+|---|---|---|---|---|
+| Opal | — (one outlier says $9.99) | **$99.99** (outlier: $59.99) | $399 | blocking + basic timers |
+| Clearspace | $6.99 | $44.99–$49.99 | — | 1 app |
+| Unpluq | $6.99 | $59.99 | — | 2 apps; hardware tag sold separately |
+| Jomo | $5.99 | $29.99 | $99.99 | 1 session; strict mode is paid |
+| one sec | $6.99 | **$17.99–$19.99** | $99.99 | 1 app |
+| StayFree | — | ~$20 (varies by region) | — | generous |
+| ScreenZen | — | — | — | **free, and stays free** |
+| Readwise Reader | $9.99 | — | — | none, 30-day trial |
+
+Three readings of that table drove the decision:
+
+1. **The band is $30–100/year and nobody owns the lifetime slot.** Jomo's $99.99 lifetime is the
+   only one, and it is priced against a $29.99 annual, which makes it a poor deal rather than an
+   offer. FlowRead's §3 position — pay once, own it, nothing leaves the device — is unclaimed in
+   this category.
+2. **₹149/mo is $1.70, which reads as broken rather than cheap.** In a category whose free tier is
+   "one app" and whose paid tier is $5–7/mo, the India price would be taken as a signal about the
+   app, not about the market.
+3. **The free floor is real.** ScreenZen is genuinely free and StayFree is nearly so, so the free
+   tier cannot be thin. §3's "the free tier stays genuinely generous" is a competitive requirement
+   abroad, not only a principle.
+
+**The ladder, per market.** US at `$4.99 / $29.99 / $69.99` and everything else scaled to local
+psychological price points, not converted:
+
+| Market | Monthly | Annual | Lifetime |
+|---|---|---|---|
+| US | $4.99 | $29.99 | $69.99 |
+| Canada | C$6.99 | C$39.99 | C$94.99 |
+| UK | £3.99 | £24.99 | £54.99 |
+| Australia | A$7.99 | A$44.99 | A$104.99 |
+| Ireland (€) | €4.99 | €29.99 | €69.99 |
+| New Zealand | NZ$8.49 | NZ$47.99 | NZ$109.99 |
+| India | ₹149 | ₹999 | ₹2,999 — unchanged |
+
+Tier 2, for when it is scheduled and not before: Switzerland CHF 4.90 / 29.90 / 69.90 · Sweden and
+Norway 59 / 349 / 799 kr · Denmark 39 / 229 / 529 kr · Singapore S$6.98 / 39.98 / 89.98 · UAE AED
+18.99 / 109.99 / 259.99 · Eurozone as Ireland.
+
+**Why annual at exactly half of twelve months, and lifetime at 2.3× annual.** The annual has to be
+the obvious choice over monthly, and the lifetime has to be the obvious choice over the annual, or
+§1.3's "lifetime is never degraded to push subscriptions" is satisfied on paper while the price
+does the pushing. At $69.99 the lifetime undercuts Opal's *yearly* price, which is the line the
+listing can make.
+
+**Rejected:** a trial at launch (the generous free tier is the trial, and §1.3's no-hidden-conversion
+rule is cheapest to keep when there is nothing to convert); a fourth SKU below lifetime (the annual
+is that rung); and any per-market A/B of the ladder, because the measurement would want a geography
+dimension in §8.6 and Play Console reports it for free.
+
+### 28.2 Why these four markets
+
+Spend-per-user against localisation debt, and nothing else. US, UK, Canada and Australia are the
+highest-spending Google Play markets that need **no new copy** — the English listing exists, the app
+is already in English, and Ireland and New Zealand ride along for nothing. Per-country Play ARPU is
+not published and the aggregator figures conflict badly (estimates of total Play spend ranged
+$46.7B–$65B in the same search), so the ranking here is directional: North America and the
+English-speaking Commonwealth are consistently top-quartile, and RevenueCat's regional median
+day-60 revenue per install on Play is roughly $0.26 in North America, against a long tail elsewhere.
+
+**Deferred, with reasons, so they are not re-proposed as quick wins:**
+- **Japan and South Korea** spend more per user than Tier 1 and are the most tempting mistake here.
+  A listing translation does not reach them: the catalogue would need native public-domain content,
+  the nudge copy needs a native register, and the competitive set is different. A project.
+- **Germany, Netherlands, Nordics, Switzerland, Singapore, UAE** are Tier 2 purely for sequencing —
+  they are high-ARPU and English-tolerant, and the only reason they are not in Tier 1 is that one
+  market set should prove the ladder before more variables are added.
+- **France, Spain, Italy** need localisation for less Play spend than Germany.
+- **Brazil, Mexico, Indonesia** are India-like ARPU: more support surface, no price uplift, and the
+  §12 catalogue does not serve them either.
+
+**The known ceiling, recorded rather than discovered later:** in Tier 1 the digital-wellbeing buyer
+skews iOS, where this category's best-known names live. Android-only means less competition and a
+smaller pool at once. iOS is the lever after this phase works, not inside it.
+
+### 28.3 Trader status is the only hard gate, and it is about a home address
+
+Google requires every active developer account to declare trader or non-trader status by
+**2027-02-01**, *regardless of where it distributes*; distribution decides only whether non-trader
+is a permissible answer. India-only, FlowRead could answer non-trader. **The UK and Ireland remove
+that option**, and from **2027-03-01** a trader's name, address, phone and D-U-N-S are shown to
+users worldwide — on a personal developer account, that is the owner's home address, published.
+
+So Tier 1 has a prerequisite that is not code and not Play: either a registered business address to
+declare, or the UK and Ireland come out of Tier 1. Nothing else in §28 is blocked by it, and
+**declaring late is worse than either option** — non-declaration blocks updates and risks removal
+globally, which would take India down with it. §2.1's rule about dated compliance items is the one
+this project has already paid for once.
+
+### 28.4 Why the site is custom at the root with WordPress in a subdirectory
+
+The funnel pages and the content engine want opposite things. Conversion pages want the app's own
+palette, no build step, no plugins and no database; a blog wants an editor. **WordPress at the root
+would make every conversion page a theme problem**, and a theme is how a second design system
+arrives — §15 exists because the project has one palette and one type scale.
+
+So: custom static at `/`, `/tools/*` and `/read`; WordPress confined to `/blog`. The one shared
+artefact is `flowread-tokens.css`, holding §15 verbatim and imported by both. A token file is small
+enough to stay honest; two stylesheets are not.
+
+**The tools are the strategic part, not the blog.** Each is a calculator with its own search intent
+— screen-time-to-books-per-year, a reading-speed test, how long a book takes at a given WPM — and
+each is a page a stranger can be linked to. §1.5 binds them: a calculator whose arithmetic flatters
+the user is the same failure as a confident wrong page count, and here it is the first impression.
+
+**Hostinger and Cloudflare.** The domain for three years is the owner's call and is fine; the
+renewal rate is higher than the term rate, which is worth knowing rather than discovering.
+Cloudflare takes DNS because §8.6's Worker is already there, and a PHP app on shared hosting is the
+only attack surface this project has ever had — minimal plugins, auto-updates, cache in front.
+
+**Two URLs that cannot follow the brand to the new domain:** §12's catalogue path and the
+GitHub-hosted privacy policy. Both are compiled into builds that will still be running in years.
+This is the same reasoning as §12's `v1/` segment, and it is why a nicer URL is not worth it.
+
+### 28.5 The web reader is a seam, not a second app
+
+`www/` currently calls Capacitor directly, so the honest choices were a platform shim or a fork.
+A fork loses on the first §4.1 change: pagination has fifteen rules in the contract and they would
+then exist in two places, which is exactly the failure §4.1 rule 4 already warns about for
+measurement and rendering inside one engine. One `platform.js` maps storage, wake lock and share to
+browser equivalents; the four things the web genuinely cannot do — nudge, OCR, IAP, device sync —
+are **absent**, not stubbed, because a stub that looks present is the silent failure §1.5 forbids.
+
+The reader sells nothing on the web. §21 records distribution as the bottleneck, so the web
+reader's job is to prove five engines to a stranger in thirty seconds and hand them the Play link.
+It also has to say that the nudge — the thing the app is actually about — is Android-only.
+
+### 28.6 EPUB: the easiest format, and the library that would have made it hard
+
+An EPUB is a zip of XHTML. That makes it the **only** format in this project where paragraph
+structure is exact, chapter titles are *declared* rather than inferred, and the cover is a real
+image — three problems §5 and §14 each spent a long section solving for PDF. The parser is a DOM
+walk, which the browser already does.
+
+**Why not `epub.js`.** It needs JSZip beside it and lands around 465 KB minified for a bundle whose
+main contribution — a renderer — is thrown away, because FlowRead's five engines render from a word
+array. §21's code rules forbid npm utility packages, and this would be the largest dependency in the
+app for the part of the job already done. `foliate-js` is lighter but still needs a zip reader, which
+is the only piece actually missing.
+
+So the zip reader is vendored: central directory, store and deflate, decompressing through the
+platform's own `DecompressionStream('deflate-raw')`. Roughly two hundred lines, no dependency, and
+the same file serves Android and the web.
+
+**Two honest failures to build on day one.** Adobe-DRM and Kindle files must be refused **by name**
+— a reader that reports a parse error on a bookshop download looks broken rather than lawful — and
+fixed-layout EPUBs must say they are unsupported, because a word stream is the premise of every
+engine and rendering one anyway produces nonsense the user cannot diagnose.
+
+**Free, with PDF.** Asked as a tier question and answered as a positioning one: outside India, EPUB
+is what a book *is*. The Pro gate on DOCX/TXT survives because those are document formats someone
+converts into — a distinction a user never has to be told, because they never meet it.
+
+### 28.7 Ratings, and the moment they must not take
+
+Play ratings are per-country, so Tier 1 opens at zero stars with India's rating invisible. In a
+category where the listing *is* the rating, that is worth a prompt — and the prompt is dangerous
+for one reason: the moments worth asking at are already spoken for.
+
+§14 gives book completion and the 7/30/100-day streaks to the share offer, deliberately, because
+§21 says the bottleneck is distribution and a share reaches a non-user where a rating reaches a
+ranking. §25 owns the unlock modal, and §22 rule 1 already refused to put a third tappable thing
+near §8.1's escape hatch. So the review ask is **sequenced, never substituted**: it fires after the
+share offer has resolved, and on the nudge path only after the celebration modal closes on a real
+milestone.
+
+The second constraint is that the API is opaque. Play throttles the dialog on a quota it does not
+expose, returns no rating and may show nothing; there is no success signal to branch on. That makes
+it structurally identical to §8.6's pings — fire-and-forget, never blocking, never retried, nothing
+in the UI claiming it happened — and it is why the app keeps its own spent-flag bookkeeping instead
+of asking Play whether it asked.
+
+The third is policy and principle agreeing for once: a sentiment gate that routes happy users to
+Play and unhappy ones to a feedback form is against Play's rules **and** is the dark pattern §1.3
+forbids. Nothing is offered in exchange for a rating.
+
+### 28.8 What this phase does not fix
+
+**§3's gap.** The drops stay in both paid tiers (owner, 2026-12-10), so a $4.99 subscription has no
+exclusive against a $69.99 lifetime — the same hole as in India, at a price where a subscriber is
+more likely to notice and cancel. The decision is deliberate: lifetime funds the project and must
+look like the better buy. What it costs is honesty in copy, and §28.2 pays it by describing the
+subscription as instalments rather than as a tier. **It closes only when the subscription gets an
+exclusive that is recurring by nature** — nudge scheduling and strict mode are static, badges are
+cosmetic, and the drops have been given away. That remains the project's central product question,
+and an international launch raises its price rather than answering it.
 
 ---
 

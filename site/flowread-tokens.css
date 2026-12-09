@@ -1,0 +1,55 @@
+/* FlowRead design tokens — Claude.md §15, verbatim.
+   This file is the ONLY shared artefact between the hand-built pages and the
+   WordPress theme in /blog (§28.4). Both import it. There is no second palette.
+   Do not add a colour here that is not in §15. */
+
+:root {
+  /* §15 palette */
+  --bg: #0d0d0d;
+  --surface: #141414;
+  --surface-2: #1c1c1c;
+  --border: #2a2a2a;
+  --accent: #e8c547;
+  --accent-2: #c47a3a;
+  --text: #e8e4dc;
+  --text-muted: #6b6660;
+  --text-dim: #3a3632;
+  --page-stage-bg: #161812;
+  --rsvp-orp: #b8995a;
+  --success: #5a9a6a;
+  --error: #c45a3a;
+
+  /* Radius: 2–4px, 6px maximum. No pill buttons (§15). */
+  --r-sm: 2px;
+  --r: 4px;
+  --r-lg: 6px;
+
+  /* Motion: 0.12–0.2s hover, 0.3s view transitions. No bounce (§15). */
+  --t-hover: 0.15s ease;
+  --t-view: 0.3s ease;
+
+  /* Type. No webfont is loaded on purpose: a privacy-first brand should not
+     hand every visitor's IP to a font CDN, and Google Fonts has been held to
+     breach the GDPR in Germany on exactly that point. The app's bundled
+     Roboto/Inter stack is named first and falls back to the system face. */
+  --font: Inter, Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --step--1: clamp(0.82rem, 0.8rem + 0.1vw, 0.88rem);
+  --step-0:  clamp(1rem, 0.97rem + 0.15vw, 1.08rem);
+  --step-1:  clamp(1.2rem, 1.1rem + 0.5vw, 1.4rem);
+  --step-2:  clamp(1.5rem, 1.3rem + 1vw, 2rem);
+  --step-3:  clamp(1.9rem, 1.5rem + 2vw, 2.9rem);
+  --step-4:  clamp(2.3rem, 1.7rem + 3.2vw, 3.8rem);
+
+  --space-1: 0.5rem;
+  --space-2: 0.9rem;
+  --space-3: 1.5rem;
+  --space-4: 2.5rem;
+  --space-5: 4rem;
+  --space-6: 6rem;
+
+  --measure: 34rem;   /* reading measure for prose */
+  --wrap: 68rem;      /* page container */
+}

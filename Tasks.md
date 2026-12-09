@@ -8,7 +8,15 @@ decision taken. Completed work and resolved device findings live in
 **[Tasks-archive.md](Tasks-archive.md)**. The split rule: anything that would change a future
 decision stays here or in `Claude.md`; a record of an action already taken goes to the archive.
 
-**Last updated:** 2026-11-30 — **16.38 merged to `master` (`4dd1347`), and 1.5.10 / versionCode 49
+**Last updated:** 2026-12-10 — **Phase 17 (international) is opened and the contract's §28 is
+written.** Tier 1 is US · UK · Canada · Australia (+ Ireland, New Zealand), the ladder is
+`$4.99 / $29.99 / $69.99` US-scaled, EPUB becomes a free format, `useflowread.com` becomes the
+funnel, and an in-app rating ask is added **behind** §14's share offer. **India is unchanged.** The
+one hard prerequisite is not code: the DSA trader declaration publishes a trader's address
+worldwide from 2027-03-01, so Tier 1 needs a business address or loses the UK and Ireland — see
+the Phase 17 board below.
+
+**Previously:** 2026-11-30 — **16.38 merged to `master` (`4dd1347`), and 1.5.10 / versionCode 49
 is the release that carries it.** FlowRead's `AccessibilityService` makes Google Pay refuse UPI
 payments; detection is now a `specialUse` foreground service over `UsageStatsManager`, and §8.4,
 §8.3, §8.2 rule 8, §9 and §2 were amended before the code. **Hindi for the ~18 new strings is
@@ -232,9 +240,10 @@ same sitting; screenshots follow within the week.** Screenshots are conversion s
 correctness gate — stale ones cost installs, they do not make the listing false — and they can
 only honestly be captured from the build being shipped, so waiting inverts the order. The text,
 however, **must not go live ahead of the build**: a listing describing the nudge while production
-is 1.4.5 promises a feature the installed app does not have. **Promote at a 20% staged rollout** —
-this is the first time R8 and the accessibility service reach production at all, and the battery
-checklist passed on one device rather than a fleet.
+is 1.4.5 promises a feature the installed app does not have. ~~**Promote at a 20% staged rollout**~~ — proposed
+because this was the first time R8 and the accessibility service reached production at all and the
+battery checklist had passed on one device rather than a fleet. **Not what happened: 1.5.4 went out
+at 100% on day one** (owner, corrected 2026-12-01), and no release since has been staged.
 
 **The three things between here and production, none of them engineering:**
 1. ~~The **16.2 device checklist**~~ — ✅ **run and passed 2026-11-02** against 1.5.3 / 41, with
@@ -367,13 +376,118 @@ which are the two to run first if time is short.
       advances (`NudgeFeature.onPageTurn`).
 - [ ] **11. Hindi throughout**, including the new `reader.page.finished` toast.
 
-**Then:** upload the AAB, publish `release-notes-1.5.5.txt`, and decide whether to advance
-1.5.4's 20% staged rollout or supersede it with 43 at a fresh percentage.
+**Then:** upload the AAB and publish `release-notes-1.5.5.txt`. ~~Decide whether to advance
+1.5.4's staged rollout~~ — moot: releases go out at 100%, so 43 simply supersedes 42.
 
 ---
 
 **Status legend:** `Not started` · `In progress` · `Blocked` · `Done`
 **Checkbox markers:** `[x]` done · `[~]` partly done · `[→]` **not done, deliberately deferred to release and owned by the product owner** — these are release gates, not finished work.
+
+---
+
+## Phase 17 — International (opened 2026-12-10)
+
+> **Contract: `Claude.md` §28. Reasoning, competitor prices and the per-market ladder: notes §28.**
+> Phase 16 is not closed by this — 16.5, 16.8, 16.36, 16.37 and 16.40 stay open and unscheduled.
+
+**The shape of it.** Four English-speaking markets at category prices, EPUB as a first-class
+format, `useflowread.com` as the top of the funnel, and an in-app rating ask that does not steal
+§14's share moment. India unchanged throughout.
+
+**Decided 2026-12-10 (owner):** Tier 1 = **US · UK · Canada · Australia** (+ Ireland, New Zealand
+free) · ladder **$4.99 / $29.99 / $69.99** US-scaled · **the drops stay in both paid tiers** ·
+**EPUB free for everyone, with PDF**.
+
+**The one hard prerequisite is not code.** 17.2 — DSA trader status. Shipping the UK and Ireland
+removes the non-trader option, and a trader's name, address, phone and D-U-N-S go public worldwide
+on 2027-03-01. On a personal account that is the owner's home address. **Either a registered
+business address exists before Tier 1 ships, or the UK and Ireland come out of Tier 1.** Declaring
+late is the worst of the three: non-declaration after 2027-02-01 blocks updates and risks removal
+globally, India included.
+
+| Task | What it is | Blocks on | § |
+|---|---|---|---|
+| 17.1 | Tier 1 country availability; per-country prices on `pro_lifetime` and **both base plans** (a base plan does not inherit the app's country list) | 17.2 | 28.2, 28.3 |
+| 17.2 | **DSA trader status** — decide the address, then declare | owner decision | 28.3 |
+| 17.3 | `en-US` listing rewritten off the India framing; screenshot art re-rendered | — | 28.3, 27 |
+| 17.4 | Privacy policy: GDPR / UK-GDPR section, published and verified byte-identical against the **hosted** file | 17.3 | 28.3, 21 |
+| 17.5 | EPUB parser + vendored `unzip.js`; DRM and fixed-layout refused **by name** | — | 28.6, 5 |
+| 17.6 | `application/epub+zip` intents; the catalogue's third format | 17.5 | 28.6, 12 |
+| 17.7 | `platform.js` — the Capacitor/browser seam | — | 28.5 |
+| 17.8 | `/read` on that seam, stating plainly that the nudge is Android-only | 17.7, 17.5 | 28.5 |
+| 17.9 | Domain, Cloudflare DNS, WordPress in `/blog`, `flowread-tokens.css` | — | 28.4 | ✅ **mostly done 2026-12-10** — see below; **Cloudflare deferred** |
+| 17.10 | Landing page | 17.9 | 28.4 | ✅ **live 2026-12-10**, first draft |
+| 17.11 | The funnel tools (screen-time→books, reading-speed test, how-long-is-this-book) | 17.9 | 28.4 | two of three live 2026-12-10 |
+| 17.12 | In-app review ask, sequenced **behind** §14's share offer | — | 28.7 |
+| 17.13 | Drop curation for Tier 1 readers — curation only, never a regional re-ordering of the shelf | — | 28.1, 12 |
+
+### 17.9–17.11 — what is actually live, as of 2026-12-10
+
+`useflowread.com` is registered at Hostinger (2026-12-09 → 2029-12-09, the three-year term) and
+serving over HTTPS. The website was created on the **Premium** order (`1006753596`, account
+`u249111966`) — the plan that already hosts `castefreeindia.com` — deliberately, to keep the
+FlowRead assets on one plan and away from the unrelated `videoblogify.com` starter plan.
+
+Live: `/` (landing), `/tools/`, `/tools/scroll-to-books/`, `/tools/reading-speed/`, `/read/`
+(placeholder, `noindex`), `/404.html`, `robots.txt`, `sitemap.xml`, and **WordPress at `/blog`**
+(install id `31985176`, core auto-updates `all`, installed via the API's `directory` parameter so
+the static root is untouched). Files live in the repo under `site/` and were uploaded over TUS.
+
+**Still owed on these three:**
+- **Cloudflare is deliberately not in front yet.** The domain is on Hostinger nameservers, SSL is
+  issued and the site works; moving nameservers would re-do DNS and SSL on a one-day-old site.
+  §28.4 still wants it (DNS beside §8.6's Worker) — do it once `/blog` has content and nothing is
+  in flux, and expect to re-check SSL and the HTTPS redirect afterwards.
+- **The WordPress theme does not import `flowread-tokens.css` yet**, which is the one thing §28.4
+  makes load-bearing: until it does, `/blog` is a default theme and the site has two looks.
+- **The third tool** (how-long-is-this-book) is not built.
+- **`/privacy` is not published**, so every footer still points at the GitHub-hosted policy. That is
+  correct for now — shipped builds link that copy forever (§12) — but 17.4 is where the canonical
+  GDPR version lands.
+- **No analytics on the site**, by default rather than by omission. §8.6 governs the *app*; a site
+  tracker is a separate decision and nothing has been added.
+
+---
+
+## ✅ Resolved finding — §12.1 claimed the referrer position for books we publish ourselves
+
+Found 2026-12-10 while setting up the website, by reading the Hostinger account: **`castefreeindia.com`
+is the owner's own WordPress site**, on the same Premium plan as the new one. §12.1 and notes §13.1
+both listed it among "off-site entries … references to someone else's server — FlowRead is not the
+distributor".
+
+Counted from `free-books.json`: of the 23 non-Gutenberg entries, **18 are `castefreeindia.com`
+(self-published)** and **5 are third-party** — `mkgandhi.org` 3, `tipitaka.org` 1, `archive.org` 1.
+So FlowRead is the publisher for 78% of the group the rule said it was not.
+
+**Sourcing was never the problem** — those 18 are public-domain or permissively licensed, and Q4
+already recorded the WordPress media library as the home for drop files. The *reasoning* was wrong,
+which is worse in a document written to be leaned on: a paragraph that tells you you are not the
+distributor, when you are, answers a question you would otherwise check. **Both documents corrected
+2026-12-10**, with the real 18/5 split, the consequence for §12.1's no-provenance decision, and a
+line that `useflowread.com` does not become a book host without a decision under §12.1.
+
+---
+
+**Sequencing that matters.** 17.2 gates the money (17.1), so it starts first even though it is
+paperwork. 17.5 and 17.7 are independent of every Play item and can run in parallel with the
+address decision. 17.9–17.11 need nothing from Play at all. **Nothing ships to a Tier 1 user before
+17.4**, because the policy as hosted does not yet speak GDPR.
+
+**Verification this phase owes, beyond the usual device pass:**
+- A **sandbox purchase in a non-INR currency** on each product, or the ladder is unproven. A base
+  plan missing a region reports no error; it simply sells nothing.
+- An EPUB set that is deliberately nasty: a Gutenberg EPUB, a DRM'd bookshop file, a fixed-layout
+  children's book, and one with an empty nav document (which must fall back to §5's detector, not to
+  no chapters).
+- `/read` on a desktop browser **and** on an Android Chrome, since `DecompressionStream` and the
+  Wake Lock API are the two places the seam can quietly differ.
+
+**Open, and owed to the owner:** the US-scaled ladder is recorded in notes §28 but the **competitor
+prices behind it come from affiliate comparison sites and disagree by up to 2×** — verify each on
+its own store listing before filing prices in Console. Also unresolved: whether the subscription
+ever gets a recurring exclusive (§3), which this phase raises the price of rather than answering.
 
 ---
 
@@ -396,6 +510,17 @@ which are the two to run first if time is short.
 | 2026-11-20 | **Recap windows are offered, never prompted** (16.28). | A recap renews weekly, which no other share occasion here does, and §22 puts the product in a distribution bottleneck. But the owner declined a prompt, and that is the right call: a recap arriving unbidden in a week the user read nothing has no honest phrasing that is not the guilt framing §9.1 rules out. "This year" rather than "last year" for the same reason — last year is empty for every current user and would ship broken until December. |
 | 2026-11-20 | **The share sheet opens composed; editing goes behind one tap** (16.28). | It opened as up to seven hero radios and four checkboxes — reported as "too many choices" — which asked the user to decide something §15 already ranks (a named book, then the streak, then the numbers). §15's editability requirement is met by one tap, not by putting the form in front of the card. |
 | 2026-11-20 | **The unlock reward varies by *magnitude*, not by decoration** (16.27). | Rotating copy and a choice of animations are skins: if every unlock celebrates equally hard the user calibrates to it inside a week however many skins it has. So most unlocks are quiet and a rare minority carry a real milestone — which is Hooked's variable-ratio mechanic rather than a cosmetic reading of it. Honest because the milestones are measured thresholds granted once ever, not a dice roll: unpredictable to the user, deterministic in the code. |
+| 2026-12-10 | **§12.1's hosting claim corrected: 18 of the 23 off-site books are ours** (resolved finding below). | `castefreeindia.com` is the owner's own server, so the referrer protection the rule claimed for all 23 applies to only 5. Licensing is unaffected; the reasoning was not. Verified against the Hostinger account and `free-books.json` rather than against the document. |
+| 2026-12-10 | **The site went on the Premium plan, not the starter plan** (17.9). | Keeps `useflowread.com` and `castefreeindia.com` — both FlowRead assets, one of which serves 18 catalogue books — on one plan, and away from the unrelated `videoblogify.com`. Premium also carries the higher resource allowances of the two. |
+| 2026-12-10 | **WordPress is installed into `/blog` via the API's `directory` parameter; Cloudflare deferred** (17.9). | The subdirectory install leaves the static root and its `.htaccess` alone, which is what §28.4 asks for. Cloudflare waits because moving nameservers would re-do DNS and SSL on a site that went live the same day — it is a sequencing choice, not a reversal. |
+| 2026-12-10 | **Tier 1 is four English markets, not "international"** (17.1). | Spend-per-user against localisation debt, and nothing else. US/UK/CA/AU need no new copy and Ireland and New Zealand ride along free. Japan and South Korea spend more per user and are the tempting mistake: a translated listing does not reach them, because the catalogue, the nudge register and the competitive set would all have to be native. Germany, the Nordics, Netherlands, Switzerland, Singapore and UAE are Tier 2 purely so one market set proves the ladder before more variables are added. |
+| 2026-12-10 | **Ladder `$4.99 / $29.99 / $69.99`, every market priced explicitly.** | The friction-app category — one sec, Jomo, Clearspace, Opal, Unpluq — charges $18–100/year and nobody owns the lifetime slot; ₹149/mo is $1.70 and reads as broken rather than cheap. Annual at exactly half of twelve months and lifetime at ~2.3× annual keeps §1.3 true in the price and not merely on paper. Auto-conversion is refused because `$71.43` reads as converted. No trial at launch: the free tier is the trial, and §1.3's no-hidden-conversion rule is cheapest to keep when there is nothing to convert. |
+| 2026-12-10 | **The drops stay in both paid tiers, internationally too** (owner). | Lifetime funds the project and must look like the better buy. The cost is that a `$4.99/mo` subscription has no exclusive against a `$69.99` lifetime — §3's gap, carried into a market where a subscriber is more likely to notice. Paid in copy, not code: international store and paywall copy describes the subscription as a way to pay over time rather than as a tier, which is what it is. |
+| 2026-12-10 | **EPUB is free, with PDF — not Pro with DOCX/TXT** (owner). | Outside India, EPUB is what a book *is*, so gating it gates reading in the markets §28 exists to win, and §23 already puts reading on the never-gate list. The asymmetry with DOCX/TXT is deliberate and invisible to the user: those are document formats someone converts into, not what a book arrives as. |
+| 2026-12-10 | **No `epub.js`, no JSZip — a vendored ~200-line zip reader instead** (17.5). | epub.js needs JSZip beside it and lands ~465 KB minified for a bundle whose main contribution, a renderer, is thrown away: FlowRead renders from a word array. §20 forbids npm utility packages, and this would be the app's largest dependency for the part of the job already done. Store+deflate through the platform's own `DecompressionStream('deflate-raw')` is the only missing piece, and one file serves Android and `/read`. |
+| 2026-12-10 | **The web reader is a `platform.js` seam, never a fork of `www/`** (17.7). | A fork loses on the first §4.1 change — fifteen pagination rules would then exist in two places. Storage, wake lock and share map to browser equivalents; nudge, OCR, IAP and device sync are **absent rather than stubbed**, because a stub that looks present is the §1.5 failure. |
+| 2026-12-10 | **WordPress is confined to `/blog`; the root and the tools are hand-built** (17.9–17.11). | Conversion pages and a content engine want opposite things, and a theme is how a second design system arrives — §15 is one palette and one type scale. `flowread-tokens.css` is the single shared artefact, imported by both renderers. WordPress is also the only attack surface this project has ever had, so it gets minimal plugins, auto-updates and Cloudflare in front. |
+| 2026-12-10 | **The rating ask is sequenced behind §14's share offer, never substituted for it** (17.12). | Play ratings are per-country, so Tier 1 opens at zero stars — worth asking for. But §21 puts the product in a distribution bottleneck: a share reaches a non-user, a rating reaches a ranking, and book completion and the streaks are already §14's. So the ask fires after the share offer resolves, and on the nudge path only after §25's celebration modal closes. The API is opaque — throttled on an unexposed quota, no rating returned, possibly never shown — so it is treated like §8.6's pings and the app keeps its own spent-flag bookkeeping. No sentiment gate: against Play policy and the dark pattern §1.3 forbids. |
 | 2026-11-20 | **No confetti; three restrained variants instead** (16.27). | The unlock sits two taps from the nudge screen, where §16's brief is explicitly "calm, not alarming", and §16 caps animation character at no-bounce and sub-second. A party-coloured burst is a different product's voice. Bloom/sweep/ring at §700–900ms in accent palette only carry the variability without the register change. |
 | 2026-11-20 | **"Invested", never "saved" — and the motivating line is a count, not minutes** (16.27). | "You saved 15 minutes of scrolling" is unmeasurable: nothing knows what the user would have scrolled, so it is the fabricated figure §24 forbids, however well it reads. Minutes *with the book* are measured, and so is how many times the user picked the book — which is the strongest true sentence available here. |
 | 2026-11-20 | **Haptics left as an empty function with the call site in place** (16.27). | A haptic is confirmation, not reinforcement — vibration has no perceptible dynamic range, so it cannot carry the variable-magnitude job, and it costs `android.permission.VIBRATE` in the merged manifest permanently. Where it would earn that is punctuation on the milestone alone. Deferred to a device judgement once the milestone visual is real; switching it on is one function body plus the manifest line. |
@@ -458,6 +583,10 @@ Each is tagged with whether it blocks *starting* the task or only *finishing* it
 | ~~Q9~~ | ~~Nudge screen copy/tone sign-off~~ | — | **Signed off 2026-09-25.** | §19 |
 | ~~Q10~~ | ~~Share card / sheet / milestone copy + Hindi sign-off~~ | — | **Accepted as-is 2026-09-25 ("okay for now").** Owner-written Hindi may still replace the current Hinglish-register draft later; not a blocker. | §15 |
 | ~~Q12~~ | ~~Should the one-app limit stand while the subscription does not exist?~~ | — | **Resolved 2026-09-25: (b) — `FREE_APP_LIMIT` temporarily raised to 2.** ✅ **Restored to 1 by Task 16.1 on 2026-11-01**, with the truncation now surfaced rather than silent. | §4, §9.7 |
+| Q13 | **Trader status: register a business (and its address), or drop the UK and Ireland from Tier 1?** | 17.1, 17.2 | **Start** — the only Phase 17 blocker that is not code | §28.3 |
+| Q14 | Does the subscription ever get a recurring exclusive, or is `flowread_plus` sold permanently as instalments? | §3, store copy | Finish — §28.2 is honest either way, but the copy differs | §3, §28.2 |
+| Q15 | Hostinger three-year term confirmed, with DNS delegated to Cloudflare? | 17.9 | Start | §28.4 |
+| Q16 | `/read` — does it carry the catalogue (150 books, server-side downloads) or only the user's own files? | 17.8 | Finish; affects §12's bandwidth and nothing else legally (§12.1 is about hosting, which is unchanged) | §28.5, §12 |
 | ~~Q11~~ | ~~Should sharing emit an analytics event?~~ | — | **Resolved 2026-09-25: yes.** `stats_shared` added to the `analytics-ping.js` allowlist, carrying the entry point only (`home` / `dashboard` / `milestone`) — never the book, the stat, or the app shared to. Inert until the Worker endpoint exists. | §9.6, §15 |
 
 ---
@@ -2439,11 +2568,19 @@ Not blocked by anything and not a dependency of anything. Deferred because it is
 
 ## Task 16.4 — Free-books catalogue growth + monthly curated drops
 
-**Status:** **Q4 resolved 2026-11-03. Phases A and B done; C and D open.** · **Ref:** §4, §13, §13.2 ·
-**Size:** M
+**Status:** **Done — all four phases shipped, and the monthly drops are live** (owner,
+2026-12-01). Q4 resolved 2026-11-03; A 2026-11-03, B 2026-11-16, **C and D shipped to production in
+1.5.9/1.5.10** and the monthly cadence has started running. · **Ref:** §4, §13, §13.2 · **Size:** M
 
-**Why:** The drops are the recurring value that justifies the subscription tier existing at all
-(§1.3) — §4's accepted gap closes when they ship. The catalogue growth (Phase B) is separate and
+> **⚠️ This task did *not* close §4's subscription gap, which was its stated purpose.** The
+> 2026-11-24 decision moved the drops to **both** paid tiers, so the subscription gained nothing
+> exclusive by their shipping and ₹2,999 now dominates ₹999/yr outright. The gap is open and needs a
+> recurring exclusive that is not this task. See §4 and §13.
+
+**Why (as scoped; superseded by the 2026-11-24 tier decision):** The drops were to be the
+recurring value justifying the subscription tier existing at all (§1.3), closing §4's accepted gap
+when they shipped. They now come with either paid tier, so they are a *product* win and not a
+*subscription* one. The catalogue growth (Phase B) is separate and
 is for *free* users.
 
 ### The constraint that shapes the whole task

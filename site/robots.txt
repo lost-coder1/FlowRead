@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /read/
+
+Sitemap: https://useflowread.com/sitemap.xml
