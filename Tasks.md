@@ -421,9 +421,9 @@ globally, India included.
 | 17.11 | The funnel tools (screen-time→books, reading-speed test, how-long-is-this-book) | 17.9 | 28.4 | two of three live 2026-12-10 |
 | 17.12 | In-app review ask, sequenced **behind** §14's share offer | — | 28.7 |
 | 17.13 | Drop curation for Tier 1 readers — curation only, never a regional re-ordering of the shelf | — | 28.1, 12 |
-| 17.14 | WordPress plugins: decide the set, install and activate | 17.9 | 28.4 | opened 2026-12-10 |
-| 17.15 | Delete the WordPress sample content; publish at least one real post | 17.9, 17.14 | 28.4 | opened 2026-12-10 |
-| 17.16 | Bring `/tools/` and both calculators onto the landing page's design | 17.10 | 28.4, 15 | opened 2026-12-10 |
+| 17.14 | WordPress plugins: decide the set, install and activate | 17.9 | 28.4 | **still open** — the installed set is now *known* (below), not yet decided or pruned |
+| 17.15 | Delete the WordPress sample content; publish at least one real post | 17.9, 17.14 | 28.4 | ✅ **done 2026-12-10** — sample post deleted, `/blog/average-reading-speed/` live |
+| 17.16 | Bring `/tools/` and both calculators onto the landing page's design | 17.10 | 28.4, 15 | ✅ **done 2026-12-10** — deployed and merged to `master` |
 | 17.17 | Domain email: pick Zoho or Hostinger, decide the mailboxes, cut the personal address out of the policy and the listing | 17.9 | 28.3, 28.4, 12.1 | opened 2026-12-10 |
 
 ### 17.14–17.16 — opened 2026-12-10 (owner)
@@ -441,14 +441,26 @@ chosen set, installed, activated, auto-updates confirmed on, and the live blog c
 **Also still owed from 17.9: five unused themes are installed** and should go with it — an inactive
 theme is unupdated code in the webroot.
 
-**17.15 — delete the sample content and publish a real post.** `/blog/hello-world/` is live right
+**The installed set, read off the live site 2026-12-10** (so the decision has facts under it rather
+than guesses): `google-site-kit` · `hostinger-ai-assistant` · `hostinger-easy-onboarding` ·
+`hostinger-reach` · `hostinger` — **five, none of them chosen by this project.** Four arrived with
+the host's own onboarding. Each still owes §28.4's sentence saying what it does that nothing
+already does, and `hostinger-easy-onboarding` is the obvious first question, since onboarding is
+finished. **Site Kit is the one with an argument for staying**: it connects Search Console from
+inside wp-admin, which is the easiest route for the blog half of indexing. **No SEO plugin is
+needed for titles, descriptions, canonical tags or a sitemap** — WordPress emits the canonical and
+the sitemap itself, and 17.15 added the description and Open Graph tags to the theme in a dozen
+lines. That removes the usual reason to install one at all.
+
+**17.15 — delete the sample content and publish a real post. ✅ done 2026-12-10** — see the
+section below for what was published and why that post. The brief as written: `/blog/hello-world/` is live right
 now, as is the WordPress sample page, and a stranger who follows the footer link lands on it. The
 post itself matters beyond tidiness: **the blog is the top of the funnel §28.4 built it for**, and
 it currently proves only that a blog exists. One real post, on the habit framing of §28.1, linked
 from somewhere on the site. **It is content, not conversion** — §28.4 bars pricing and the reader
 from WordPress, and that still holds for a post.
 
-### 17.16 — one chrome for the whole site ✅ built 2026-12-10, **not yet deployed**
+### 17.16 — one chrome for the whole site ✅ **done 2026-12-10 — deployed and merged to `master`**
 
 Branch `site-chrome-consistency`. The complaint was that pages away from the landing page looked
 like a different site, and they did: **the chrome existed twice.** The landing page's sticky
@@ -664,12 +676,16 @@ the tool must never disagree.
 **The author account is `flowread_admin`** — no personal name on the byline, which is what 17.17
 wants. Active plugins are Site Kit plus four Hostinger ones.
 
-**Still owed on 17.16:**
-- **The third tool, how-long-is-this-book, is still unbuilt**, now in the new design by default.
-- **`/blog` still shows the WordPress `Hello world!` sample post** — that is 17.15, unchanged by
-  this deploy, and it is now the only thing on the blog that does not look like the rest of the site.
+**What 17.16 leaves behind, now that it is closed:**
+- **The third tool, how-long-is-this-book, is still unbuilt** — that is the remainder of **17.11**,
+  not of 17.16, and it is written in the new design by default.
+- ~~`/blog` still shows the `Hello world!` sample post~~ — **closed by 17.15 the same day.**
 
-**17.16 — bring `/tools/` and both calculators onto the landing page's design.** They were built
+**17.16 — bring `/tools/` and both calculators onto the landing page's design. ✅ done
+2026-12-10.** The brief as written, kept because the constraint in its last three sentences binds
+the third tool too:
+
+They were built
 before the redesign and still wear the plain earlier chrome: no device framing, no app imagery, no
 icon in the header, the older type rhythm. They are **the top of the funnel** — a stranger arriving
 from a search for *"how much am I scrolling"* sees a tool page first and the landing page second, so
