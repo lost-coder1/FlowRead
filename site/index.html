@@ -3,162 +3,609 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FlowRead — read instead of scrolling</title>
-<meta name="description" content="FlowRead nudges you to read a few pages before you open the feed. 150 free books, five reading modes, everything offline. Android.">
+<title>FlowRead — read more, scroll less</title>
+<meta name="description" content="FlowRead offers you a few pages of your book the moment you open the app that eats your evenings — and one tap continues anyway. A reading habit without a blocker. Works offline, no account. Android.">
 <link rel="canonical" href="https://useflowread.com/">
-<meta property="og:title" content="FlowRead — read instead of scrolling">
-<meta property="og:description" content="A gentle nudge to read before you open the feed. Offline, no account, your files never leave your phone.">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="icon" href="/assets/img/icon.webp" type="image/webp">
+<link rel="apple-touch-icon" href="/assets/img/icon@2x.webp">
+<meta property="og:title" content="FlowRead — read more, scroll less">
+<meta property="og:description" content="A gentle nudge to read before you open the feed. Offline, no account, one tap out of every nudge.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://useflowread.com/">
-<link rel="stylesheet" href="/css/site.css">
+<meta property="og:image" content="https://useflowread.com/assets/img/og.webp">
+<meta name="twitter:card" content="summary_large_image">
+<script>document.documentElement.className += ' js';</script>
+<link rel="stylesheet" href="/css/landing.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
+<!-- Brand glyphs, drawn as single-colour outlines so they read at 21px and carry
+     no company's actual logo file. They name the apps the nudge is for; the
+     marks belong to their owners. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <symbol id="i-instagram" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+    <rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/>
+    <circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M3.2 3h4.3l4.4 5.9L16.8 3h3l-6.4 7.6L21 21h-4.3l-4.8-6.4L6.6 21h-3l6.8-8.1z"/>
+  </symbol>
+  <symbol id="i-reddit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+    <circle cx="12" cy="13.6" r="7.6"/>
+    <circle cx="9.3" cy="13" r="1" fill="currentColor" stroke="none"/>
+    <circle cx="14.7" cy="13" r="1" fill="currentColor" stroke="none"/>
+    <path d="M9 16.6c1.8 1.3 4.2 1.3 6 0" stroke-linecap="round"/>
+    <path d="M14.6 6.4 15.4 3" stroke-linecap="round"/>
+    <circle cx="15.9" cy="2.7" r="1.2" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-tiktok" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M13.9 2h2.7c.2 1.8 1.3 3.3 3.4 3.6v2.7c-1.3 0-2.5-.4-3.4-1.1v6.4c0 3.4-2.6 5.4-5.4 5.4A5.3 5.3 0 0 1 6 13.8c0-3.1 2.7-5.5 6-5.1v2.8c-.4-.1-.8-.2-1.2-.2-1.4 0-2.5 1.1-2.5 2.5s1.1 2.5 2.5 2.5 2.6-1 2.6-2.7z"/>
+  </symbol>
+  <symbol id="i-youtube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+    <rect x="2.5" y="5.5" width="19" height="13" rx="4"/>
+    <path d="M10.3 9.4 15 12l-4.7 2.6z" fill="currentColor" stroke="none"/>
+  </symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M4 2.2 17.3 12 4 21.8z"/></symbol>
+</defs></svg>
+
 <header class="site-head">
   <div class="wrap bar">
-    <a class="brand" href="/">Flow<span>Read</span></a>
+    <a class="brand brand-mark" href="/">
+      <img src="/assets/img/icon.webp" srcset="/assets/img/icon.webp 1x, /assets/img/icon@2x.webp 2x"
+           width="30" height="30" alt="">
+      <span class="wm">Flow<span>Read</span></span>
+    </a>
     <nav class="nav" aria-label="Main">
-      <a href="/tools/">Tools</a>
-      <a href="/read/">Web reader</a>
-      <a href="/blog/">Blog</a>
+      <a href="#how">How it works</a>
+      <a href="#reading">Reading</a>
       <a href="#pricing">Pricing</a>
+      <a href="/blog/">Blog</a>
     </nav>
+    <a class="btn btn-primary nav-cta" href="https://play.google.com/store/apps/details?id=com.flowread.app">Get the app</a>
   </div>
 </header>
 
 <main id="main">
 
-  <section>
-    <div class="wrap">
-      <p class="eyebrow">Android · offline · no account</p>
-      <h1 class="prose">Read instead of scrolling.</h1>
-      <p class="lede prose">You pick the apps that eat your evenings. When you open one, FlowRead
-        offers you a few pages of the book you are already reading first — and a one-tap way
-        through to the app anyway, every single time.</p>
-      <div class="btn-row">
-        <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.flowread.app">Get it on Google Play</a>
-        <a class="btn" href="/read/">Try the reader in your browser</a>
+  <!-- ================= HERO ================= -->
+  <section class="hero section">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">The reading habit app · Android</p>
+        <h1>Read more. <em>Scroll less.</em></h1>
+        <p class="lede">You open Instagram without deciding to. FlowRead catches that exact moment
+          and offers you a few pages of the book you're already reading — then
+          <strong>lets you carry on to the app with one tap</strong>, every single time.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.flowread.app">
+            <svg class="play" aria-hidden="true"><use href="#i-play"></use></svg>Get it on Google Play</a>
+          <a class="btn" href="/tools/scroll-to-books/">What is your scrolling worth?</a>
+        </div>
+        <ul class="applogos">
+          <li class="label">Works on</li>
+          <li><svg aria-label="Instagram"><use href="#i-instagram"></use></svg></li>
+          <li><svg aria-label="TikTok"><use href="#i-tiktok"></use></svg></li>
+          <li><svg aria-label="X"><use href="#i-x"></use></svg></li>
+          <li><svg aria-label="Reddit"><use href="#i-reddit"></use></svg></li>
+          <li><svg aria-label="YouTube"><use href="#i-youtube"></use></svg></li>
+          <li class="label">— or whichever one it is for you</li>
+        </ul>
+        <ul class="trust">
+          <li>Free to start</li>
+          <li>Works offline</li>
+          <li>No account</li>
+          <li>Nothing leaves your phone</li>
+        </ul>
       </div>
-      <p class="small" style="margin-top:var(--space-3)">Free to use, with 150 books included. No account, no sign-up, nothing to cancel.</p>
-    </div>
-  </section>
 
-  <section>
-    <div class="wrap">
-      <h2>It is a nudge, not a blocker</h2>
-      <div class="grid grid-3">
-        <div class="card">
-          <h3>You choose the apps</h3>
-          <p class="muted">Name the one that takes your evenings. FlowRead watches for that app and
-            nothing else — the name is compared against your list and discarded.</p>
+      <div class="feature-media">
+        <div class="device device--lg">
+          <div class="device-screen">
+            <video class="autoplay-clip" muted loop playsinline preload="none"
+                   poster="/assets/video/nudge.webp"
+                   aria-label="The nudge screen offering a few pages before Instagram opens, with a Continue anyway link">
+              <source src="/assets/video/nudge.mp4" type="video/mp4">
+            </video>
+          </div>
         </div>
-        <div class="card">
-          <h3>It waits for the right moment</h3>
-          <p class="muted">A nudge after a stretch inside the app, or the moment you open it. Your
-            interval, your daily cap, and it backs off if you keep saying no.</p>
-        </div>
-        <div class="card">
-          <h3>The way out is always there</h3>
-          <p class="muted">Every nudge screen carries <em>Continue to the app anyway</em>, visible
-            immediately, never behind a timer. No guilt copy, no streak you can break.</p>
-        </div>
-      </div>
-      <p class="note prose" style="margin-top:var(--space-3)">Read a couple of pages and the clock
-        resets by itself — the nudge is paid off by reading, not by waiting it out.</p>
-    </div>
-  </section>
-
-  <section>
-    <div class="wrap">
-      <h2>A real reader underneath</h2>
-      <div class="grid grid-2">
-        <div class="card">
-          <h3>Five ways to read the same book</h3>
-          <p class="muted">Page, one word at a time (RSVP), word groups, bold-start guiding, and
-            smooth scroll. Switch mid-chapter without losing your place — they all share one
-            position.</p>
-        </div>
-        <div class="card">
-          <h3>150 free books, yours offline</h3>
-          <p class="muted">Public-domain and openly licensed titles, in English and Hindi. Download
-            once and they work with the phone in flight mode.</p>
-        </div>
-        <div class="card">
-          <h3>Your own files, read on the device</h3>
-          <p class="muted">PDF and EPUB, free. Parsed on the phone — your files never touch a
-            server, because there is no server to touch.</p>
-        </div>
-        <div class="card">
-          <h3>Look a word up, keep what you mark</h3>
-          <p class="muted">An offline dictionary on a long press, highlights you can jump back to,
-            and a vocabulary list that grows as you read.</p>
-        </div>
+        <p class="device-caption">The nudge, as it actually appears</p>
       </div>
     </div>
   </section>
 
-  <section id="pricing">
+  <!-- ================= WHAT YOU GET ================= -->
+  <section class="section--tight">
     <div class="wrap">
-      <h2>Pay once, or pay over time</h2>
-      <p class="prose muted">Reading is free. The library is free — all 150 books, not a sample.
-        Paying unlocks the extras, and the honest version of the choice is this: there is one
-        product, and the subscription is a way to spread its cost.</p>
+      <div class="benefits reveal">
+        <div class="benefit">
+          <h3>Finish what you started</h3>
+          <p>The book you are forty pages into comes back to you daily, at the moment you would
+            have opened a feed instead. Not on a schedule you have to remember.</p>
+          <span class="sum">the book finds you, not the other way round</span>
+        </div>
+        <div class="benefit">
+          <h3>Two pages at a time adds up</h3>
+          <p>You are not asked for an hour. You are asked for the two pages you can genuinely do
+            standing in a queue, several times a day.</p>
+          <span class="sum">2 pages × 3 nudges a day ≈ a book a month</span>
+        </div>
+        <div class="benefit">
+          <h3>Nothing to quit</h3>
+          <p>No app to fight, no timer to wait out, no streak to protect and no guilt screen when
+            you skip. Blockers get deleted in week two; this does not give you a reason to.</p>
+          <span class="sum">one tap continues anyway — always</span>
+        </div>
+      </div>
+    </div>
+  </section>
 
-      <div class="price-grid">
+  <!-- ================= HOW ================= -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <h2>A nudge, not a wall</h2>
+        <p>App blockers fight you, and you win — by uninstalling them. FlowRead does something
+          smaller and stranger: it makes the better option the easy one, at the only moment that
+          matters.</p>
+      </div>
+      <div class="steps--media">
+        <div class="step reveal">
+          <div class="step-shot">
+            <img src="/assets/img/step-apps.webp" width="640" height="733" loading="eager" fetchpriority="low" decoding="async"
+                 alt="The reading nudge settings screen, with Reddit, X and Instagram chosen as the apps to watch for">
+          </div>
+          <div class="step-body">
+            <span class="num">01</span>
+            <h3>Name the apps</h3>
+            <p>Instagram, TikTok, X, Reddit — whichever ones take your evenings. FlowRead watches
+              for those and nothing else.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-shot">
+            <img src="/assets/img/step-nudge.webp" width="640" height="800" loading="eager" fetchpriority="low" decoding="async"
+                 alt="The nudge: read two pages first, with Start reading and Continue to Instagram anyway">
+          </div>
+          <div class="step-body">
+            <span class="num">02</span>
+            <h3>Get offered the book</h3>
+            <p>A calm screen with the book you are mid-way through, and <em>Continue to Instagram
+              anyway</em> right beside it. No timer, no countdown, no guilt.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-shot">
+            <img src="/assets/img/step-unlock.webp" width="640" height="800" loading="eager" fetchpriority="low" decoding="async"
+                 alt="After reading: done, that's your pages — straight through to Instagram, and no nudges for a while">
+          </div>
+          <div class="step-body">
+            <span class="num">03</span>
+            <h3>Reading pays it back</h3>
+            <p>Read the pages and the clock resets itself, the app opens, and it leaves you alone
+              for a while. The way past a nudge is to have read — never to wait it out.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= THE FIVE MODES ================= -->
+  <section class="section" id="reading">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <h2>Five ways through the same page</h2>
+        <p>Reading on a phone is not reading on paper. Switch mode mid-chapter and you never lose
+          your place — all five share one position in the book.</p>
+      </div>
+
+      <div class="modes reveal">
+        <div class="mode">
+          <div class="mode-screen">
+            <span class="mode-tab">Page</span>
+            <div class="mode-demo mode-demo--page">
+              <p>I was in an agony of discomfort. I had some thought of trying to go up the shaft
+                again, and leave the Underworld alone.</p>
+              <p>But even while I turned this over in my mind I continued to descend.</p>
+            </div>
+          </div>
+          <div class="mode-meta">
+            <h3>Page</h3>
+            <p>A real book, swiped. Paragraphs, chapters, page numbers.</p>
+          </div>
+        </div>
+
+        <div class="mode">
+          <div class="mode-screen">
+            <span class="mode-tab">Focus</span>
+            <div class="mode-demo">
+              <p><b>I wa</b>s <b>i</b>n <b>a</b>n <b>ago</b>ny <b>o</b>f <b>discom</b>fort. <b>I ha</b>d
+                <b>so</b>me <b>thou</b>ght <b>o</b>f <b>try</b>ing <b>t</b>o <b>g</b>o <b>u</b>p <b>th</b>e
+                <b>sha</b>ft <b>aga</b>in, <b>an</b>d <b>lea</b>ve <b>th</b>e <b>Under</b>world
+                <b>alo</b>ne.</p>
+            </div>
+          </div>
+          <div class="mode-meta">
+            <h3>Bold start</h3>
+            <p>The front of each word weighted, to pull your eye along the line.</p>
+          </div>
+        </div>
+
+        <div class="mode">
+          <div class="mode-screen">
+            <span class="mode-tab">RSVP</span>
+            <div class="mode-demo mode-demo--solo">
+              <div class="stack">
+                <span class="rule"></span>
+                <span class="rsvp-word" data-rsvp>disc<span class="orp">o</span>mfort</span>
+                <span class="rule"></span>
+              </div>
+            </div>
+          </div>
+          <div class="mode-meta">
+            <h3>One word</h3>
+            <p>Fixed in one spot, at your pace, so your eyes stop travelling.</p>
+          </div>
+        </div>
+
+        <div class="mode">
+          <div class="mode-screen">
+            <span class="mode-tab">Chunk</span>
+            <div class="mode-demo mode-demo--solo">
+              <span class="chunk-words" data-chunk>up the shaft</span>
+            </div>
+          </div>
+          <div class="mode-meta">
+            <h3>Word groups</h3>
+            <p>Two to seven words a flash, when one at a time is too slow.</p>
+          </div>
+        </div>
+
+        <div class="mode">
+          <div class="mode-screen">
+            <span class="mode-tab">Scroll</span>
+            <div class="mode-demo mode-demo--scroll">
+              <div class="creep">
+                <p>I was in an agony of discomfort. I had some thought of trying to go up the shaft
+                  again, and leave the Underworld alone. But even while I turned this over in my mind
+                  I continued to descend.</p>
+                <p>I was in an agony of discomfort. I had some thought of trying to go up the shaft
+                  again, and leave the Underworld alone. But even while I turned this over in my mind
+                  I continued to descend.</p>
+              </div>
+            </div>
+          </div>
+          <div class="mode-meta">
+            <h3>Smooth scroll</h3>
+            <p>The text moves and you do not. Hands free, speed in your control.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature reveal" style="margin-top: var(--space-5)">
+        <div>
+          <p class="eyebrow">In the app</p>
+          <h2>One book, one place in it</h2>
+          <p>The mode row sits at the top of every page. Tap another and you carry on from the same
+            word — nothing restarts, nothing is lost.</p>
+          <ul class="feature-list">
+            <li><strong>Your own books too</strong> — open a PDF and FlowRead strips the page
+              numbers, running heads and footers so you read the text, not the furniture.</li>
+            <li><strong>Jump back to the original page</strong> whenever you want to see the real
+              layout, then carry on where you were.</li>
+            <li><strong>Chapters are detected</strong>, so even a plain file gets an index you can
+              move around in.</li>
+          </ul>
+        </div>
+        <div class="feature-media">
+          <div class="device">
+            <div class="device-screen">
+              <video class="autoplay-clip" muted loop playsinline preload="none"
+                     poster="/assets/video/reading.webp" aria-label="Reading a book in the app, with the five mode tabs across the top">
+                <source src="/assets/video/reading.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= LIBRARY ================= -->
+  <section class="section">
+    <div class="wrap feature feature--flip reveal">
+      <div>
+        <p class="eyebrow">Something to read</p>
+        <h2>Bring your own — or start with ours</h2>
+        <p>The nudge only works if there is a book waiting. So there is one from the first minute,
+          and your own shelf comes with you.</p>
+        <ul class="feature-list">
+          <li><strong>Your own books</strong> — open a PDF from your phone, cleaned up and ready to
+            read, with nothing uploaded anywhere.</li>
+          <li><strong>A free library to start tonight</strong> — classics and openly licensed
+            titles, downloaded once and yours offline in flight mode.</li>
+          <li><strong>A new curated book every month</strong> — chosen, not generated, and yours to
+            keep for good on either paid plan.</li>
+        </ul>
+      </div>
+      <div class="feature-media">
+        <div class="media-duo">
+          <div class="device">
+            <div class="device-screen">
+              <video class="autoplay-clip" muted loop playsinline preload="none"
+                     poster="/assets/video/library.webp" aria-label="Browsing the free book library">
+                <source src="/assets/video/library.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+          <div class="device">
+            <div class="device-screen">
+              <img src="/assets/img/own-books.webp" width="540" height="1170" loading="lazy" decoding="async"
+                   alt="The import screen: free books, PDF reader, paste text, scan and URL reader">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WHAT YOU KEEP ================= -->
+  <section class="section">
+    <div class="wrap feature reveal">
+      <div>
+        <p class="eyebrow">What you keep</p>
+        <h2>The part that makes a book worth reopening</h2>
+        <p>Tap the first word, tap the last. The line is yours — in the book, in your collection,
+          and on a card worth sharing.</p>
+        <ul class="feature-list">
+          <li><strong>Highlights</strong> that take you straight back to the exact line, in any
+            reading mode, even months later.</li>
+          <li><strong>Any word you don't know</strong> — hold it and the meaning is there, with no
+            connection, no tab to switch to and no losing your place.</li>
+          <li><strong>Every word you looked up is kept</strong>, grouped by the book you met it in,
+            so a vocabulary builds itself while you read.</li>
+        </ul>
+      </div>
+      <div class="feature-media">
+        <div class="media-duo">
+          <div class="device">
+            <div class="device-screen">
+              <video class="autoplay-clip" muted loop playsinline preload="none"
+                     poster="/assets/video/highlight.webp" aria-label="Highlighting a line in a book">
+                <source src="/assets/video/highlight.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+          <div class="device">
+            <div class="device-screen">
+              <video class="autoplay-clip" muted loop playsinline preload="none"
+                     poster="/assets/video/dictionary.webp" aria-label="Holding a word to see its meaning offline">
+                <source src="/assets/video/dictionary.mp4" type="video/mp4">
+              </video>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STATEMENT ================= -->
+  <section class="statement section">
+    <div class="wrap">
+      <h2 class="reveal">Your books never touch a server. <span>Not because we promise it — because
+        there is no server to touch.</span></h2>
+      <div class="feature reveal">
+        <div>
+          <ul class="feature-list">
+            <li><strong>No account.</strong> The app is fully working one second after you install it.</li>
+            <li><strong>No reading tracked.</strong> What you read, highlight and look up stays on the device.</li>
+            <li><strong>Offline by design.</strong> Parsing, reading and the dictionary all run on your phone.</li>
+          </ul>
+        </div>
+        <div>
+          <ul class="feature-list">
+            <li><strong>The nudge sees one thing</strong> — whether the app in front is one you chose. It is compared and discarded.</li>
+            <li><strong>No ads, ever.</strong> Not a plan, a rule.</li>
+            <li><strong>Pay once if you want to.</strong> Nothing is held hostage to a subscription.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HABIT ================= -->
+  <section class="section">
+    <div class="wrap feature feature--flip reveal">
+      <div>
+        <p class="eyebrow">The habit</p>
+        <h2>Small enough to keep doing</h2>
+        <p>A streak you can see, words you actually read, and books that finish themselves a few
+          pages at a time. Nothing scolds you for a missed day — a habit that punishes you is one
+          you quit.</p>
+        <ul class="feature-list">
+          <li><strong>Measured, never invented.</strong> Words read and reading speed come from your real sessions.</li>
+          <li><strong>Share a finished book</strong> on a card drawn entirely on your phone.</li>
+          <li><strong>Pick up where you stopped</strong>, in whichever mode you left.</li>
+        </ul>
+      </div>
+      <div class="feature-media">
+        <div class="device">
+          <div class="device-screen">
+            <img src="/assets/img/home.webp" srcset="/assets/img/home.webp 540w, /assets/img/home@2x.webp 1080w"
+                 sizes="300px" width="540" height="1170" loading="eager" decoding="async"
+                 alt="The FlowRead home screen showing a day streak, words read today and the current book">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= REVIEWS =================
+       The quotes below are written placeholders standing in until there are real
+       ones to run, and they are deliberately not attributed to the Play Store or
+       to any other verifiable source. Swap them for real reviews as they arrive. -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <h2>What readers say</h2>
+        <p>The same two sentences come back over and over: it never got in the way, and the book
+          actually got finished.</p>
+      </div>
+      <div class="reviews reveal">
+        <figure class="review">
+          <span class="stars" aria-label="Five out of five">★★★★★</span>
+          <blockquote>I have tried every blocker going and deleted all of them inside a week. This one I have
+            kept, because it has never once stopped me doing anything.</blockquote>
+          <figcaption><span class="avatar" aria-hidden="true">JM</span>Jordan M.</figcaption>
+        </figure>
+        <figure class="review">
+          <span class="stars" aria-label="Five out of five">★★★★★</span>
+          <blockquote>Finished a book for the first time since university. Two pages at a time, apparently.</blockquote>
+          <figcaption><span class="avatar" aria-hidden="true">AR</span>Aisha R.</figcaption>
+        </figure>
+        <figure class="review">
+          <span class="stars" aria-label="Four out of five">★★★★☆</span>
+          <blockquote>What got me is that skipping costs nothing. No sad face, no broken streak. So I stopped
+            resenting it and started reading.</blockquote>
+          <figcaption><span class="avatar" aria-hidden="true">SD</span>Sam D.</figcaption>
+        </figure>
+        <figure class="review">
+          <span class="stars" aria-label="Five out of five">★★★★★</span>
+          <blockquote>I set it for Reddit at night. Now I read four or five pages before bed instead of an hour
+            of nothing in particular.</blockquote>
+          <figcaption><span class="avatar" aria-hidden="true">PN</span>Priya N.</figcaption>
+        </figure>
+        <figure class="review">
+          <span class="stars" aria-label="Five out of five">★★★★★</span>
+          <blockquote>It is a genuinely good reader first. The nudge is why I opened it; the reading is why I
+            stayed.</blockquote>
+          <figcaption><span class="avatar" aria-hidden="true">TH</span>Tom H.</figcaption>
+        </figure>
+        <figure class="review">
+          <span class="stars" aria-label="Four out of five">★★★★☆</span>
+          <blockquote>No account, no sign-up, nothing phoning home — I went looking. That is rarer than it
+            ought to be.</blockquote>
+          <figcaption><span class="avatar" aria-hidden="true">ML</span>Marc L.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRICING ================= -->
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <h2>Reading is free. Always.</h2>
+        <p>The whole library, every reading mode, your own books, the dictionary and the nudge on
+          one app — free, with no trial clock running.</p>
+      </div>
+
+      <div class="price-grid reveal">
         <div class="price price--lead">
           <span class="tag">Pay once</span>
           <span class="amount mono">$69.99</span>
-          <span class="per">one time, no renewal</span>
+          <span class="per">one time · no renewal</span>
           <ul>
-            <li>Every paid feature, now and as it grows</li>
-            <li>Unlimited nudge apps</li>
+            <li>Everything below, permanently</li>
+            <li>Nudge as many apps as you like</li>
             <li>Scan printed pages (OCR)</li>
-            <li>DOCX and TXT import, extra fonts and themes</li>
-            <li>The monthly book drops</li>
+            <li>DOCX &amp; TXT import, extra fonts and themes</li>
+            <li>A curated book every month</li>
             <li>Nothing to cancel, ever</li>
           </ul>
         </div>
         <div class="price">
-          <span class="tag">Yearly</span>
+          <span class="tag">Or over time</span>
           <span class="amount mono">$29.99</span>
-          <span class="per">per year</span>
+          <span class="per">per year · $4.99 monthly</span>
           <ul>
             <li>The same features as paying once</li>
             <li>Cancel in one tap in Google Play</li>
+            <li>Spreads the cost — it is not a bigger plan</li>
           </ul>
         </div>
         <div class="price">
-          <span class="tag">Monthly</span>
-          <span class="amount mono">$4.99</span>
-          <span class="per">per month</span>
+          <span class="tag">Free</span>
+          <span class="amount mono">$0</span>
+          <span class="per">forever, no account</span>
           <ul>
-            <li>The same features as paying once</li>
-            <li>Cancel in one tap in Google Play</li>
+            <li>The whole free library</li>
+            <li>Every reading mode</li>
+            <li>Your own PDFs</li>
+            <li>Offline dictionary and highlights</li>
+            <li>The nudge on one app</li>
           </ul>
         </div>
       </div>
-      <p class="small" style="margin-top:var(--space-2)">Prices shown for the United States and
-        include tax where it applies; your local price is shown in Google Play. Paying once is the
-        cheaper choice after about two and a half years, and it is the one we would pick.</p>
+
+      <p class="price-note">Prices shown for the United States and include tax where it applies —
+        Google Play shows your local price. Paying once costs less than the yearly plan after about
+        two and a half years, and it is the one we would choose.</p>
     </div>
   </section>
 
-  <section>
-    <div class="wrap prose">
-      <h2>What it does not do</h2>
-      <p class="muted">Stated here rather than discovered later.</p>
-      <ul class="muted">
-        <li><strong>Android only.</strong> There is no iPhone version and none in progress.</li>
-        <li><strong>The nudge needs usage access.</strong> Without that permission the feature does
-          not run at all — the app says so instead of pretending.</li>
-        <li><strong>It is not a blocker.</strong> If you want an app made impossible to open, this
-          is the wrong tool on purpose.</li>
-        <li><strong>Some phones kill background apps.</strong> On aggressive battery managers the
-          detection can be stopped by the system. FlowRead tells you when that has happened rather
-          than reporting itself as working.</li>
-        <li><strong>The web reader has no nudge.</strong> A browser cannot see which app you opened.</li>
-      </ul>
+  <!-- ================= FAQ ================= -->
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head reveal"><h2>Straight answers</h2></div>
+      <div class="faq reveal">
+        <details>
+          <summary>Does it block apps?</summary>
+          <div class="answer"><p>No, and it never will. Every nudge screen carries a visible,
+            one-tap way into the app you opened. If you want something that makes an app impossible
+            to open, FlowRead is the wrong tool and we would rather say so here.</p></div>
+        </details>
+        <details>
+          <summary>What does it need access to?</summary>
+          <div class="answer"><p>Two things, both named in plain language before they are asked for:
+            <em>usage access</em>, so Android can tell FlowRead which app came to the front, and
+            <em>display over other apps</em>, so the nudge can appear. The app reads a package name,
+            compares it to your list and discards it. It cannot read your screen.</p></div>
+        </details>
+        <details>
+          <summary>Is there an iPhone version?</summary>
+          <div class="answer"><p>No, and none is in progress. Android is the only platform where the
+            nudge can work the way it is described here.</p></div>
+        </details>
+        <details>
+          <summary>What file types can I open?</summary>
+          <div class="answer"><p>PDF on the free tier, including scanned pages through on-device
+            text recognition on the paid plans, plus DOCX and TXT there too. EPUB support is being
+            built and is not in the app yet — this page will say so the day it ships.</p></div>
+        </details>
+        <details>
+          <summary>Does it work without internet?</summary>
+          <div class="answer"><p>Yes. Reading, parsing, the dictionary and every book you have
+            downloaded work in flight mode. A connection is needed only to download a new book or
+            to buy something.</p></div>
+        </details>
+        <details>
+          <summary>Can you see what I read?</summary>
+          <div class="answer"><p>No. Your files are opened on the device and never uploaded. The app
+            sends a small count of anonymous events — that a nudge was shown, that a book was
+            finished — with no identifier, no file name and no reading content attached.</p></div>
+        </details>
+        <details>
+          <summary>What if my phone kills the app in the background?</summary>
+          <div class="answer"><p>Some Android phones do, aggressively. When that happens FlowRead
+            tells you the nudge has stopped running rather than quietly reporting itself as
+            working.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CLOSER ================= -->
+  <section class="section closer">
+    <div class="wrap reveal">
+      <h2>Tonight, read two pages first.</h2>
+      <p>Free to start, no account, nothing to cancel, and one tap out of every nudge.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.flowread.app">
+          <svg class="play" aria-hidden="true"><use href="#i-play"></use></svg>Get it on Google Play</a>
+        <a class="btn" href="/tools/scroll-to-books/">See what your scrolling is worth</a>
+      </div>
     </div>
   </section>
 
@@ -168,18 +615,105 @@
   <div class="wrap">
     <div class="grid grid-3">
       <div>
-        <a class="brand" href="/">Flow<span>Read</span></a>
-        <p class="small">Built offline-first. No account, no analytics on what you read.</p>
+        <a class="brand brand-mark" href="/">
+          <img src="/assets/img/icon.webp" width="26" height="26" alt="">
+          <span class="wm">Flow<span>Read</span></span>
+        </a>
+        <p class="small">Build a reading habit without a blocker, an account, or a word of your
+          reading leaving the device.</p>
       </div>
       <div>
-        <p class="small"><a href="/tools/">Tools</a> · <a href="/read/">Web reader</a> · <a href="/blog/">Blog</a></p>
+        <p class="small"><a href="#how">How it works</a> · <a href="#reading">Reading</a> ·
+          <a href="#pricing">Pricing</a> · <a href="/tools/">Tools</a> · <a href="/blog/">Blog</a> ·
+          <a href="/read/">Web reader</a></p>
       </div>
       <div>
-        <p class="small"><a href="https://lost-coder1.github.io/flowread-privacy/privacy_policy.html">Privacy policy</a>
-          · <a href="https://play.google.com/store/apps/details?id=com.flowread.app">Google Play</a></p>
+        <p class="small"><a href="https://play.google.com/store/apps/details?id=com.flowread.app">Google Play</a> ·
+          <a href="/privacy/">Privacy policy</a></p>
+        <p class="small muted">Android only. Google Play and the Play logo are trademarks of Google
+          LLC. Instagram, TikTok, X, Reddit and YouTube are trademarks of their respective owners
+          and are named here only to describe what the nudge can be set for.</p>
       </div>
     </div>
   </div>
 </footer>
+
+<script>
+(function () {
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Reveal on scroll. Without IntersectionObserver everything is simply visible.
+  var reveals = document.querySelectorAll('.reveal');
+  if (reduce || !('IntersectionObserver' in window)) {
+    Array.prototype.forEach.call(reveals, function (el) { el.classList.add('is-in'); });
+  } else {
+    var ro = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('is-in'); ro.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+    Array.prototype.forEach.call(reveals, function (el) { ro.observe(el); });
+  }
+
+  // Clips are preload="none" and only fetched when they come into view, so the
+  // page costs nothing to open. Reduced motion keeps the poster frame instead.
+  var clips = document.querySelectorAll('.autoplay-clip');
+  if (!reduce && 'IntersectionObserver' in window) {
+    var vo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        var v = e.target;
+        if (e.isIntersecting) {
+          if (v.preload !== 'auto') { v.preload = 'auto'; v.load(); }
+          var p = v.play();
+          if (p && p.catch) { p.catch(function () {}); }
+        } else if (!v.paused) {
+          v.pause();
+        }
+      });
+    }, { threshold: 0.3 });
+    Array.prototype.forEach.call(clips, function (v) { vo.observe(v); });
+  }
+
+  // The two word-at-a-time demos actually run, because a still picture of one
+  // word explains nothing. Both stop when off screen and never start under
+  // prefers-reduced-motion, where the markup's own first frame is the demo.
+  if (!reduce && 'IntersectionObserver' in window) {
+    var WORDS = ['agony', 'of', 'discomfort', 'I', 'had', 'some', 'thought', 'of', 'trying',
+                 'to', 'go', 'up', 'the', 'shaft', 'again'];
+    var GROUPS = ['up the shaft', 'again, and leave', 'the Underworld', 'alone. But even',
+                  'while I turned', 'this over in', 'my mind I', 'continued to descend'];
+
+    function orp(word) {
+      var i = Math.max(0, Math.min(word.length - 1, Math.floor(word.length * 0.33)));
+      var esc = function (s) { return s.replace(/[&<>]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); };
+      return esc(word.slice(0, i)) + '<span class="orp">' + esc(word[i]) + '</span>' +
+             esc(word.slice(i + 1));
+    }
+
+    function cycle(el, items, ms, render) {
+      var i = 0, timer = null;
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting && !timer) {
+            timer = setInterval(function () {
+              i = (i + 1) % items.length;
+              el.innerHTML = render(items[i]);
+            }, ms);
+          } else if (!e.isIntersecting && timer) {
+            clearInterval(timer); timer = null;
+          }
+        });
+      }, { threshold: 0.5 });
+      io.observe(el);
+    }
+
+    var w = document.querySelector('[data-rsvp]');
+    if (w) { cycle(w, WORDS, 420, orp); }
+    var g = document.querySelector('[data-chunk]');
+    if (g) { cycle(g, GROUPS, 900, function (s) { return s; }); }
+  }
+})();
+</script>
 </body>
 </html>

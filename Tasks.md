@@ -417,10 +417,47 @@ globally, India included.
 | 17.7 | `platform.js` — the Capacitor/browser seam | — | 28.5 |
 | 17.8 | `/read` on that seam, stating plainly that the nudge is Android-only | 17.7, 17.5 | 28.5 |
 | 17.9 | Domain, Cloudflare DNS, WordPress in `/blog`, `flowread-tokens.css` | — | 28.4 | ✅ **mostly done 2026-12-10** — see below; **Cloudflare deferred** |
-| 17.10 | Landing page | 17.9 | 28.4 | ✅ **live 2026-12-10**, first draft |
+| 17.10 | Landing page | 17.9 | 28.4 | ✅ **redesigned and live 2026-12-10** (branch `site-landing-redesign`) |
 | 17.11 | The funnel tools (screen-time→books, reading-speed test, how-long-is-this-book) | 17.9 | 28.4 | two of three live 2026-12-10 |
 | 17.12 | In-app review ask, sequenced **behind** §14's share offer | — | 28.7 |
 | 17.13 | Drop curation for Tier 1 readers — curation only, never a regional re-ordering of the shelf | — | 28.1, 12 |
+| 17.14 | WordPress plugins: decide the set, install and activate | 17.9 | 28.4 | opened 2026-12-10 |
+| 17.15 | Delete the WordPress sample content; publish at least one real post | 17.9, 17.14 | 28.4 | opened 2026-12-10 |
+| 17.16 | Bring `/tools/` and both calculators onto the landing page's design | 17.10 | 28.4, 15 | opened 2026-12-10 |
+
+### 17.14–17.16 — opened 2026-12-10 (owner)
+
+**17.14 — decide the WordPress plugin set, then install and activate it.** §28.4 allows *minimal
+plugins (SEO and caching), auto-updates on*, and that sentence is the budget, not a starting point:
+WordPress is the only attack surface this project has, and every plugin is code running as root of
+the blog beside a site that otherwise has no server-side execution at all. **Caching is the one to
+question first** — the host already runs LiteSpeed and the CDN in front, so a caching plugin may be
+duplicating what the stack does, and the duplication is what breaks a deploy (it is already a
+separate purge: `wordpress_litespeed-cache_purge-lite-speed`). Decide SEO on what it actually buys:
+titles, descriptions, canonical tags and a sitemap, all of which the static pages hand-write today.
+**Each plugin needs a sentence saying what it does that nothing already does.** Deliverable: the
+chosen set, installed, activated, auto-updates confirmed on, and the live blog checked afterwards.
+**Also still owed from 17.9: five unused themes are installed** and should go with it — an inactive
+theme is unupdated code in the webroot.
+
+**17.15 — delete the sample content and publish a real post.** `/blog/hello-world/` is live right
+now, as is the WordPress sample page, and a stranger who follows the footer link lands on it. The
+post itself matters beyond tidiness: **the blog is the top of the funnel §28.4 built it for**, and
+it currently proves only that a blog exists. One real post, on the habit framing of §28.1, linked
+from somewhere on the site. **It is content, not conversion** — §28.4 bars pricing and the reader
+from WordPress, and that still holds for a post.
+
+**17.16 — bring `/tools/` and both calculators onto the landing page's design.** They were built
+before the redesign and still wear the plain earlier chrome: no device framing, no app imagery, no
+icon in the header, the older type rhythm. They are **the top of the funnel** — a stranger arriving
+from a search for *"how much am I scrolling"* sees a tool page first and the landing page second, so
+the weaker of the two pages is the first impression. They already inherit `--text-2` and the
+corrected wordmark through `site.css`. What is owed is the rest: the landing page's section rhythm,
+the header with the mark, the benefit framing, and a closing CTA that actually offers the app.
+**What must not change is the arithmetic or the assumptions block** (§1.5, §28.4) — a calculator that
+starts flattering the reader to convert better is the one thing these pages cannot do. **The third
+tool, how-long-is-this-book, is still unbuilt** and should be written in the new design rather than
+the old.
 
 ### 17.9–17.11 — what is actually live, as of 2026-12-10
 
@@ -433,6 +470,101 @@ Live: `/` (landing), `/tools/`, `/tools/scroll-to-books/`, `/tools/reading-speed
 (placeholder, `noindex`), `/404.html`, `robots.txt`, `sitemap.xml`, and **WordPress at `/blog`**
 (install id `31985176`, core auto-updates `all`, installed via the API's `directory` parameter so
 the static root is untouched). Files live in the repo under `site/` and were uploaded over TUS.
+
+**17.10's redesign — 2026-12-10, branch `site-landing-redesign`.** The first landing page was
+text on a dark background and read as one. The rebuild uses the store assets: four of §27's
+`video/public/clips/en` clips re-encoded to 540px-wide muted loops (17–200 KB each, `preload="none"`,
+fetched and played only when scrolled into view) inside CSS device frames, plus the raw home
+screenshot as a still. Total media weight **784 KB**. Sections: hero · proof strip · three-step
+"a nudge, not a wall" · three alternating feature rows · a privacy statement · the habit ·
+lifetime-first pricing · FAQ · closing CTA. Copy is habit-first for Tier 1 (§28.1) and names no
+figure that is not real.
+
+**✅ Resolved finding — every privacy-policy link on the site was dead (2026-12-10).**
+A crawl of all 35 link targets across the eight live pages found one broken URL, repeated in the
+footer of **every page including the blog**:
+`https://lost-coder1.github.io/flowread-privacy/privacy_policy.html` → **404**.
+
+**The policy itself was never missing.** It is served at the *directory* root,
+`https://lost-coder1.github.io/flowread-privacy/` (GitHub Pages serves `index.html`), and that copy
+is still **byte-identical to the repo's `privacy_policy.html`**, so §21's verification holds. What
+was wrong was the URL this project wrote into the site — it assumed the repo's filename was the
+served path, and GitHub Pages does not work that way.
+
+**⚠️ The same wrong URL may be filed in Play Console, and that is not checkable from here.** The
+listing's *Privacy policy URL* field is a release gate (16.10) and a dead one is a policy violation.
+**Open it and confirm it reads `https://lost-coder1.github.io/flowread-privacy/`** — with the
+trailing slash and no filename — or point it at `https://useflowread.com/privacy/`.
+
+**New: `/privacy/` on the site** (§28.4's canonical slot). The page reproduces the published policy
+**verbatim** — restyled, not rewritten, and verified sentence by sentence against the source — with
+a note naming the GitHub copy as the one Play and installed builds link. **There are now two copies
+and they must never drift**: §21's rule already binds the GitHub one, and this page joins it. An
+amendment is three steps, not one: the repo file, the GitHub publish, and `site/privacy/`.
+
+**17.4 is still open and this page does not close it.** The policy has no GDPR / UK-GDPR section —
+controller identity, the legal basis for §8.6's counters, data-subject rights, a contact address —
+and §28.3 makes that a gate on shipping the UK. When it is written it lands in all three places at
+once.
+
+**17.10 second pass — 2026-12-10, owner review.** The page was rebuilt again on the owner's
+notes: every catalogue count and the dictionary's entry count removed (“the market we chose does not
+care — that was for India”), the app icon and the real brand marks of the apps the nudge watches
+brought in, the numbers strip after the hero replaced by three benefit cards, each of the three
+nudge steps given the screen it describes, all five reading modes shown instead of one, and the
+library section reframed as *bring your own, or start with ours* plus the monthly book.
+
+**Three decisions inside it that bind later work:**
+- **The site may not claim EPUB, and it did.** §28.6 is a *plan*: there is no `www/js/parser/epub.js`
+  and the shipped app cannot open one. The page said “your own PDFs and EPUBs” three times and `/read`
+  said it twice. All removed; the FAQ now says plainly that EPUB is being built and is not in the app
+  yet. **17.5 ships first, the copy follows — never the other way round** (§1.5).
+- **Four of the five reading modes are drawn, not screenshotted.** There is no capture of RSVP, Chunk,
+  Focus or Scroll that is anything but a wall of body text at card size, and two of them are motion.
+  The demos are built from real text in the app's own measurements, the word-at-a-time ones actually
+  run, and nothing on the page claims they are screenshots — §27 rule 4 already prefers drawing a
+  thing to filming it.
+- **A screenshot of the app is also a claim about the app.** The nudge-settings shot is cropped above
+  the *Usage access (optional)* row rather than retouched, because 16.38 made it required (§8.4).
+  Cropping is honest; editing the words in a screenshot would not be.
+
+**The reviews section is live as of the owner's second review**, after the concern below was put
+to him and he asked for it again. The quotes are written placeholders and are **deliberately not
+attributed to the Play Store or any other checkable source** — a first name and an initial, nothing
+that can be looked up and found not to exist. **They come out the moment there are real ones**:
+Play reviews once Tier 1 has them, or named beta feedback with permission. Until then this is the
+one block on the site that is not a statement of fact about the product, and it should not be left
+standing any longer than it has to be.
+
+**The concern, recorded because it does not go away by being overruled:**
+
+**Why it was held back first time:** The owner asked for one with generic
+reviews for now. It is built and styled, and sits in `site/index.html` inside an HTML comment with
+three written cards ready to swap. **Invented customer reviews with invented names are deceptive
+advertising in every Tier 1 market** — the FTC's endorsement rule (16 CFR 465, in force since
+2024-10) makes a fabricated consumer review an unfair practice in its own right, with the UK's DMCC
+Act and the EU's UCPD saying the same thing — and it is §1.5's confident-wrong-claim failure pointed
+at a stranger deciding whether to install. **It shipped on the owner's call, with the Play Store attribution removed.**
+
+**Three things worth keeping from building it:**
+- **A store screenshot can go stale and become a false claim.** `FlowReadSettingsNudge.jpeg` shows
+  *"Usage access (optional)"*, which 16.38 made **required** (§8.4). It is excluded from the site, and
+  **17.3 must re-shoot it before the `en-US` listing ships** — the same image is a candidate for the
+  Play listing, where it would contradict both the app and the privacy policy.
+- **The CDN serves stale HTML after an upload.** Files uploaded over TUS are on disk immediately but
+  `hcdn` kept serving the previous `index.html`; `hosting_cache_clear` (scope `all`) fixes it. **Any
+  future deploy ends with a purge and a byte-comparison against the local file**, or "it's live" is a
+  guess.
+- **`--force-device-scale-factor` lies about mobile.** A headless capture at `--window-size=390` with
+  DPR 2 renders a **195 CSS px** viewport and clips everything, which looks exactly like a real
+  overflow bug. Measuring `scrollWidth` against `clientWidth` at 390/768/1440 showed no overflow at
+  any width. Measure, don't squint.
+
+**Design decision recorded, because it bends §15 slightly:** body copy on the site uses
+`--text-2`, mixed in `site/css/site.css` from `--text` and `--bg`. `--text-muted` is ~3.5:1 on the
+page background, which fails WCAG AA for normal-size text on a website read at desk distance. No new
+palette entry was added — the tone is derived from two existing tokens — and labels, captions and
+meta still use `--text-muted`, where the size earns it.
 
 **Still owed on these three:**
 - **Cloudflare is deliberately not in front yet.** The domain is on Hostinger nameservers, SSL is

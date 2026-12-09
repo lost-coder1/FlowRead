@@ -1,0 +1,313 @@
+/* FlowRead landing page.
+   Layout only — every colour, radius and timing is a token from §15.
+   Imports the shared chrome so the nav and footer match the other pages. */
+
+@import url("site.css");
+
+/* ---------- shared rhythm ---------- */
+.section { padding-block: clamp(4rem, 9vw, 8rem); position: relative; }
+.section--tight { padding-block: clamp(2.5rem, 5vw, 4rem); }
+.section-head { max-width: 46rem; margin-bottom: var(--space-4); }
+.section-head h2 { font-size: var(--step-3); margin-bottom: var(--space-2); }
+.section-head p { color: var(--text-2); font-size: var(--step-1); margin: 0; }
+
+/* ---------- sticky glass header ---------- */
+.site-head {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: saturate(140%) blur(10px);
+  -webkit-backdrop-filter: saturate(140%) blur(10px);
+  transition: border-color var(--t-hover);
+}
+.site-head .btn { padding: 0.45em 0.9em; font-size: var(--step--1); }
+.nav-cta { margin-left: 0; }
+
+/* ---------- hero ---------- */
+.hero { padding-block: clamp(3.5rem, 8vw, 7rem) clamp(3rem, 6vw, 5rem); overflow: hidden; }
+/* The warm wash of the store art, rebuilt in CSS so it scales and weighs nothing. */
+.hero::before {
+  content: ""; position: absolute; inset: -30% -10% auto -10%; height: 90%;
+  background:
+    radial-gradient(52% 48% at 72% 30%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 68%),
+    radial-gradient(48% 46% at 14% 6%, color-mix(in srgb, var(--accent-2) 24%, transparent), transparent 70%);
+  filter: blur(14px);
+  pointer-events: none; z-index: 0;
+}
+.hero > * { position: relative; z-index: 1; }
+
+.hero-grid { display: grid; gap: clamp(2.5rem, 5vw, 4rem); align-items: center; }
+@media (min-width: 62rem) {
+  .hero-grid { grid-template-columns: 1.05fr 0.95fr; }
+}
+
+.hero h1 {
+  font-size: clamp(2.6rem, 1.6rem + 4.4vw, 4.6rem);
+  line-height: 1.02; letter-spacing: -0.035em; margin-bottom: var(--space-3);
+  text-wrap: balance;
+}
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero .lede { font-size: var(--step-1); color: var(--text-2); max-width: 34rem; margin-bottom: var(--space-4); }
+.hero .lede strong { color: var(--text); font-weight: 600; }
+
+.trust { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-top: var(--space-3); padding: 0; list-style: none; }
+.trust li { font-size: var(--step--1); color: var(--text-muted); display: flex; align-items: center; gap: 0.45em; }
+.trust li::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-2); flex: none; }
+
+/* ---------- device frame ---------- */
+.device { width: min(300px, 78vw); margin-inline: auto; position: relative; }
+.device--lg { width: min(330px, 80vw); }
+.device-screen {
+  position: relative; aspect-ratio: 1080 / 2340; overflow: hidden;
+  border-radius: 22px; border: 1px solid var(--border);
+  background: var(--bg);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent) inset,
+              0 24px 70px -20px rgba(0, 0, 0, 0.85);
+}
+.device-screen img, .device-screen video { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* A thin warm rim, so the phone reads as an object against a dark page. */
+.device::after {
+  content: ""; position: absolute; inset: -1px; border-radius: 23px; pointer-events: none;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 22%, transparent), transparent 42%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude; padding: 1px;
+}
+.device-caption { text-align: center; font-size: var(--step--1); color: var(--text-muted); margin-top: var(--space-2); font-family: var(--font-mono); }
+
+/* ---------- proof strip ---------- */
+.proof { border-block: 1px solid var(--border); background: var(--surface); }
+.proof-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+@media (min-width: 52rem) { .proof-grid { grid-template-columns: repeat(4, 1fr); } }
+.proof-item .n { display: block; font-size: var(--step-2); font-weight: 650; color: var(--accent); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.proof-item .l { font-size: var(--step--1); color: var(--text-muted); }
+
+/* ---------- steps ---------- */
+.steps { display: grid; gap: var(--space-3); counter-reset: step; }
+@media (min-width: 52rem) { .steps { grid-template-columns: repeat(3, 1fr); } }
+.step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--space-3); }
+.step::before {
+  counter-increment: step; content: counter(step);
+  display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem;
+  border: 1px solid var(--border); border-radius: var(--r);
+  font-family: var(--font-mono); font-size: var(--step--1); color: var(--accent);
+  margin-bottom: var(--space-2);
+}
+.step h3 { font-size: var(--step-1); margin-bottom: var(--space-1); }
+.step p { color: var(--text-2); margin: 0; }
+
+/* ---------- alternating feature rows ---------- */
+.feature { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+@media (min-width: 62rem) {
+  .feature { grid-template-columns: 1fr 1fr; }
+  .feature--flip .feature-media { order: -1; }
+}
+.feature h2 { font-size: var(--step-2); }
+.feature p { color: var(--text-2); }
+.feature-list { list-style: none; padding: 0; margin: var(--space-3) 0 0; display: grid; gap: var(--space-2); }
+.feature-list li { padding-left: 1.4em; position: relative; color: var(--text-2); }
+.feature-list li::before { content: ""; position: absolute; left: 0; top: 0.65em; width: 0.7em; height: 1px; background: var(--accent-2); }
+.feature-list strong { color: var(--text); font-weight: 600; }
+
+/* ---------- statement ---------- */
+.statement { border-block: 1px solid var(--border); background: var(--surface); }
+.statement h2 {
+  font-size: clamp(1.9rem, 1.2rem + 3vw, 3.2rem); letter-spacing: -0.03em;
+  max-width: 24ch; line-height: 1.08; text-wrap: balance;
+}
+.statement h2 span { color: var(--text-2); }
+
+/* ---------- pricing ---------- */
+.price-note { color: var(--text-2); font-size: var(--step--1); margin-top: var(--space-3); max-width: 46rem; }
+.price--lead { position: relative; }
+.price--lead::after {
+  content: "Best value"; position: absolute; top: -0.75rem; right: var(--space-3);
+  background: var(--accent); color: #15130a; font-family: var(--font-mono);
+  font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 0.2em 0.6em; border-radius: var(--r-sm);
+}
+
+/* ---------- FAQ ---------- */
+.faq { display: grid; gap: var(--space-1); max-width: 48rem; }
+.faq details { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); }
+.faq summary {
+  cursor: pointer; padding: var(--space-2) var(--space-3); font-weight: 600;
+  list-style: none; display: flex; justify-content: space-between; gap: var(--space-2);
+  transition: color var(--t-hover);
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--accent); font-family: var(--font-mono); }
+.faq details[open] summary::after { content: "–"; }
+.faq summary:hover { color: var(--accent); }
+.faq .answer { padding: 0 var(--space-3) var(--space-3); color: var(--text-2); }
+.faq .answer p:last-child { margin-bottom: 0; }
+
+/* ---------- closing CTA ---------- */
+.closer { text-align: center; }
+.closer h2 { font-size: var(--step-3); margin-inline: auto; max-width: 20ch; }
+.closer p { color: var(--text-2); margin-inline: auto; max-width: 42ch; }
+.closer .btn-row { justify-content: center; }
+
+/* ---------- scroll reveal (opt-out honoured) ---------- */
+.js .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.js .reveal.is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* The trust row reads as a sentence, not a wrapped list, when it is held in. */
+.trust { max-width: 32rem; }
+
+/* On a phone the header is the brand and one action. The links are all repeated
+   in the footer, and a wrapped second row of nav above the fold is clutter. */
+@media (max-width: 46rem) {
+  .site-head .nav { display: none; }
+  .site-head .bar { justify-content: space-between; }
+  .nav-cta { margin-left: auto; }
+}
+
+/* ---------- the apps it watches for ---------- */
+.applogos {
+  display: flex; align-items: center; gap: var(--space-3);
+  list-style: none; padding: 0; margin: var(--space-3) 0 0;
+}
+.applogos .label { font-size: var(--step--1); color: var(--text-muted); margin-right: -0.4rem; }
+.applogos svg { display: block; width: 21px; height: 21px; color: var(--text-muted); }
+
+/* ---------- benefits (what you get, not how many) ---------- */
+.benefits { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
+@media (min-width: 48rem) { .benefits { grid-template-columns: repeat(3, 1fr); } }
+.benefit {
+  border: 1px solid var(--border); background: var(--surface);
+  border-radius: var(--r-lg); padding: var(--space-3);
+}
+.benefit h3 { font-size: var(--step-1); margin-bottom: 0.5rem; letter-spacing: -0.01em; }
+.benefit p { color: var(--text-2); margin: 0; font-size: var(--step-0); }
+.benefit .sum {
+  display: block; margin-top: var(--space-2); padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: var(--step--1); color: var(--accent);
+}
+
+/* ---------- steps, each with the screen it describes ---------- */
+.steps--media { display: grid; gap: var(--space-3); grid-template-columns: 1fr; counter-reset: none; }
+@media (min-width: 52rem) { .steps--media { grid-template-columns: repeat(3, 1fr); } }
+.steps--media .step {
+  padding: 0; overflow: hidden; border: 1px solid var(--border);
+  background: var(--surface); border-radius: var(--r-lg);
+  transition: border-color var(--t-hover);
+}
+.steps--media .step:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.steps--media .step::before { content: none; }
+.step-shot { aspect-ratio: 4 / 5; background: var(--bg); border-bottom: 1px solid var(--border); padding: var(--space-1); }
+.step-shot img {
+  width: 100%; height: 100%; display: block;
+  object-fit: contain; object-position: top center;
+}
+.step-body { padding: var(--space-3); }
+.step-body .num {
+  font-family: var(--font-mono); font-size: var(--step--1);
+  color: var(--accent); display: block; margin-bottom: 0.4rem;
+}
+.step-body h3 { font-size: var(--step-1); margin-bottom: 0.45rem; }
+.step-body p { color: var(--text-2); margin: 0; font-size: var(--step-0); }
+
+/* ---------- the five reading modes, each demonstrated ----------
+   Drawn, not screenshotted: there is no capture of four of these that is not a
+   wall of body text at thumbnail size, and §27 rule 4 already prefers drawing a
+   thing to filming it. Every sample below is real text set in the app's own
+   measurements — nothing claims to be a screenshot. */
+.modes { display: grid; gap: var(--space-2); grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 42rem) { .modes { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 64rem) { .modes { grid-template-columns: repeat(5, 1fr); } }
+.mode {
+  border: 1px solid var(--border); background: var(--surface);
+  border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column;
+}
+/* The demo is a screen, not a second paragraph. It is inset, bordered and
+   carries the app's own active-tab label, so the eye reads "this is the app in
+   that mode" before it reads any words. The sample text is set small and dim on
+   purpose: at the size the description is, the two blocks competed and the card
+   became three grey paragraphs with a heading loose in the middle. */
+.mode-screen {
+  margin: var(--space-2) var(--space-2) 0;
+  border: 1px solid var(--border); border-radius: var(--r);
+  background: var(--page-stage-bg); overflow: hidden;
+}
+.mode-tab {
+  display: inline-block; position: relative;
+  margin: 0.5rem 0.65rem 0; padding-bottom: 0.4rem;
+  font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.1em;
+  color: var(--accent);
+}
+.mode-tab::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+  height: 2px; background: var(--accent);
+}
+.mode-screen::after {
+  content: ""; display: block; height: 1px; background: var(--border);
+  margin-top: -1px;
+}
+.mode-demo {
+  height: 112px; padding: var(--space-2) 0.65rem; overflow: hidden; position: relative;
+  font-size: 0.55rem; line-height: 1.65;
+  color: color-mix(in srgb, var(--text) 52%, var(--bg));
+  -webkit-mask-image: linear-gradient(#000 64%, transparent);
+  mask-image: linear-gradient(#000 64%, transparent);
+}
+.mode-demo p { margin: 0 0 0.4em; }
+.mode-demo--page p + p { text-indent: 1.4em; }
+.mode-demo b { font-weight: 700; color: color-mix(in srgb, var(--text) 78%, var(--bg)); }
+.mode-demo--scroll .creep { animation: fr-creep 16s linear infinite; }
+@keyframes fr-creep { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.mode-demo--solo {
+  display: grid; place-items: center; -webkit-mask-image: none; mask-image: none;
+  font-size: 1rem; letter-spacing: 0.01em; text-align: center;
+  color: color-mix(in srgb, var(--text) 86%, var(--bg));
+}
+.mode-demo--solo .orp { color: var(--rsvp-orp); }
+.mode-demo--solo .stack { display: grid; gap: 0.5rem; justify-items: center; }
+.mode-demo--solo .rule { width: 30px; height: 1px; background: var(--text-dim); }
+.mode-meta { padding: var(--space-3) var(--space-2) var(--space-2); }
+.mode-meta h3 {
+  font-size: var(--step-1); line-height: 1.15; letter-spacing: -0.015em;
+  color: var(--text); margin-bottom: 0.4rem;
+}
+.mode-meta p { font-size: var(--step--1); color: var(--text-2); margin: 0; line-height: 1.5; }
+
+/* ---------- two phones in one media slot ---------- */
+.media-duo { display: flex; align-items: flex-start; justify-content: center; gap: 0; }
+.media-duo .device { width: min(228px, 42vw); margin: 0; }
+.media-duo .device:first-child { transform: translateY(-14px); }
+.media-duo .device:last-child { transform: translateY(26px) translateX(-26px); z-index: 2; }
+
+/* ---------- reviews ---------- */
+.reviews { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
+@media (min-width: 46rem) { .reviews { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 68rem) { .reviews { grid-template-columns: repeat(3, 1fr); } }
+.review {
+  border: 1px solid var(--border); background: var(--surface);
+  border-radius: var(--r-lg); padding: var(--space-3); display: flex;
+  flex-direction: column; gap: var(--space-2);
+}
+.review .stars { color: var(--accent); font-size: var(--step--1); letter-spacing: 0.18em; }
+.review blockquote { margin: 0; color: var(--text); font-size: var(--step-0); line-height: 1.6; }
+.review figcaption {
+  display: flex; align-items: center; gap: 0.6rem; margin-top: auto;
+  font-size: var(--step--1); color: var(--text-muted);
+}
+.review .avatar {
+  width: 30px; height: 30px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--accent-2); font-family: var(--font-mono); font-size: 0.72rem;
+}
+
+/* ---------- Google Play glyph inside the button ---------- */
+.btn .play { width: 1em; height: 1em; margin-right: 0.5em; vertical-align: -0.12em; fill: currentColor; }
+
+@media (max-width: 46rem) {
+  /* The app row stays one line of marks: the trailing aside wraps into three
+     lines on a phone and says nothing the icons have not already said. */
+  .applogos { gap: var(--space-2); }
+  .applogos .label:first-child { white-space: nowrap; }
+  .applogos .label:last-child { display: none; }
+}
