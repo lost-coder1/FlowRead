@@ -163,3 +163,125 @@
   .site-head .bar { justify-content: space-between; }
   .nav-cta { margin-left: auto; }
 }
+
+/* ---------- brand mark ---------- */
+.brand-mark { display: inline-flex; align-items: center; gap: 0.6rem; }
+.brand-mark img { width: 30px; height: 30px; border-radius: var(--r-lg); display: block; }
+.site-foot .brand-mark img { width: 26px; height: 26px; }
+
+/* ---------- the apps it watches for ---------- */
+.applogos {
+  display: flex; align-items: center; gap: var(--space-3);
+  list-style: none; padding: 0; margin: var(--space-3) 0 0;
+}
+.applogos .label { font-size: var(--step--1); color: var(--text-muted); margin-right: -0.4rem; }
+.applogos svg { display: block; width: 21px; height: 21px; color: var(--text-muted); }
+
+/* ---------- benefits (what you get, not how many) ---------- */
+.benefits { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
+@media (min-width: 48rem) { .benefits { grid-template-columns: repeat(3, 1fr); } }
+.benefit {
+  border: 1px solid var(--border); background: var(--surface);
+  border-radius: var(--r-lg); padding: var(--space-3);
+}
+.benefit h3 { font-size: var(--step-1); margin-bottom: 0.5rem; letter-spacing: -0.01em; }
+.benefit p { color: var(--text-2); margin: 0; font-size: var(--step-0); }
+.benefit .sum {
+  display: block; margin-top: var(--space-2); padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: var(--step--1); color: var(--accent);
+}
+
+/* ---------- steps, each with the screen it describes ---------- */
+.steps--media { display: grid; gap: var(--space-3); grid-template-columns: 1fr; counter-reset: none; }
+@media (min-width: 52rem) { .steps--media { grid-template-columns: repeat(3, 1fr); } }
+.steps--media .step {
+  padding: 0; overflow: hidden; border: 1px solid var(--border);
+  background: var(--surface); border-radius: var(--r-lg);
+  transition: border-color var(--t-hover);
+}
+.steps--media .step:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.steps--media .step::before { content: none; }
+.step-shot { aspect-ratio: 4 / 5; background: var(--bg); border-bottom: 1px solid var(--border); }
+.step-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+.step-body { padding: var(--space-3); }
+.step-body .num {
+  font-family: var(--font-mono); font-size: var(--step--1);
+  color: var(--accent); display: block; margin-bottom: 0.4rem;
+}
+.step-body h3 { font-size: var(--step-1); margin-bottom: 0.45rem; }
+.step-body p { color: var(--text-2); margin: 0; font-size: var(--step-0); }
+
+/* ---------- the five reading modes, each demonstrated ----------
+   Drawn, not screenshotted: there is no capture of four of these that is not a
+   wall of body text at thumbnail size, and §27 rule 4 already prefers drawing a
+   thing to filming it. Every sample below is real text set in the app's own
+   measurements — nothing claims to be a screenshot. */
+.modes { display: grid; gap: var(--space-2); grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 42rem) { .modes { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 64rem) { .modes { grid-template-columns: repeat(5, 1fr); } }
+.mode {
+  border: 1px solid var(--border); background: var(--surface);
+  border-radius: var(--r-lg); overflow: hidden; display: flex; flex-direction: column;
+}
+.mode-demo {
+  height: 132px; padding: var(--space-2); overflow: hidden; position: relative;
+  background: var(--page-stage-bg);
+  font-size: 0.68rem; line-height: 1.55; color: var(--text);
+  -webkit-mask-image: linear-gradient(#000 70%, transparent);
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+.mode-demo p { margin: 0 0 0.4em; }
+.mode-demo--page p + p { text-indent: 1.4em; }
+.mode-demo b { font-weight: 700; color: var(--text); }
+.mode-demo--scroll .creep { animation: fr-creep 16s linear infinite; }
+@keyframes fr-creep { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.mode-demo--solo {
+  display: grid; place-items: center; -webkit-mask-image: none; mask-image: none;
+  font-size: 1.15rem; letter-spacing: 0.01em; text-align: center;
+}
+.mode-demo--solo .orp { color: var(--rsvp-orp); }
+.mode-demo--solo .stack { display: grid; gap: 0.5rem; justify-items: center; }
+.mode-demo--solo .rule { width: 34px; height: 1px; background: var(--text-dim); }
+.mode-meta { padding: var(--space-2); border-top: 1px solid var(--border); }
+.mode-meta h3 { font-size: var(--step-0); margin-bottom: 0.2rem; }
+.mode-meta p { font-size: var(--step--1); color: var(--text-2); margin: 0; }
+
+/* ---------- two phones in one media slot ---------- */
+.media-duo { display: flex; align-items: flex-start; justify-content: center; gap: 0; }
+.media-duo .device { width: min(228px, 42vw); margin: 0; }
+.media-duo .device:first-child { transform: translateY(-14px); }
+.media-duo .device:last-child { transform: translateY(26px) translateX(-26px); z-index: 2; }
+
+/* ---------- reviews ---------- */
+.reviews { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
+@media (min-width: 46rem) { .reviews { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 68rem) { .reviews { grid-template-columns: repeat(3, 1fr); } }
+.review {
+  border: 1px solid var(--border); background: var(--surface);
+  border-radius: var(--r-lg); padding: var(--space-3); display: flex;
+  flex-direction: column; gap: var(--space-2);
+}
+.review .stars { color: var(--accent); font-size: var(--step--1); letter-spacing: 0.18em; }
+.review blockquote { margin: 0; color: var(--text); font-size: var(--step-0); line-height: 1.6; }
+.review figcaption {
+  display: flex; align-items: center; gap: 0.6rem; margin-top: auto;
+  font-size: var(--step--1); color: var(--text-muted);
+}
+.review .avatar {
+  width: 30px; height: 30px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--accent-2); font-family: var(--font-mono); font-size: 0.72rem;
+}
+
+/* ---------- Google Play glyph inside the button ---------- */
+.btn .play { width: 1em; height: 1em; margin-right: 0.5em; vertical-align: -0.12em; fill: currentColor; }
+
+@media (max-width: 46rem) {
+  /* The app row stays one line of marks: the trailing aside wraps into three
+     lines on a phone and says nothing the icons have not already said. */
+  .applogos { gap: var(--space-2); }
+  .applogos .label:first-child { white-space: nowrap; }
+  .applogos .label:last-child { display: none; }
+}

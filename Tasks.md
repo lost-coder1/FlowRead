@@ -443,6 +443,36 @@ screenshot as a still. Total media weight **784 KB**. Sections: hero · proof st
 lifetime-first pricing · FAQ · closing CTA. Copy is habit-first for Tier 1 (§28.1) and names no
 figure that is not real.
 
+**17.10 second pass — 2026-12-10, owner review.** The page was rebuilt again on the owner's
+notes: every catalogue count and the dictionary's entry count removed (“the market we chose does not
+care — that was for India”), the app icon and the real brand marks of the apps the nudge watches
+brought in, the numbers strip after the hero replaced by three benefit cards, each of the three
+nudge steps given the screen it describes, all five reading modes shown instead of one, and the
+library section reframed as *bring your own, or start with ours* plus the monthly book.
+
+**Three decisions inside it that bind later work:**
+- **The site may not claim EPUB, and it did.** §28.6 is a *plan*: there is no `www/js/parser/epub.js`
+  and the shipped app cannot open one. The page said “your own PDFs and EPUBs” three times and `/read`
+  said it twice. All removed; the FAQ now says plainly that EPUB is being built and is not in the app
+  yet. **17.5 ships first, the copy follows — never the other way round** (§1.5).
+- **Four of the five reading modes are drawn, not screenshotted.** There is no capture of RSVP, Chunk,
+  Focus or Scroll that is anything but a wall of body text at card size, and two of them are motion.
+  The demos are built from real text in the app's own measurements, the word-at-a-time ones actually
+  run, and nothing on the page claims they are screenshots — §27 rule 4 already prefers drawing a
+  thing to filming it.
+- **A screenshot of the app is also a claim about the app.** The nudge-settings shot is cropped above
+  the *Usage access (optional)* row rather than retouched, because 16.38 made it required (§8.4).
+  Cropping is honest; editing the words in a screenshot would not be.
+
+**⚠️ Owed and deliberately not shipped: the reviews section.** The owner asked for one with generic
+reviews for now. It is built and styled, and sits in `site/index.html` inside an HTML comment with
+three written cards ready to swap. **Invented customer reviews with invented names are deceptive
+advertising in every Tier 1 market** — the FTC's endorsement rule (16 CFR 465, in force since
+2024-10) makes a fabricated consumer review an unfair practice in its own right, with the UK's DMCC
+Act and the EU's UCPD saying the same thing — and it is §1.5's confident-wrong-claim failure pointed
+at a stranger deciding whether to install. **It ships the day the quotes are real**: Play reviews once
+Tier 1 has them, or named beta feedback with permission. One edit, no rebuild.
+
 **Three things worth keeping from building it:**
 - **A store screenshot can go stale and become a false claim.** `FlowReadSettingsNudge.jpeg` shows
   *"Usage access (optional)"*, which 16.38 made **required** (§8.4). It is excluded from the site, and
