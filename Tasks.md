@@ -439,8 +439,16 @@ the static root is untouched). Files live in the repo under `site/` and were upl
   issued and the site works; moving nameservers would re-do DNS and SSL on a one-day-old site.
   §28.4 still wants it (DNS beside §8.6's Worker) — do it once `/blog` has content and nothing is
   in flux, and expect to re-check SSL and the HTTPS redirect afterwards.
-- **The WordPress theme does not import `flowread-tokens.css` yet**, which is the one thing §28.4
-  makes load-bearing: until it does, `/blog` is a default theme and the site has two looks.
+- ~~The WordPress theme does not import `flowread-tokens.css` yet~~ — **done 2026-12-10.** `/blog`
+  runs the `flowread` theme (`site/wp-theme/flowread/`, classic, no build step), which enqueues
+  `/flowread-tokens.css` from the document root ahead of its own stylesheet. **Classic rather than a
+  block theme deliberately:** the block editor's styling layer would be a second home for brand
+  decisions, which §15 forbids. **One trap worth remembering:** WordPress is installed in `/blog`,
+  so `home_url()` carries that path and a root-relative enqueue src resolves to
+  `/blog/flowread-tokens.css` — a 404 that leaves every token undefined while the page still looks
+  plausible. `flowread_site_root_url()` derives scheme+host instead, so nothing hardcodes the domain.
+  Five unused themes are still installed (`hostinger-ai-theme`, `ipsum`, three Twenty-*) — removable
+  attack surface, not urgent.
 - **The third tool** (how-long-is-this-book) is not built.
 - **`/privacy` is not published**, so every footer still points at the GitHub-hosted policy. That is
   correct for now — shipped builds link that copy forever (§12) — but 17.4 is where the canonical
