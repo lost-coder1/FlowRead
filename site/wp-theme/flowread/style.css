@@ -1,0 +1,132 @@
+/*
+Theme Name: FlowRead
+Theme URI: https://useflowread.com/
+Author: FlowRead
+Description: The FlowRead blog theme. A classic theme on purpose: no build step, no block editor styling layer, and no palette of its own. Every colour, size and timing comes from /flowread-tokens.css, which is the app's own design system (Claude.md §15) and is shared with the hand-built pages at the site root. If this theme and the landing page ever disagree, that file is the one to change.
+Version: 1.0.0
+Requires at least: 6.0
+Tested up to: 6.8
+Requires PHP: 7.4
+License: GPL-2.0-or-later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: flowread
+*/
+
+/* Tokens are enqueued ahead of this file by functions.php — never redeclared here. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: var(--step-0);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- layout ---------- */
+.wrap { width: 100%; max-width: var(--wrap); margin-inline: auto; padding-inline: var(--space-3); }
+.content { max-width: var(--measure); }
+main { padding-block: var(--space-5); }
+.skip { position: absolute; left: -9999px; }
+.skip:focus { left: var(--space-3); top: var(--space-1); background: var(--surface-2); padding: 0.5em 1em; border-radius: var(--r); z-index: 10; }
+
+/* ---------- head / foot: identical furniture to the static pages ---------- */
+.site-head { border-bottom: 1px solid var(--border); background: var(--surface); }
+.site-head .bar { display: flex; align-items: center; gap: var(--space-3); min-height: 56px; flex-wrap: wrap; }
+.brand { font-weight: 700; letter-spacing: -0.02em; color: var(--text); text-decoration: none; }
+.brand span { color: var(--accent); }
+.nav { display: flex; gap: var(--space-3); margin-left: auto; flex-wrap: wrap; }
+.nav a { color: var(--text-muted); text-decoration: none; font-size: var(--step--1); }
+.nav a:hover, .nav a[aria-current="page"], .nav .current-menu-item > a { color: var(--text); }
+.site-foot { border-top: 1px solid var(--border); background: var(--surface); padding-block: var(--space-4); }
+
+/* ---------- type ---------- */
+h1, h2, h3, h4 { line-height: 1.15; margin: 0 0 var(--space-2); font-weight: 650; letter-spacing: -0.01em; }
+h1 { font-size: var(--step-3); }
+h2 { font-size: var(--step-2); }
+h3 { font-size: var(--step-1); }
+p, ul, ol, dl, pre, table, figure, blockquote { margin: 0 0 var(--space-3); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--text); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.muted { color: var(--text-muted); }
+.small { font-size: var(--step--1); color: var(--text-muted); }
+.eyebrow {
+  font-family: var(--font-mono); font-size: var(--step--1); letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--accent-2); margin: 0 0 var(--space-1);
+}
+
+/* ---------- posts ---------- */
+.post-list { display: grid; gap: var(--space-3); }
+.post-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: var(--space-3); transition: border-color var(--t-hover), background var(--t-hover);
+}
+.post-card:hover { border-color: var(--accent-2); background: var(--surface-2); }
+.post-card h2 { font-size: var(--step-1); margin-bottom: var(--space-1); }
+.post-card h2 a { color: var(--text); text-decoration: none; }
+.post-card h2 a:hover { color: var(--accent); }
+.post-card p:last-child { margin-bottom: 0; }
+.meta { font-family: var(--font-mono); font-size: var(--step--1); color: var(--text-muted); margin-bottom: var(--space-2); }
+.entry-header { margin-bottom: var(--space-4); }
+.entry-content h2 { margin-top: var(--space-4); }
+.entry-content h3 { margin-top: var(--space-3); }
+.entry-content img, .entry-content iframe, .entry-content video {
+  max-width: 100%; height: auto; border-radius: var(--r); display: block;
+}
+.entry-content figcaption { font-size: var(--step--1); color: var(--text-muted); margin-top: var(--space-1); }
+.entry-content blockquote {
+  border-left: 3px solid var(--accent-2); padding-left: var(--space-3);
+  margin-left: 0; color: var(--text);
+}
+.entry-content pre, .entry-content code {
+  font-family: var(--font-mono); font-size: var(--step--1); background: var(--surface-2);
+}
+.entry-content pre { padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--r); overflow-x: auto; }
+.entry-content code { padding: 0.1em 0.3em; border-radius: var(--r-sm); }
+.entry-content hr { border: 0; border-top: 1px solid var(--border); margin-block: var(--space-4); }
+.entry-content table { width: 100%; border-collapse: collapse; font-size: var(--step--1); }
+.entry-content th, .entry-content td { border: 1px solid var(--border); padding: 0.5em 0.7em; text-align: left; }
+.entry-content th { background: var(--surface-2); }
+
+/* ---------- controls ---------- */
+.btn {
+  display: inline-block; padding: 0.7em 1.2em; border-radius: var(--r);
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer;
+  transition: background var(--t-hover), border-color var(--t-hover);
+}
+.btn:hover { background: var(--border); color: var(--text); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #15130a; }
+.btn-primary:hover { background: #f2d35c; border-color: #f2d35c; color: #15130a; }
+.btn-row { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; }
+
+.pagination { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-4); }
+.pagination .page-numbers {
+  border: 1px solid var(--border); border-radius: var(--r); padding: 0.4em 0.8em;
+  text-decoration: none; color: var(--text-muted); background: var(--surface);
+}
+.pagination .page-numbers:hover { color: var(--text); border-color: var(--accent-2); }
+.pagination .page-numbers.current { color: #15130a; background: var(--accent); border-color: var(--accent); }
+
+.search-form { display: flex; gap: var(--space-1); }
+.search-form input[type="search"] {
+  flex: 1; background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r);
+  color: var(--text); font: inherit; padding: 0.6em 0.8em;
+}
+
+/* The one place the blog advertises the app. A strip, never a modal (§23). */
+.app-strip {
+  border: 1px solid var(--border); border-left: 3px solid var(--accent-2);
+  border-radius: var(--r); background: var(--surface); padding: var(--space-3);
+  margin-top: var(--space-5);
+}
+.app-strip p { margin-bottom: var(--space-2); }
