@@ -424,6 +424,7 @@ globally, India included.
 | 17.14 | WordPress plugins: decide the set, install and activate | 17.9 | 28.4 | opened 2026-12-10 |
 | 17.15 | Delete the WordPress sample content; publish at least one real post | 17.9, 17.14 | 28.4 | opened 2026-12-10 |
 | 17.16 | Bring `/tools/` and both calculators onto the landing page's design | 17.10 | 28.4, 15 | opened 2026-12-10 |
+| 17.17 | Domain email: pick Zoho or Hostinger, decide the mailboxes, cut the personal address out of the policy and the listing | 17.9 | 28.3, 28.4, 12.1 | opened 2026-12-10 |
 
 ### 17.14–17.16 — opened 2026-12-10 (owner)
 
@@ -458,6 +459,45 @@ the header with the mark, the benefit framing, and a closing CTA that actually o
 starts flattering the reader to convert better is the one thing these pages cannot do. **The third
 tool, how-long-is-this-book, is still unbuilt** and should be written in the new design rather than
 the old.
+
+### 17.17 — domain email (opened 2026-12-10, owner)
+
+**Leaning Zoho; Hostinger's own mail is the alternative and comes with the plan.** Decide, then
+create the mailboxes. **Verify both offers against the providers' current terms before committing** —
+free tiers and their limits change, and the one that matters here is whether IMAP/SMTP is included
+or webmail-only, because a mailbox nobody can reach from a phone mail app will quietly go unread.
+Weigh: Zoho is independent of the hosting plan, so **the mail survives a host change** and the
+hosting renewal does not hold the mail hostage; Hostinger's is one account, one bill, zero DNS work.
+Whichever wins, **DNS is the real work** — MX, SPF, DKIM and DMARC — and it has to be redone if
+Cloudflare is adopted later, which is a second reason to settle Cloudflare (still deferred from
+17.9) before or alongside this.
+
+**This is not cosmetic, and it is on the critical path for three other tasks:**
+- **The published privacy policy gives the owner's personal Gmail as the contact address**, on the
+  GitHub copy, on the Play listing and now on `/privacy/`. 17.4's GDPR section has to name a
+  contact for data-subject requests, and that must not be a personal mailbox.
+- **§28.3's DSA trader declaration publishes a contact**, and from **2027-03-01** it is shown to
+  users worldwide. A personal Gmail beside a home address is exactly what that section warns about.
+- **Play's listing email is public** on the store page in every market.
+
+**How many mailboxes — the question to answer, with a starting proposal:**
+
+| Address | Why | Real mailbox or alias |
+|---|---|---|
+| `hello@` | the public one: Play listing, site footer, replies to users | mailbox |
+| `support@` | what people type whether or not it is advertised | alias → `hello@` |
+| `privacy@` | named in the policy for GDPR / UK-GDPR requests; separable later if volume ever needs it | alias → `hello@` |
+| `legal@` | the DSA trader contact and takedown notices under §12.1 | alias → `hello@` |
+| *(teammate)* | the second person already has blog access; a named address only if she corresponds with users | decide with her |
+
+**That is one paid seat plus aliases, not five seats** — the usual mistake is buying a mailbox per
+word. **Decide `hello@` versus `support@` as the single public one and use it everywhere**; two
+public addresses means one goes unwatched, which is worse than having one.
+
+**Nothing is finished until the address is actually changed in all four places** — the repo's
+`privacy_policy.html`, the GitHub publish, `site/privacy/`, and the Play Console listing — and the
+policy change travels under §21's rule: published, then verified byte-identical against the hosted
+file.
 
 ### 17.9–17.11 — what is actually live, as of 2026-12-10
 

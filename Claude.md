@@ -1834,6 +1834,7 @@ Play-only. Nothing else in §28 adds a runtime dependency.
 | 17.14 | The WordPress plugin set — decided against §28.4's budget, installed, auto-updating | 28.4 |
 | 17.15 | Sample content deleted; at least one real post published | 28.4 |
 | 17.16 | `/tools/` and the calculators brought onto the landing page's design | 28.4, 15 |
+| 17.17 | Domain email, and the personal address out of the policy, the listing and the trader record | 28.3, 28.4 |
 
 ---
 
