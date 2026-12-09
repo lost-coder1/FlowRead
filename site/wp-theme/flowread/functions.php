@@ -77,3 +77,42 @@ function flowread_fallback_nav() {
 	</nav>
 	<?php
 }
+
+/** WordPress emits a canonical tag but no meta description, and no Open Graph
+ *  tags at all. Both matter for the one thing /blog exists to do: be found, and
+ *  look like itself when a link is pasted somewhere. This is deliberately a
+ *  dozen lines in the theme rather than an SEO plugin — §28.4 keeps the plugin
+ *  set minimal because WordPress is the only attack surface this project has.
+ *
+ *  The description is the post's own excerpt, never an auto-generated one: a
+ *  truncated first paragraph reads as a machine wrote it, and a post without a
+ *  hand-written excerpt is better off with no tag than a bad one (§1.5). */
+function flowread_head_meta() {
+	$desc  = '';
+	$title = '';
+	$url   = '';
+
+	if ( is_singular() ) {
+		$post  = get_queried_object();
+		$desc  = trim( (string) $post->post_excerpt );
+		$title = get_the_title( $post );
+		$url   = get_permalink( $post );
+	} elseif ( is_home() || is_front_page() ) {
+		$desc  = trim( (string) get_bloginfo( 'description' ) );
+		$title = get_bloginfo( 'name' );
+		$url   = home_url( '/' );
+	}
+
+	if ( '' === $desc ) {
+		return;
+	}
+
+	printf( '<meta name="description" content="%s">' . "\n", esc_attr( $desc ) );
+	printf( '<meta property="og:type" content="%s">' . "\n", is_singular() ? 'article' : 'website' );
+	printf( '<meta property="og:title" content="%s">' . "\n", esc_attr( $title ) );
+	printf( '<meta property="og:description" content="%s">' . "\n", esc_attr( $desc ) );
+	printf( '<meta property="og:url" content="%s">' . "\n", esc_url( $url ) );
+	printf( '<meta property="og:site_name" content="%s">' . "\n", esc_attr( get_bloginfo( 'name' ) ) );
+	printf( '<meta name="twitter:card" content="summary">' . "\n" );
+}
+add_action( 'wp_head', 'flowread_head_meta', 1 );

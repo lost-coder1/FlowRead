@@ -627,6 +627,43 @@ Verified live, every page: the five in `sitemap.xml` carry no `noindex`, and the
 a Google account and a DNS TXT record at Cloudflare. **Do not submit the blog sitemap until 17.15
 is done**, or the first thing Google sees of `/blog/` is the "Hello world!" sample post.
 
+### 17.15 — the sample post is gone, and the first real post is live (2026-12-10)
+
+**Published:** `useflowread.com/blog/average-reading-speed/` — *"Average reading speed: how fast do
+you actually read?"*, ~1,040 words. WordPress's `hello-world` post is deleted outright. The source
+is committed at `site/blog-posts/average-reading-speed.html` as Gutenberg blocks, so the post is
+version-controlled rather than existing only in a database.
+
+**Why this post and not the positioning piece.** The obvious first post was "why we did not build
+an app blocker" — on-brand, but nobody searches for it, so it is a share, not an asset. *Average
+reading speed* has durable search intent, an on-site tool to send readers to, and a thesis that
+lands on the product: **the lever is minutes, not words per minute.** Speed is the thing readers
+want to fix and mostly cannot; minutes are the thing they can, which is the whole premise of the
+nudge.
+
+**The credibility move is admitting a limit of our own product.** The 2016 *Psychological Science
+in the Public Interest* review found that one-word-at-a-time presentation impairs recall at faster
+speeds — and FlowRead ships RSVP. The post says so, and reframes RSVP as attention rather than
+speed. An app that claimed it would double your reading speed would be making a claim the evidence
+does not support, which is §1.5 applied to marketing copy rather than to a page count.
+
+**Both citations were verified before publishing, not recalled:** Brysbaert 2019 (190 studies;
+238 wpm non-fiction, 260 fiction, 183 aloud) and Rayner et al. 2016. The Brysbaert link is the
+**DOI**, not a publisher URL, because DOIs do not rot. **The arithmetic matches the calculator's
+own constants** (238 wpm, 275 words a page → 21 books a year at 20 minutes a day) — the post and
+the tool must never disagree.
+
+**Two things the publish turned up:**
+- **The theme emitted no meta description and no Open Graph tags at all.** Added to
+  `functions.php` in a dozen lines rather than by installing an SEO plugin, since §28.4 keeps the
+  plugin set minimal. The description is the post's **hand-written excerpt**, never an
+  auto-generated one: a post without an excerpt gets no tag rather than a bad one.
+- **The blog's own tagline is empty**, so the `/blog/` index still has no description. It is a
+  WordPress setting, not code.
+
+**The author account is `flowread_admin`** — no personal name on the byline, which is what 17.17
+wants. Active plugins are Site Kit plus four Hostinger ones.
+
 **Still owed on 17.16:**
 - **The third tool, how-long-is-this-book, is still unbuilt**, now in the new design by default.
 - **`/blog` still shows the WordPress `Hello world!` sample post** — that is 17.15, unchanged by
