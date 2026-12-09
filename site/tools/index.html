@@ -4,51 +4,139 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free reading tools — FlowRead</title>
-<meta name="description" content="Small honest calculators: how many books your scrolling time is worth, how fast you actually read, and how long a book will take you.">
+<meta name="description" content="Two free calculators: what your scrolling time is worth in finished books, and how fast you actually read. Every assumption is shown and nothing is tilted to flatter you.">
 <link rel="canonical" href="https://useflowread.com/tools/">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="icon" href="/assets/img/icon.webp" type="image/webp">
+<link rel="apple-touch-icon" href="/assets/img/icon@2x.webp">
 <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="wrap bar">
-    <a class="brand" href="/">Flow<span>Read</span></a>
+    <a class="brand brand-mark" href="/">
+      <img src="/assets/img/icon.webp" srcset="/assets/img/icon.webp 1x, /assets/img/icon@2x.webp 2x"
+           width="30" height="30" alt="">
+      <span class="wm">Flow<span>Read</span></span>
+    </a>
     <nav class="nav" aria-label="Main">
-      <a href="/tools/" aria-current="page">Tools</a>
-      <a href="/read/">Web reader</a>
-      <a href="/blog/">Blog</a>
+      <a href="/#how">How it works</a>
+      <a href="/#reading">Reading</a>
       <a href="/#pricing">Pricing</a>
+      <a href="/tools/" aria-current="page">Tools</a>
+      <a href="/blog/">Blog</a>
     </nav>
+    <a class="btn btn-primary nav-cta" href="https://play.google.com/store/apps/details?id=com.flowread.app">Get the app</a>
   </div>
 </header>
 <main id="main">
-  <section>
+  <section class="section">
     <div class="wrap">
-      <p class="eyebrow">Free · nothing to install · nothing stored</p>
-      <h1 class="prose">Reading tools</h1>
-      <p class="lede prose">Each one shows its workings. Every assumption is on the page, and you
-        can change the ones that are yours — a calculator that flatters you is no use to anyone.</p>
-      <div class="grid grid-2" style="margin-top:var(--space-4)">
+      <div class="page-head">
+        <p class="eyebrow">Free · nothing to install · nothing stored</p>
+        <h1>Reading tools</h1>
+        <p class="lede">Two small calculators that answer a question about your own reading, and
+          show every step of how they got there.</p>
+      </div>
+
+      <div class="section-head">
+        <h2>What do you want to know?</h2>
+      </div>
+
+      <div class="grid grid-2">
         <a class="card" href="/tools/scroll-to-books/">
-          <h3>Books you could have read</h3>
-          <p class="muted">Your daily scrolling time, converted into finished books a year — at
-            your reading speed, not an invented one.</p>
+          <h3>How much is my scrolling worth?</h3>
+          <p class="muted">Put in the time your feeds take and the reading you would genuinely do
+            instead. It comes back as finished books a year, drawn as a shelf.</p>
+          <span class="sum">minutes a day → books a year</span>
         </a>
         <a class="card" href="/tools/reading-speed/">
-          <h3>How fast do you actually read?</h3>
-          <p class="muted">A timed passage and an honest number in words per minute. Runs entirely
-            in your browser.</p>
+          <h3>How fast do I actually read?</h3>
+          <p class="muted">A timed passage and an honest number in words per minute — then the
+            same passage played back in each of the app's reading modes, at your speed.</p>
+          <span class="sum">one passage → your own wpm</span>
         </a>
       </div>
-      <p class="note prose" style="margin-top:var(--space-4)">These run on your device. Nothing you
-        type is sent anywhere, and there is no account to make.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Why these show their workings</h2>
+        <p>Most calculators like this exist to produce a number that makes you feel something.
+          These are built the other way round.</p>
+      </div>
+      <div class="benefits">
+        <div class="benefit">
+          <h3>Every assumption is on the page</h3>
+          <p>Words per page, the average reading speed and where it comes from, what is being
+            assumed about every day of the year. Nothing is tucked behind the result.</p>
+          <span class="sum">change the ones that are yours</span>
+        </div>
+        <div class="benefit">
+          <h3>Nothing is tilted to flatter you</h3>
+          <p>A number that is quietly generous converts better and is worth nothing. These say
+            when a figure is unrealistic, and the reading-speed test refuses a result that was
+            too quick to be a reading.</p>
+          <span class="sum">a wrong number is a broken tool</span>
+        </div>
+        <div class="benefit">
+          <h3>Nothing leaves your device</h3>
+          <p>The arithmetic runs in your browser. Nothing you type is sent anywhere, no result is
+            stored, and there is no account to make — the same way the app works.</p>
+          <span class="sum">no account, no analytics on what you enter</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CLOSER ================= -->
+  <section class="section closer">
+    <div class="wrap closer-duo">
+      <div aria-hidden="true">
+        <div class="device device--sm">
+          <div class="device-screen">
+            <img src="/assets/img/nudge-still.webp" width="540" height="1100" loading="lazy" decoding="async" alt="">
+          </div>
+        </div>
+      </div>
+      <div class="closer-copy">
+        <h2>A number is not a habit.</h2>
+        <p>The tools tell you what the time is worth. The app is what spends it differently — a few pages offered at the moment you reach for the feed, and one tap through whenever you want it.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.flowread.app"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.2 17.3 12 4 21.8z"/></svg>Get it on Google Play</a>
+          <a class="btn" href="/#how">How the nudge works</a>
+        </div>
+      </div>
     </div>
   </section>
 </main>
 <footer class="site-foot">
-  <div class="wrap"><p class="small"><a href="/">FlowRead</a> ·
-    <a href="https://play.google.com/store/apps/details?id=com.flowread.app">Google Play</a> ·
-    <a href="/privacy/">Privacy policy</a></p></div>
+  <div class="wrap">
+    <div class="grid grid-3">
+      <div>
+        <a class="brand brand-mark" href="/">
+          <img src="/assets/img/icon.webp" width="26" height="26" alt="">
+          <span class="wm">Flow<span>Read</span></span>
+        </a>
+        <p class="small">Build a reading habit without a blocker, an account, or a word of your
+          reading leaving the device.</p>
+      </div>
+      <div>
+        <p class="small"><a href="/#how">How it works</a> · <a href="/#reading">Reading</a> ·
+          <a href="/#pricing">Pricing</a> · <a href="/tools/">Tools</a> · <a href="/blog/">Blog</a> ·
+          <a href="/read/">Web reader</a></p>
+      </div>
+      <div>
+        <p class="small"><a href="https://play.google.com/store/apps/details?id=com.flowread.app">Google Play</a> ·
+          <a href="/privacy/">Privacy policy</a></p>
+        <p class="small muted">Android only. Google Play and the Play logo are trademarks of
+          Google LLC.</p>
+      </div>
+    </div>
+  </div>
 </footer>
 </body>
 </html>

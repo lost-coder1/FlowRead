@@ -448,6 +448,190 @@ it currently proves only that a blog exists. One real post, on the habit framing
 from somewhere on the site. **It is content, not conversion** — §28.4 bars pricing and the reader
 from WordPress, and that still holds for a post.
 
+### 17.16 — one chrome for the whole site ✅ built 2026-12-10, **not yet deployed**
+
+Branch `site-chrome-consistency`. The complaint was that pages away from the landing page looked
+like a different site, and they did: **the chrome existed twice.** The landing page's sticky
+translucent header, the app mark, the Get-the-app button, the section rhythm, the device frame and
+the three-column footer all lived in `css/landing.css`, so `/tools/`, both calculators, `/read/`,
+`/privacy/` and `/404.html` ran on the plainer earlier chrome in `css/site.css` — and `/blog`
+restated a third copy of the same rules inside the WordPress theme's own `style.css`.
+
+**The fix is a move, not a reskin.** Those rules are now in `css/site.css`, which every page already
+loads and which `landing.css` imports; `landing.css` keeps only what is genuinely the landing page
+(hero, modes, steps, statement, reviews, FAQ). The theme now enqueues `/css/site.css` between the
+tokens and its own stylesheet, so **the blog gets the site's chrome from the same file the static
+pages do** and `style.css` dropped from ~160 lines to 85 — it carries posts, pagination, search and
+the app strip, and nothing that is already defined elsewhere.
+
+**What that buys, stated so it is not undone:** a header change is now one edit in one file. The
+reason /blog drifted is that it took two and got one.
+
+Also done in the pass:
+- **Every page's nav is the same five links** (How it works · Reading · Pricing · Tools · Blog) plus
+  the store button. The landing page was the odd one out — it had no Tools link, which is the page
+  a stranger arrives on from search.
+- **Each selling page closes by offering the app** (`.closer`), with the nudge screen in a device
+  frame beside it. `/privacy/` and `/404.html` deliberately do not: a policy page that closes with a
+  pitch is the wrong register, and the 404 is a signpost.
+- **The `/tools/` meta description promised three calculators** and there are two (§1.5). Corrected
+  to what exists; the third tool is still unbuilt.
+- **No arithmetic or assumption text was touched**, per this task's own rule.
+
+**Measured, not squinted at.** All seven static pages rendered headless at a true 390px and at
+1440px: no horizontal overflow at either width, identical header height, nav-hidden/CTA-visible
+behaviour and section padding on every page. **A true 390px needs an iframe** — headless Chrome
+clamps `--window-size` to a 500px minimum and silently measures the wrong layout, which is the same
+class of trap as `--force-device-scale-factor` in 17.10.
+
+**Second pass — the calculator itself (owner, 2026-12-10).** Three things, all on
+`/tools/scroll-to-books/`:
+- **Two columns read as two competing pages.** The sliders and the workings sat side by side. It
+  is now one column in the order a reader asks the questions: my numbers, what that comes to, how
+  it was worked out. The arithmetic gets a section of its own.
+- **A book is measured in pages, not words** (owner). The length slider is 150–500 pages, default
+  300. The speed is still in words a minute, because that is what the speed test produces and what
+  the research is stated in, so **the conversion is now an assumption on the page**: 275 words a
+  page, named as the one number the reader cannot change, with the range a dense or large-print
+  page runs to. §1.5 — the conversion exists either way; hiding it is what would be dishonest.
+- **The answer is drawn as a shelf.** One spine per finished book, plus a faded one for the book
+  part-read when the year ends. **The count is the arithmetic, not an illustration of it.** Three
+  rules it is built on: spine heights come from a fixed cycle, never random, or the shelf
+  reshuffles on every slider move and reads as a glitch; **no spine may be a surface colour**, or
+  it reads as a gap and the row stops being countable, which is its only job; and past 90 spines
+  the shelf **says it is a sampler** and the figure above stays exact (the same rule §14 uses for
+  the share card's cover collage).
+
+Checked by driving the sliders headless, not by reading the code: defaults, both extremes and a
+part-book case all produce figures matching the stated formula, and the shelf's spine count tracks
+them. At 390px the fields go to one column and the shelf wraps to two rows with no overflow.
+
+**✅ Deployed 2026-12-10.** 13 files over TUS — 9 static pages and `css/site.css` /
+`css/landing.css`, plus the theme's `header.php`, `footer.php`, `functions.php` and `style.css` into
+`blog/wp-content/themes/flowread/`. `hosting_cache_clear` run twice, once at the root and once with
+`directory: blog`, since the WordPress install in the subdirectory has its own cache entry.
+
+**Verified against the hosted files, not the upload responses** (§21's rule, applied to the site):
+all nine static pages fetched back **sha256-identical** to the local copies, and the blog's three
+stylesheets resolve with the right byte counts — `/css/site.css` 18,977, `/flowread-tokens.css`
+1,858, the theme's `style.css` 4,542. That last check is the one that matters: **a 404 on
+`/css/site.css` would leave `/blog` styled by tokens alone and still look plausible**, which is how
+the `/blog/flowread-tokens.css` trap behaved. `/blog` renders with the mark, the five-link nav, the
+store button and the three-column footer.
+
+**Third pass — the inputs stopped interrogating the reader (owner, 2026-12-10).** Deployed the
+same day, `tools/scroll-to-books/index.html` and `css/site.css`, verified sha256-identical against
+the hosted files.
+- **The percentage slider is gone.** "The share you would swap" asked for a proportion of a number
+  the reader had just invented, which is two guesses stacked. It is now **minutes a day you would
+  read instead**, an absolute figure. **It is capped at the feed time and the cap moves with it** —
+  a page claiming you read 40 minutes out of 20 is a confident wrong number (§1.5), so the reading
+  slider's `max` is rewritten on every render and the value clamps with it.
+- **Every slider now carries a muted line saying what its value means** (`.gauge`). The speed one
+  is the point of them: a bare wpm slider reads as a test you can fail. **The copy compares only
+  to the 238 wpm average this page can actually source, never to other readers**, and the top band
+  says comprehension varies at that pace rather than congratulating anyone — §1.5 again, and the
+  same rule as the assumptions block. **An emoji was asked for and not built**: §15 is monochrome
+  and §26.3 already refused a marker emoji on that ground, so the muted line (the other option the
+  owner offered) does the work.
+- **Book length runs to 3,000 pages** (owner), for the collected editions where one book is a
+  year's reading.
+- **The workings section has the feed drawn beside it.** It was a column of prose against empty
+  space. **Drawn, never recorded** — §27 rule 4, for the reason it was written: a capture would
+  publish a stranger's account and another company's marks. It is the shape of a short-video app
+  in §15 tokens, with the posts creeping and the furniture still, and it honours
+  `prefers-reduced-motion`. The column leads with the words and the phone follows, or the right
+  column starts a third of the way down the section while the left starts at the top.
+
+Driven headless again across six cases including the clamp: the figures, the shelf and the formula
+agree at every one, and 390px stays single-column with no overflow.
+
+**Fourth pass, same day (owner, on the live page).** The two columns of the workings section
+started together and **ended apart** — the phone ran well past the foot of the assumptions, which
+on a page about an arithmetic trade reads as a layout fault. `.trade-media` is now a flex column
+with the device on `margin-top: auto`, so the right column stretches and the phone's foot lands on
+the assumptions' foot: **measured at a 0px gap**, not eyeballed. Also: the *"Drawn, not recorded"*
+caption removed, the feed creep from 18s to 7s (18s read as a slideshow, not a feed), and the
+trading copy cut to two lines. **Removing the caption does not touch §27 rule 4** — the rule is
+that the feed is *drawn rather than captured*, which is still true; the caption was a note about
+the drawing, not the thing that made it legitimate.
+
+### The engine demo on `/tools/reading-speed/` — built and deployed 2026-12-10
+
+**The question was whether the test should let people read in the other modes. It must not**, and
+the reason is §1.5: RSVP, Chunk and Scroll are **played at a rate you set**, so timing someone in
+them measures the slider, not the reader. Only Focus Bold and Page are self-paced enough to time
+honestly, and those are the two that look least unlike plain prose. A mode-switchable *test* would
+hand back a confident wrong number.
+
+**So the modes arrive after the result instead, driven at the speed just measured.** The test stays
+one honest self-paced reading; once it produces a wpm, a section offers the same passage in **RSVP,
+Chunk, Focus Bold and Simple Scroll**. **Page mode is deliberately absent** (owner): the passage
+they just read *was* a page of text, so Page is the one mode they have already seen, and the copy
+says exactly that.
+
+**It follows §4's timing rules rather than approximating them**, because a demo that behaves
+differently from the app is a false claim about the app: `60000/wpm` a word, 1.8× on `.!?` and the
+danda, 1.6× on `,;:`, the ORP about a third in and held on a fixed centre, chunks of 3 scanned for
+the strongest pause in the chunk, the first 40% of each word bolded — **never called Bionic
+Reading** — and **Simple Scroll's rate measured off the built DOM**, content height over word
+count, never the hardcoded line that §4 records as a defect.
+
+**This is not a second reader** (§28.5): one fixed passage, no position, no settings, no library,
+no `platform.js`. **Revisit it when 17.8 ships** — `/read` will define engine behaviour properly
+and this becomes either a link or the lighter top-of-funnel version.
+
+**Three findings worth keeping:**
+- **A hidden ancestor makes every box measure 0**, so Simple Scroll's measured rate came out zero
+  and the engine animated nothing. `show()` unhides before measuring, and `stepScroll` re-measures
+  if the rate is ever zero rather than animating nothing — a stalled engine looks exactly like a
+  broken one.
+- **At desktop width the passage fits inside the stage, so there is nothing to scroll.** The engine
+  was right and the column was wrong: the flow is capped at 30rem, which is also what these modes
+  look like on a phone. Verified at 390px, where the column is 846–902px against a 278px stage.
+- **`requestAnimationFrame` fires once and stops in headless Chrome**, because no frames are
+  produced. A scroll that "does not move" there is a harness artefact. Shim rAF with timers to
+  exercise the real code: the observed rate came out at **97% of the measured formula**, the
+  remainder being the first frame's zero delta.
+
+### `/tools/` kept, and given a job — 2026-12-10
+
+**The question was whether a tools index earns a page at all.** At 170 words against the
+calculators' 425 and 526 it was a menu and nothing more. **Kept** (owner) for three reasons: the
+nav carries a *Tools* item on every page including the blog and needs a destination that is not one
+specific calculator; 17.11's third tool is still to come, and two tools make an index thin where
+three make it right; and it is already in the sitemap, so removing it costs a redirect and comes
+back shortly.
+
+**What changed is the thinness.** It now routes by the *question* a visitor arrived with rather
+than by tool name, and carries the one thing no tool page can say — why these show their workings,
+which is §1.5 stated for a stranger who has never seen the app. 170 → 323 words. **Cross-linking
+was already there** (each calculator's closer points at the other), so the index is not the only
+path between them.
+
+**A cascade bug worth remembering:** `margin-top: auto` was inserted *before* the existing
+`.sum` rule, which sets `margin-top: var(--space-2)` at the same specificity, so the later rule won
+and the summary lines stayed unaligned. Folded into the one rule instead. Measured: three cards,
+one sum bottom.
+
+### Indexing signals — checked 2026-12-10
+
+**`/read/` was both `Disallow`ed in `robots.txt` and `noindex`ed in the page.** Those fight each
+other: a disallowed page is never crawled, so the `noindex` is never read, and a URL linked from
+every footer can still be listed as a bare link with no description. The `Disallow` is removed and
+the `noindex` left to do the work, with the reason written into `robots.txt` so it is not
+"tidied" back. `robots.txt` now also declares the blog's own `wp-sitemap.xml`.
+
+Verified live, every page: the five in `sitemap.xml` carry no `noindex`, and the one page carrying
+`noindex` is absent from the sitemap. **Search Console submission is the owner's step** — it needs
+a Google account and a DNS TXT record at Cloudflare. **Do not submit the blog sitemap until 17.15
+is done**, or the first thing Google sees of `/blog/` is the "Hello world!" sample post.
+
+**Still owed on 17.16:**
+- **The third tool, how-long-is-this-book, is still unbuilt**, now in the new design by default.
+- **`/blog` still shows the WordPress `Hello world!` sample post** — that is 17.15, unchanged by
+  this deploy, and it is now the only thing on the blog that does not look like the rest of the site.
+
 **17.16 — bring `/tools/` and both calculators onto the landing page's design.** They were built
 before the redesign and still wear the plain earlier chrome: no device framing, no app imagery, no
 icon in the header, the older type rhythm. They are **the top of the funnel** — a stranger arriving

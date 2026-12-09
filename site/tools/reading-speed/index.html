@@ -6,31 +6,42 @@
 <title>How fast do you actually read? — FlowRead</title>
 <meta name="description" content="A timed passage and an honest words-per-minute number. Runs entirely in your browser; nothing is stored or sent.">
 <link rel="canonical" href="https://useflowread.com/tools/reading-speed/">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="icon" href="/assets/img/icon.webp" type="image/webp">
+<link rel="apple-touch-icon" href="/assets/img/icon@2x.webp">
 <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
   <div class="wrap bar">
-    <a class="brand" href="/">Flow<span>Read</span></a>
+    <a class="brand brand-mark" href="/">
+      <img src="/assets/img/icon.webp" srcset="/assets/img/icon.webp 1x, /assets/img/icon@2x.webp 2x"
+           width="30" height="30" alt="">
+      <span class="wm">Flow<span>Read</span></span>
+    </a>
     <nav class="nav" aria-label="Main">
-      <a href="/tools/" aria-current="page">Tools</a>
-      <a href="/read/">Web reader</a>
-      <a href="/blog/">Blog</a>
+      <a href="/#how">How it works</a>
+      <a href="/#reading">Reading</a>
       <a href="/#pricing">Pricing</a>
+      <a href="/tools/" aria-current="page">Tools</a>
+      <a href="/blog/">Blog</a>
     </nav>
+    <a class="btn btn-primary nav-cta" href="https://play.google.com/store/apps/details?id=com.flowread.app">Get the app</a>
   </div>
 </header>
 
 <main id="main">
-<section>
+<section class="section">
   <div class="wrap">
-    <p class="eyebrow">Tool</p>
-    <h1 class="prose">How fast do you actually read?</h1>
-    <p class="lede prose">Read the passage at your normal pace — not fast, normal. Press start, and
-      press done the moment you finish the last line.</p>
+    <div class="page-head">
+      <p class="eyebrow">Tool</p>
+      <h1>How fast do you actually read?</h1>
+      <p class="lede">Read the passage at your normal pace — not fast, normal. Press start, and
+        press done the moment you finish the last line.</p>
+    </div>
 
-    <div class="calc" style="margin-top:var(--space-4)">
+    <div class="calc">
       <div class="btn-row">
         <button class="btn btn-primary" id="start">Start reading</button>
         <button class="btn" id="done" disabled>I've finished</button>
@@ -60,6 +71,43 @@
       </div>
     </div>
 
+  </div>
+</section>
+
+<section class="section" id="demo-section" hidden>
+  <div class="wrap">
+    <div class="section-head">
+      <h2>The same passage, at your speed</h2>
+      <p>You just read it as a page of text, which is what the app's Page mode shows you. These are
+        the other four modes, playing at the speed you measured.</p>
+    </div>
+
+    <div class="demo">
+      <div class="demo-tabs" role="tablist" aria-label="Reading mode">
+        <button class="demo-tab" type="button" role="tab" data-mode="rsvp" aria-selected="true">RSVP</button>
+        <button class="demo-tab" type="button" role="tab" data-mode="chunk" aria-selected="false">Chunk</button>
+        <button class="demo-tab" type="button" role="tab" data-mode="focus" aria-selected="false">Focus Bold</button>
+        <button class="demo-tab" type="button" role="tab" data-mode="scroll" aria-selected="false">Scroll</button>
+      </div>
+
+      <div class="demo-stage" id="stage"></div>
+
+      <div class="demo-bar">
+        <button class="btn btn-primary" type="button" id="demo-play">Play</button>
+        <button class="btn" type="button" id="demo-reset">Restart</button>
+        <span class="small mono demo-note" id="demo-note"></span>
+      </div>
+      <p class="small muted demo-caveat" id="demo-blurb"></p>
+    </div>
+
+    <p class="note prose" style="margin-top:var(--space-3)">This is a taste, not the app: one fixed
+      passage, no settings, nothing kept. In FlowRead all five modes run on your own books and share
+      one position, so you can switch mid-sentence and carry on where you were.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
     <div class="assumptions prose">
       <p><strong>The passage.</strong> The opening of <em>A Tale of Two Cities</em>, which is in the
         public domain. Word count is taken from the text on this page, not estimated.</p>
@@ -71,19 +119,60 @@
         reading of English non-fiction at about 238 words a minute. Faster is not better if you
         stop taking it in.</p>
       <p><strong>Nothing leaves this page.</strong> No account, no result stored.</p>
-    </div>
-
-    <div class="btn-row" style="margin-top:var(--space-4)">
-      <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.flowread.app">Read more on Android</a>
-      <a class="btn" href="/tools/scroll-to-books/">Turn this into books a year</a>
+      <p><strong>The mode demo.</strong> It plays at the number you measured and follows the same
+        timing rules the app uses, including the longer pause at a full stop. It does not measure
+        anything: RSVP, Chunk and Scroll are played at a speed you set, so timing yourself in them
+        would measure the setting, not the reading.</p>
     </div>
   </div>
 </section>
+
+  <!-- ================= CLOSER ================= -->
+  <section class="section closer">
+    <div class="wrap closer-duo">
+      <div aria-hidden="true">
+        <div class="device device--sm">
+          <div class="device-screen">
+            <img src="/assets/img/nudge-still.webp" width="540" height="1100" loading="lazy" decoding="async" alt="">
+          </div>
+        </div>
+      </div>
+      <div class="closer-copy">
+        <h2>Now put the number to use.</h2>
+        <p>Knowing your speed changes nothing by itself. FlowRead offers you a few pages at the moment you open the app that eats your evenings — and one tap carries you on, every time.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.flowread.app"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.2 17.3 12 4 21.8z"/></svg>Get it on Google Play</a>
+          <a class="btn" href="/tools/scroll-to-books/">Turn this into books a year</a>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="site-foot">
-  <div class="wrap"><p class="small"><a href="/">FlowRead</a> · <a href="/tools/">All tools</a> ·
-    <a href="/privacy/">Privacy policy</a></p></div>
+  <div class="wrap">
+    <div class="grid grid-3">
+      <div>
+        <a class="brand brand-mark" href="/">
+          <img src="/assets/img/icon.webp" width="26" height="26" alt="">
+          <span class="wm">Flow<span>Read</span></span>
+        </a>
+        <p class="small">Build a reading habit without a blocker, an account, or a word of your
+          reading leaving the device.</p>
+      </div>
+      <div>
+        <p class="small"><a href="/#how">How it works</a> · <a href="/#reading">Reading</a> ·
+          <a href="/#pricing">Pricing</a> · <a href="/tools/">Tools</a> · <a href="/blog/">Blog</a> ·
+          <a href="/read/">Web reader</a></p>
+      </div>
+      <div>
+        <p class="small"><a href="https://play.google.com/store/apps/details?id=com.flowread.app">Google Play</a> ·
+          <a href="/privacy/">Privacy policy</a></p>
+        <p class="small muted">Android only. Google Play and the Play logo are trademarks of
+          Google LLC.</p>
+      </div>
+    </div>
+  </div>
 </footer>
 
 <script>
@@ -142,6 +231,7 @@
     verdict.textContent = wpm > 700
       ? 'Faster than careful reading usually goes — worth a second run to be sure it stuck.'
       : 'Use this in the books calculator for a figure that is actually yours.';
+    Demo.show(wpm);
   });
 
   againBtn.addEventListener('click', function () {
@@ -151,8 +241,200 @@
     againBtn.hidden = true;
     startBtn.disabled = false;
     clock.textContent = '0.0 s';
+    Demo.stop();
     startBtn.focus();
   });
+
+  // ---------------------------------------------------------------------------
+  // The mode demo. A taste of the app's engines at the speed just measured — not
+  // a second reader (§28.5), and not a second measurement: RSVP, Chunk and
+  // Scroll are PLAYED at a rate you set, so timing yourself in them would
+  // measure the setting. The timings below are Claude.md §4's, deliberately: a
+  // demo that behaves differently from the app is a false claim about the app.
+  var Demo = (function () {
+    var section = document.getElementById('demo-section');
+    var stage = document.getElementById('stage');
+    var playBtn = document.getElementById('demo-play');
+    var resetBtn = document.getElementById('demo-reset');
+    var note = document.getElementById('demo-note');
+    var blurb = document.getElementById('demo-blurb');
+    var tabs = [].slice.call(document.querySelectorAll('.demo-tab'));
+
+    // The same tokens the measurement counted, so the demo and the number agree.
+    var W = passage.textContent.trim().split(/\s+/).filter(function (w) {
+      return /[A-Za-z0-9]/.test(w);
+    });
+
+    var CHUNK_SIZE = 3;          // §4: 2–7 words, default 3
+    var BLURBS = {
+      rsvp:  'One word at a time on a fixed centre, so the eye never travels. The amber letter is the point your eye lands on.',
+      chunk: CHUNK_SIZE + ' words a flash, for when single words feel too slow. It holds longer on the chunk that ends a sentence.',
+      focus: 'The whole page, with the first part of each word bolded and the highlight moving at your pace. You keep the context around the line.',
+      scroll:'The page creeps upward at a steady rate, so there is nothing to tap. The rate is measured off this text, not guessed at.'
+    };
+
+    var mode = 'rsvp', wpm = 238, playing = false;
+    var i = 0, timer = null, raf = null, lastTs = 0, scrollY = 0, maxScrollY = 0, pxPerMs = 0;
+    var spans = null, flow = null;
+
+    // §4: 1.8x on . ! ? and the Devanagari danda, 1.6x on , ; :
+    function pauseFactor(word) {
+      if (/[.!?।]["')\]]?$/.test(word)) return 1.8;
+      if (/[,;:]["')\]]?$/.test(word)) return 1.6;
+      return 1;
+    }
+    function base() { return 60000 / wpm; }
+
+    function clearTimers() {
+      if (timer) { clearTimeout(timer); timer = null; }
+      if (raf) { cancelAnimationFrame(raf); raf = null; }
+    }
+
+    // ---- RSVP -------------------------------------------------------------
+    // The optimal recognition point sits about a third in, and it is what is
+    // held still: the stage is three tracks and the ORP is the middle one.
+    function renderSolo(word) {
+      var k = Math.max(0, Math.min(word.length - 1, Math.floor(word.length * 0.33)));
+      stage.innerHTML = '<div class="demo-solo"><div class="demo-word">'
+        + '<span class="l"></span><span class="orp"></span><span class="r"></span>'
+        + '</div></div>';
+      var w = stage.querySelector('.demo-word');
+      w.children[0].textContent = word.slice(0, k);
+      w.children[1].textContent = word.charAt(k);
+      w.children[2].textContent = word.slice(k + 1);
+    }
+    function stepRsvp() {
+      if (i >= W.length) return finish();
+      renderSolo(W[i]);
+      var d = base() * pauseFactor(W[i]);
+      i++;
+      timer = setTimeout(stepRsvp, d);
+    }
+
+    // ---- Chunk ------------------------------------------------------------
+    // §4: delay is base x chunk size, and the whole chunk is scanned for the
+    // strongest pause in it — a chunk that ends a sentence holds longest.
+    function stepChunk() {
+      if (i >= W.length) return finish();
+      var part = W.slice(i, i + CHUNK_SIZE);
+      stage.innerHTML = '<div class="demo-chunk"></div>';
+      stage.firstChild.textContent = part.join(' ');
+      var f = 1;
+      part.forEach(function (w) { f = Math.max(f, pauseFactor(w)); });
+      i += part.length;
+      timer = setTimeout(stepChunk, base() * part.length * f);
+    }
+
+    // ---- Focus Bold -------------------------------------------------------
+    // §4: the first 40% of each word bold, the highlight advancing word by word.
+    // Never called Bionic Reading — that name is trademarked.
+    function buildFlow(bold) {
+      var html = W.map(function (w, n) {
+        var cut = bold ? Math.max(1, Math.ceil(w.length * 0.4)) : 0;
+        var head = bold ? '<b>' + w.slice(0, cut) + '</b>' + w.slice(cut) : w;
+        return '<span data-n="' + n + '">' + head + '</span>';
+      }).join(' ');
+      stage.innerHTML = '<div class="demo-flow' + (bold ? '' : ' demo-scroll') + '">' + html + '</div>';
+      flow = stage.firstChild;
+      spans = flow.querySelectorAll('span');
+    }
+    function stepFocus() {
+      if (i >= W.length) return finish();
+      if (i > 0) spans[i - 1].classList.remove('on');
+      var el = spans[i];
+      el.classList.add('on');
+      // Keep the highlight in view without a scrollbar: scrollTop works on an
+      // overflow:hidden box when it is set in script.
+      var want = el.offsetTop - stage.clientHeight / 2;
+      stage.scrollTop = Math.max(0, want);
+      var d = base() * pauseFactor(W[i]);
+      i++;
+      timer = setTimeout(stepFocus, d);
+    }
+
+    // ---- Simple Scroll ----------------------------------------------------
+    // §4 is explicit that the rate is MEASURED, never assumed: content height
+    // over word count is pixels per word, taken off the built DOM. The old
+    // hardcoded 28px-line-of-8-words made every font size scroll at a rate that
+    // did not match the number on screen.
+    function measureScroll() {
+      var contentH = flow.scrollHeight;
+      maxScrollY = Math.max(0, contentH - stage.clientHeight + parseFloat(getComputedStyle(stage).paddingTop) * 2);
+      var pxPerWord = contentH / W.length;
+      pxPerMs = pxPerWord * wpm / 60000;
+    }
+    function stepScroll(ts) {
+      // A rate of zero means the stage had no layout when it was measured —
+      // a hidden ancestor gives every box a height of 0. Measure again rather
+      // than animate nothing, which would look exactly like a broken engine.
+      if (!pxPerMs) measureScroll();
+      if (!lastTs) lastTs = ts;
+      var dt = ts - lastTs;
+      lastTs = ts;
+      scrollY += pxPerMs * dt;
+      if (scrollY >= maxScrollY) { scrollY = maxScrollY; flow.style.transform = 'translateY(' + (-scrollY) + 'px)'; return finish(); }
+      flow.style.transform = 'translateY(' + (-scrollY) + 'px)';
+      raf = requestAnimationFrame(stepScroll);
+    }
+
+    // ---- wiring -----------------------------------------------------------
+    function finish() {
+      clearTimers();
+      playing = false;
+      playBtn.textContent = 'Play';
+      note.textContent = wpm + ' wpm · finished';
+    }
+    function reset() {
+      clearTimers();
+      playing = false;
+      playBtn.textContent = 'Play';
+      i = 0; scrollY = 0; lastTs = 0;
+      stage.scrollTop = 0;
+      if (mode === 'rsvp') renderSolo(W[0]);
+      else if (mode === 'chunk') { stage.innerHTML = '<div class="demo-chunk"></div>'; stage.firstChild.textContent = W.slice(0, CHUNK_SIZE).join(' '); }
+      else if (mode === 'focus') { buildFlow(true); spans[0].classList.add('on'); }
+      else { buildFlow(false); flow.style.transform = 'translateY(0)'; measureScroll(); }
+      note.textContent = wpm + ' wpm · your measured speed';
+      blurb.textContent = BLURBS[mode];
+    }
+    function play() {
+      if (playing) {
+        clearTimers(); playing = false; playBtn.textContent = 'Play';
+        if (mode === 'scroll') lastTs = 0;
+        return;
+      }
+      if (i >= W.length || (mode === 'scroll' && scrollY >= maxScrollY)) reset();
+      playing = true;
+      playBtn.textContent = 'Pause';
+      if (mode === 'rsvp') stepRsvp();
+      else if (mode === 'chunk') stepChunk();
+      else if (mode === 'focus') stepFocus();
+      else { lastTs = 0; measureScroll(); raf = requestAnimationFrame(stepScroll); }
+    }
+
+    tabs.forEach(function (t) {
+      t.addEventListener('click', function () {
+        tabs.forEach(function (o) { o.setAttribute('aria-selected', String(o === t)); });
+        mode = t.getAttribute('data-mode');
+        reset();
+      });
+    });
+    playBtn.addEventListener('click', play);
+    resetBtn.addEventListener('click', reset);
+
+    return {
+      show: function (measured) {
+        wpm = measured;
+        section.hidden = false;
+        reset();
+      },
+      stop: function () { clearTimers(); playing = false; playBtn.textContent = 'Play'; }
+    };
+  })();
+
+  // Nothing autoplays: the demo moves only when it is asked to, which is also
+  // the honest answer to prefers-reduced-motion for a feature that is motion.
+  window.__frDemo = Demo;
 })();
 </script>
 </body>
