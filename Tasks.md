@@ -443,6 +443,33 @@ screenshot as a still. Total media weight **784 KB**. Sections: hero · proof st
 lifetime-first pricing · FAQ · closing CTA. Copy is habit-first for Tier 1 (§28.1) and names no
 figure that is not real.
 
+**✅ Resolved finding — every privacy-policy link on the site was dead (2026-12-10).**
+A crawl of all 35 link targets across the eight live pages found one broken URL, repeated in the
+footer of **every page including the blog**:
+`https://lost-coder1.github.io/flowread-privacy/privacy_policy.html` → **404**.
+
+**The policy itself was never missing.** It is served at the *directory* root,
+`https://lost-coder1.github.io/flowread-privacy/` (GitHub Pages serves `index.html`), and that copy
+is still **byte-identical to the repo's `privacy_policy.html`**, so §21's verification holds. What
+was wrong was the URL this project wrote into the site — it assumed the repo's filename was the
+served path, and GitHub Pages does not work that way.
+
+**⚠️ The same wrong URL may be filed in Play Console, and that is not checkable from here.** The
+listing's *Privacy policy URL* field is a release gate (16.10) and a dead one is a policy violation.
+**Open it and confirm it reads `https://lost-coder1.github.io/flowread-privacy/`** — with the
+trailing slash and no filename — or point it at `https://useflowread.com/privacy/`.
+
+**New: `/privacy/` on the site** (§28.4's canonical slot). The page reproduces the published policy
+**verbatim** — restyled, not rewritten, and verified sentence by sentence against the source — with
+a note naming the GitHub copy as the one Play and installed builds link. **There are now two copies
+and they must never drift**: §21's rule already binds the GitHub one, and this page joins it. An
+amendment is three steps, not one: the repo file, the GitHub publish, and `site/privacy/`.
+
+**17.4 is still open and this page does not close it.** The policy has no GDPR / UK-GDPR section —
+controller identity, the legal basis for §8.6's counters, data-subject rights, a contact address —
+and §28.3 makes that a gate on shipping the UK. When it is written it lands in all three places at
+once.
+
 **17.10 second pass — 2026-12-10, owner review.** The page was rebuilt again on the owner's
 notes: every catalogue count and the dictionary's entry count removed (“the market we chose does not
 care — that was for India”), the app icon and the real brand marks of the apps the nudge watches

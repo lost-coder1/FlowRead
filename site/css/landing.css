@@ -164,16 +164,6 @@
   .nav-cta { margin-left: auto; }
 }
 
-/* ---------- brand mark ---------- */
-.brand-mark { display: inline-flex; align-items: center; gap: 0.6rem; }
-.brand-mark img { width: 30px; height: 30px; border-radius: var(--r-lg); display: block; }
-/* site.css paints every span inside .brand with the accent. The wordmark is a
-   span wrapping a span, so without this the whole name goes yellow instead of
-   just "Read". */
-.brand .wm { color: var(--text); }
-.brand .wm span { color: var(--accent); }
-.site-foot .brand-mark img { width: 26px; height: 26px; }
-
 /* ---------- the apps it watches for ---------- */
 .applogos {
   display: flex; align-items: center; gap: var(--space-3);
