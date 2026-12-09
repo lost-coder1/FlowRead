@@ -464,14 +464,23 @@ library section reframed as *bring your own, or start with ours* plus the monthl
   the *Usage access (optional)* row rather than retouched, because 16.38 made it required (§8.4).
   Cropping is honest; editing the words in a screenshot would not be.
 
-**⚠️ Owed and deliberately not shipped: the reviews section.** The owner asked for one with generic
+**The reviews section is live as of the owner's second review**, after the concern below was put
+to him and he asked for it again. The quotes are written placeholders and are **deliberately not
+attributed to the Play Store or any other checkable source** — a first name and an initial, nothing
+that can be looked up and found not to exist. **They come out the moment there are real ones**:
+Play reviews once Tier 1 has them, or named beta feedback with permission. Until then this is the
+one block on the site that is not a statement of fact about the product, and it should not be left
+standing any longer than it has to be.
+
+**The concern, recorded because it does not go away by being overruled:**
+
+**Why it was held back first time:** The owner asked for one with generic
 reviews for now. It is built and styled, and sits in `site/index.html` inside an HTML comment with
 three written cards ready to swap. **Invented customer reviews with invented names are deceptive
 advertising in every Tier 1 market** — the FTC's endorsement rule (16 CFR 465, in force since
 2024-10) makes a fabricated consumer review an unfair practice in its own right, with the UK's DMCC
 Act and the EU's UCPD saying the same thing — and it is §1.5's confident-wrong-claim failure pointed
-at a stranger deciding whether to install. **It ships the day the quotes are real**: Play reviews once
-Tier 1 has them, or named beta feedback with permission. One edit, no rebuild.
+at a stranger deciding whether to install. **It shipped on the owner's call, with the Play Store attribution removed.**
 
 **Three things worth keeping from building it:**
 - **A store screenshot can go stale and become a false claim.** `FlowReadSettingsNudge.jpeg` shows

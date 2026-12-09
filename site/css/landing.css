@@ -167,6 +167,11 @@
 /* ---------- brand mark ---------- */
 .brand-mark { display: inline-flex; align-items: center; gap: 0.6rem; }
 .brand-mark img { width: 30px; height: 30px; border-radius: var(--r-lg); display: block; }
+/* site.css paints every span inside .brand with the accent. The wordmark is a
+   span wrapping a span, so without this the whole name goes yellow instead of
+   just "Read". */
+.brand .wm { color: var(--text); }
+.brand .wm span { color: var(--accent); }
 .site-foot .brand-mark img { width: 26px; height: 26px; }
 
 /* ---------- the apps it watches for ---------- */
@@ -202,8 +207,11 @@
 }
 .steps--media .step:hover { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
 .steps--media .step::before { content: none; }
-.step-shot { aspect-ratio: 4 / 5; background: var(--bg); border-bottom: 1px solid var(--border); }
-.step-shot img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+.step-shot { aspect-ratio: 4 / 5; background: var(--bg); border-bottom: 1px solid var(--border); padding: var(--space-1); }
+.step-shot img {
+  width: 100%; height: 100%; display: block;
+  object-fit: contain; object-position: top center;
+}
 .step-body { padding: var(--space-3); }
 .step-body .num {
   font-family: var(--font-mono); font-size: var(--step--1);
@@ -227,13 +235,15 @@
 .mode-demo {
   height: 132px; padding: var(--space-2); overflow: hidden; position: relative;
   background: var(--page-stage-bg);
-  font-size: 0.68rem; line-height: 1.55; color: var(--text);
+  font-size: 0.62rem; line-height: 1.6;
+  color: color-mix(in srgb, var(--text) 62%, var(--bg));
   -webkit-mask-image: linear-gradient(#000 70%, transparent);
   mask-image: linear-gradient(#000 70%, transparent);
 }
 .mode-demo p { margin: 0 0 0.4em; }
 .mode-demo--page p + p { text-indent: 1.4em; }
 .mode-demo b { font-weight: 700; color: var(--text); }
+.mode-demo--solo { color: var(--text); }
 .mode-demo--scroll .creep { animation: fr-creep 16s linear infinite; }
 @keyframes fr-creep { from { transform: translateY(0); } to { transform: translateY(-50%); } }
 .mode-demo--solo {
@@ -243,9 +253,12 @@
 .mode-demo--solo .orp { color: var(--rsvp-orp); }
 .mode-demo--solo .stack { display: grid; gap: 0.5rem; justify-items: center; }
 .mode-demo--solo .rule { width: 34px; height: 1px; background: var(--text-dim); }
-.mode-meta { padding: var(--space-2); border-top: 1px solid var(--border); }
-.mode-meta h3 { font-size: var(--step-0); margin-bottom: 0.2rem; }
-.mode-meta p { font-size: var(--step--1); color: var(--text-2); margin: 0; }
+.mode-meta { padding: var(--space-3) var(--space-2); border-top: 1px solid var(--border); }
+.mode-meta h3 {
+  font-size: var(--step-1); line-height: 1.15; letter-spacing: -0.015em;
+  color: var(--text); margin-bottom: 0.4rem;
+}
+.mode-meta p { font-size: var(--step--1); color: var(--text-2); margin: 0; line-height: 1.5; }
 
 /* ---------- two phones in one media slot ---------- */
 .media-duo { display: flex; align-items: flex-start; justify-content: center; gap: 0; }

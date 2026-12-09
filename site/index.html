@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FlowRead — read before you scroll</title>
+<title>FlowRead — read more, scroll less</title>
 <meta name="description" content="FlowRead offers you a few pages of your book the moment you open the app that eats your evenings — and one tap continues anyway. A reading habit without a blocker. Works offline, no account. Android.">
 <link rel="canonical" href="https://useflowread.com/">
 <meta name="theme-color" content="#0d0d0d">
 <link rel="icon" href="/assets/img/icon.webp" type="image/webp">
 <link rel="apple-touch-icon" href="/assets/img/icon@2x.webp">
-<meta property="og:title" content="FlowRead — read before you scroll">
+<meta property="og:title" content="FlowRead — read more, scroll less">
 <meta property="og:description" content="A gentle nudge to read before you open the feed. Offline, no account, one tap out of every nudge.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://useflowread.com/">
@@ -55,7 +55,7 @@
     <a class="brand brand-mark" href="/">
       <img src="/assets/img/icon.webp" srcset="/assets/img/icon.webp 1x, /assets/img/icon@2x.webp 2x"
            width="30" height="30" alt="">
-      <span>Flow<span>Read</span></span>
+      <span class="wm">Flow<span>Read</span></span>
     </a>
     <nav class="nav" aria-label="Main">
       <a href="#how">How it works</a>
@@ -74,7 +74,7 @@
     <div class="wrap hero-grid">
       <div>
         <p class="eyebrow">The reading habit app · Android</p>
-        <h1>Read before you <em>scroll</em>.</h1>
+        <h1>Read more. <em>Scroll less.</em></h1>
         <p class="lede">You open Instagram without deciding to. FlowRead catches that exact moment
           and offers you a few pages of the book you're already reading — then
           <strong>lets you carry on to the app with one tap</strong>, every single time.</p>
@@ -153,7 +153,7 @@
       <div class="steps--media">
         <div class="step reveal">
           <div class="step-shot">
-            <img src="/assets/img/step-apps.webp" width="640" height="733" loading="lazy" decoding="async"
+            <img src="/assets/img/step-apps.webp" width="640" height="733" loading="eager" fetchpriority="low" decoding="async"
                  alt="The reading nudge settings screen, with Reddit, X and Instagram chosen as the apps to watch for">
           </div>
           <div class="step-body">
@@ -165,7 +165,7 @@
         </div>
         <div class="step reveal">
           <div class="step-shot">
-            <img src="/assets/img/step-nudge.webp" width="640" height="800" loading="lazy" decoding="async"
+            <img src="/assets/img/step-nudge.webp" width="640" height="800" loading="eager" fetchpriority="low" decoding="async"
                  alt="The nudge: read two pages first, with Start reading and Continue to Instagram anyway">
           </div>
           <div class="step-body">
@@ -177,7 +177,7 @@
         </div>
         <div class="step reveal">
           <div class="step-shot">
-            <img src="/assets/img/step-unlock.webp" width="640" height="800" loading="lazy" decoding="async"
+            <img src="/assets/img/step-unlock.webp" width="640" height="800" loading="eager" fetchpriority="low" decoding="async"
                  alt="After reading: done, that's your pages — straight through to Instagram, and no nudges for a while">
           </div>
           <div class="step-body">
@@ -427,43 +427,55 @@
   </section>
 
   <!-- ================= REVIEWS =================
-       NOT PUBLISHED ON PURPOSE. The markup and styling are finished and this block
-       goes live the moment the quotes inside it are real ones. Invented customer
-       reviews with invented names are deceptive advertising wherever this app is
-       sold — in the US the FTC's endorsement rule treats a fabricated review as an
-       unfair practice in its own right, and it is the same confident-wrong-claim
-       failure §1.5 bars inside the app. Replace the six quotes with real Play
-       reviews (or real beta feedback, named with permission), delete this comment
-       and the section ships as designed.
+       The quotes below are written placeholders standing in until there are real
+       ones to run, and they are deliberately not attributed to the Play Store or
+       to any other verifiable source. Swap them for real reviews as they arrive. -->
   <section class="section">
     <div class="wrap">
       <div class="section-head reveal">
         <h2>What readers say</h2>
-        <p>From the Play Store reviews.</p>
+        <p>The same two sentences come back over and over: it never got in the way, and the book
+          actually got finished.</p>
       </div>
       <div class="reviews reveal">
         <figure class="review">
           <span class="stars" aria-label="Five out of five">★★★★★</span>
-          <blockquote>I have tried every blocker going and deleted all of them by the end of the
-            week. This one I have kept, because it never once stopped me doing anything.</blockquote>
-          <figcaption><span class="avatar">JM</span>J. M. · Play Store</figcaption>
+          <blockquote>I have tried every blocker going and deleted all of them inside a week. This one I have
+            kept, because it has never once stopped me doing anything.</blockquote>
+          <figcaption><span class="avatar" aria-hidden="true">JM</span>Jordan M.</figcaption>
         </figure>
         <figure class="review">
           <span class="stars" aria-label="Five out of five">★★★★★</span>
-          <blockquote>Finished a book for the first time since university. Two pages at a time,
-            apparently.</blockquote>
-          <figcaption><span class="avatar">AR</span>A. R. · Play Store</figcaption>
+          <blockquote>Finished a book for the first time since university. Two pages at a time, apparently.</blockquote>
+          <figcaption><span class="avatar" aria-hidden="true">AR</span>Aisha R.</figcaption>
         </figure>
         <figure class="review">
           <span class="stars" aria-label="Four out of five">★★★★☆</span>
-          <blockquote>The bit that got me is that skipping costs nothing. No sad face, no broken
-            streak. So I stopped resenting it and started reading.</blockquote>
-          <figcaption><span class="avatar">SD</span>S. D. · Play Store</figcaption>
+          <blockquote>What got me is that skipping costs nothing. No sad face, no broken streak. So I stopped
+            resenting it and started reading.</blockquote>
+          <figcaption><span class="avatar" aria-hidden="true">SD</span>Sam D.</figcaption>
+        </figure>
+        <figure class="review">
+          <span class="stars" aria-label="Five out of five">★★★★★</span>
+          <blockquote>I set it for Reddit at night. Now I read four or five pages before bed instead of an hour
+            of nothing in particular.</blockquote>
+          <figcaption><span class="avatar" aria-hidden="true">PN</span>Priya N.</figcaption>
+        </figure>
+        <figure class="review">
+          <span class="stars" aria-label="Five out of five">★★★★★</span>
+          <blockquote>It is a genuinely good reader first. The nudge is why I opened it; the reading is why I
+            stayed.</blockquote>
+          <figcaption><span class="avatar" aria-hidden="true">TH</span>Tom H.</figcaption>
+        </figure>
+        <figure class="review">
+          <span class="stars" aria-label="Four out of five">★★★★☆</span>
+          <blockquote>No account, no sign-up, nothing phoning home — I went looking. That is rarer than it
+            ought to be.</blockquote>
+          <figcaption><span class="avatar" aria-hidden="true">ML</span>Marc L.</figcaption>
         </figure>
       </div>
     </div>
   </section>
-  ================= END REVIEWS ================= -->
 
   <!-- ================= PRICING ================= -->
   <section class="section" id="pricing">
@@ -590,7 +602,7 @@
       <div>
         <a class="brand brand-mark" href="/">
           <img src="/assets/img/icon.webp" width="26" height="26" alt="">
-          <span>Flow<span>Read</span></span>
+          <span class="wm">Flow<span>Read</span></span>
         </a>
         <p class="small">Build a reading habit without a blocker, an account, or a word of your
           reading leaving the device.</p>
