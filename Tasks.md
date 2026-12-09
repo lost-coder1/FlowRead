@@ -421,6 +421,43 @@ globally, India included.
 | 17.11 | The funnel tools (screen-time→books, reading-speed test, how-long-is-this-book) | 17.9 | 28.4 | two of three live 2026-12-10 |
 | 17.12 | In-app review ask, sequenced **behind** §14's share offer | — | 28.7 |
 | 17.13 | Drop curation for Tier 1 readers — curation only, never a regional re-ordering of the shelf | — | 28.1, 12 |
+| 17.14 | WordPress plugins: decide the set, install and activate | 17.9 | 28.4 | opened 2026-12-10 |
+| 17.15 | Delete the WordPress sample content; publish at least one real post | 17.9, 17.14 | 28.4 | opened 2026-12-10 |
+| 17.16 | Bring `/tools/` and both calculators onto the landing page's design | 17.10 | 28.4, 15 | opened 2026-12-10 |
+
+### 17.14–17.16 — opened 2026-12-10 (owner)
+
+**17.14 — decide the WordPress plugin set, then install and activate it.** §28.4 allows *minimal
+plugins (SEO and caching), auto-updates on*, and that sentence is the budget, not a starting point:
+WordPress is the only attack surface this project has, and every plugin is code running as root of
+the blog beside a site that otherwise has no server-side execution at all. **Caching is the one to
+question first** — the host already runs LiteSpeed and the CDN in front, so a caching plugin may be
+duplicating what the stack does, and the duplication is what breaks a deploy (it is already a
+separate purge: `wordpress_litespeed-cache_purge-lite-speed`). Decide SEO on what it actually buys:
+titles, descriptions, canonical tags and a sitemap, all of which the static pages hand-write today.
+**Each plugin needs a sentence saying what it does that nothing already does.** Deliverable: the
+chosen set, installed, activated, auto-updates confirmed on, and the live blog checked afterwards.
+**Also still owed from 17.9: five unused themes are installed** and should go with it — an inactive
+theme is unupdated code in the webroot.
+
+**17.15 — delete the sample content and publish a real post.** `/blog/hello-world/` is live right
+now, as is the WordPress sample page, and a stranger who follows the footer link lands on it. The
+post itself matters beyond tidiness: **the blog is the top of the funnel §28.4 built it for**, and
+it currently proves only that a blog exists. One real post, on the habit framing of §28.1, linked
+from somewhere on the site. **It is content, not conversion** — §28.4 bars pricing and the reader
+from WordPress, and that still holds for a post.
+
+**17.16 — bring `/tools/` and both calculators onto the landing page's design.** They were built
+before the redesign and still wear the plain earlier chrome: no device framing, no app imagery, no
+icon in the header, the older type rhythm. They are **the top of the funnel** — a stranger arriving
+from a search for *"how much am I scrolling"* sees a tool page first and the landing page second, so
+the weaker of the two pages is the first impression. They already inherit `--text-2` and the
+corrected wordmark through `site.css`. What is owed is the rest: the landing page's section rhythm,
+the header with the mark, the benefit framing, and a closing CTA that actually offers the app.
+**What must not change is the arithmetic or the assumptions block** (§1.5, §28.4) — a calculator that
+starts flattering the reader to convert better is the one thing these pages cannot do. **The third
+tool, how-long-is-this-book, is still unbuilt** and should be written in the new design rather than
+the old.
 
 ### 17.9–17.11 — what is actually live, as of 2026-12-10
 

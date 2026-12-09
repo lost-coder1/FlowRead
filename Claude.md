@@ -1831,6 +1831,9 @@ Play-only. Nothing else in §28 adds a runtime dependency.
 | 17.11 | The funnel tools | 28.4 |
 | 17.12 | In-app review ask, sequenced behind §14's share offer | 28.7 |
 | 17.13 | Drop curation for Tier 1 readers — curation only, never a regional re-ordering | 28.1, 12 |
+| 17.14 | The WordPress plugin set — decided against §28.4's budget, installed, auto-updating | 28.4 |
+| 17.15 | Sample content deleted; at least one real post published | 28.4 |
+| 17.16 | `/tools/` and the calculators brought onto the landing page's design | 28.4, 15 |
 
 ---
 
