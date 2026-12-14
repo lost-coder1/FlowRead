@@ -1,0 +1,35 @@
+<en-US>
+• EPUB books now open in FlowRead — free for everyone, like your own PDFs.
+• All five reading modes work on them, with real chapters from the book itself.
+• A nudge now shows the app's own icon, so you can see at a glance what it caught.
+• Scanned PDFs can be read after ten pages instead of twenty, so you start sooner.
+• Protected or fixed-layout EPUBs now say so plainly instead of failing quietly.
+</en-US>
+<de-DE>
+• EPUB-Bücher lassen sich jetzt öffnen — für alle kostenlos, wie eigene PDFs.
+• Alle fünf Lesemodi funktionieren damit, mit echten Kapiteln aus dem Buch selbst.
+• Ein Nudge zeigt jetzt das App-Symbol, du siehst sofort, worum es geht.
+• Scans sind schon nach zehn Seiten lesbar statt nach zwanzig.
+• Geschützte EPUBs sagen das jetzt klar, statt stillschweigend zu scheitern.
+</de-DE>
+<es-ES>
+• Ya puedes abrir libros EPUB: gratis para todos, igual que tus propios PDF.
+• Los cinco modos de lectura funcionan con ellos, con capítulos reales del libro.
+• El aviso muestra ahora el icono de la app, así ves al instante de cuál se trata.
+• Los PDF escaneados se leen tras diez páginas en vez de veinte: empiezas antes.
+• Los EPUB protegidos ahora lo dicen claramente en vez de fallar en silencio.
+</es-ES>
+<pt-BR>
+• Agora dá para abrir livros EPUB: grátis para todos, como os seus próprios PDFs.
+• Os cinco modos de leitura funcionam neles, com capítulos reais do próprio livro.
+• O aviso agora mostra o ícone do app, então você vê na hora de qual se trata.
+• PDFs digitalizados podem ser lidos após dez páginas em vez de vinte.
+• EPUBs protegidos agora avisam claramente, em vez de falhar em silêncio.
+</pt-BR>
+<ja-JP>
+• EPUB の本が開けるようになりました。自分の PDF と同じく、全員が無料で使えます。
+• 5 つの読書モードすべてに対応し、本が持つ本物の目次をそのまま使います。
+• ナッジにアプリのアイコンが出るので、どのアプリか一目で分かります。
+• スキャンした PDF は 20 ページではなく 10 ページで読み始められます。
+• 保護された EPUB や固定レイアウトは、黙って失敗せずその旨をお知らせします。
+</ja-JP>

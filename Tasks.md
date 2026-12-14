@@ -1198,6 +1198,38 @@ stray page numbers in the reading text, running heads gone, and the chapter list
 
 ---
 
+## Build 1.6.0 / versionCode 50 — built and signed 2026-12-15, **not uploaded**
+
+`master`, after merging `nudge-app-icon` (`c323d11`). Carries EPUB (17.5, 17.6), the nudge screen's
+app icon, 17.12's review ask and the ten-page OCR prefix.
+
+**Why 1.6.0 and not 1.5.11:** a new book format, free for everyone, is not a patch. Easy to change
+before upload if the owner prefers the patch line.
+
+**Verified from the artifact** (§21's rule — the config is not the build): versionCode 50,
+versionName 1.6.0, targetSdk 36, minSdk 24, `jar verified`, no `application-debuggable`, so §24's
+Debug section cannot render.
+
+**Nothing in Play Console changes beyond the upload.** The permission set is identical to 1.5.10 —
+`com.google.android.play:review` contributes only `PlayCoreDialogWrapperActivity` and no permission
+— §8.6's allowlist is untouched, and no new data is collected. **So no privacy-policy republish and
+no Data safety re-file is owed** (§28.3 rule 7). The `android.permission.DUMP` string in the merged
+manifest is a *receiver guard* declared by `androidx.profileinstaller`, not a permission the app
+requests; it was in earlier builds too.
+
+**R8 checked, not assumed.** `FlowReadReviewPlugin` and both new `@PluginMethod` names survive
+minification. Worth checking because the failure is invisible: the JS tests `typeof` and simply
+never asks, so a stripped plugin would mean the rating ask never fires in production and nobody
+would ever see an error.
+
+**Known, and the owner's call:** the ~12 Hindi EPUB strings shipped here are mine and **not signed
+off** (§16). Hindi is otherwise signed off as of 2026-11-30.
+
+**Release notes:** `release-notes-1.6.0.txt`, five locales, each measured against Play's
+500-character limit before writing (401 / 373 / 400 / 388 / 207).
+
+---
+
 ## Decisions log
 
 | Date | Decision | Reasoning |

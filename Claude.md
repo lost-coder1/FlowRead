@@ -1176,6 +1176,17 @@ is current.**
   1.5.10, targetSdk 36, `jar verified`, **no `application-debuggable`**, and the permission set is
   now `SYSTEM_ALERT_WINDOW` · `PACKAGE_USAGE_STATS` · `FOREGROUND_SERVICE_SPECIAL_USE` ·
   `RECEIVE_BOOT_COMPLETED`, with no accessibility permission and no `SCHEDULE_EXACT_ALARM` (§17).
+- **1.6.0 / versionCode 50 is built and signed, not yet uploaded** (2026-12-15, `master`). The first
+  build to carry EPUB (17.5/17.6), the nudge screen's app icon, 17.12's review ask and the ten-page
+  OCR prefix. **A minor-version bump, because a new book format is not a patch.** Notes in
+  `release-notes-1.6.0.txt`, measured against Play's 500-character limit per locale before writing.
+  **Verified from the artifact, not the config:** versionCode 50, versionName 1.6.0, targetSdk 36,
+  minSdk 24, `jar verified`, **no `application-debuggable`**, and the permission set is unchanged
+  from 1.5.10 — `com.google.android.play:review` adds only `PlayCoreDialogWrapperActivity` and no
+  permission, so **no privacy-policy republish and no Data safety change is owed** (§28.3 rule 7).
+  R8 was checked rather than assumed: `FlowReadReviewPlugin`, `requestReview` and `getAppIcons`
+  survive under their real names, since a stripped plugin would make the ask fail silently forever.
+  **Carries ~12 Hindi EPUB strings that are not signed off** (§16).
 - **The listing's art is uploaded** (16.10): 8 screenshots and the 1024×500 feature graphic, built
   by `scripts/store-art/build.py`. The promo video is four cuts, English and Hindi in both
   orientations (§27).

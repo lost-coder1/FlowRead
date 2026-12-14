@@ -13,7 +13,7 @@
 # What is already handled elsewhere, and must not be duplicated here:
 #   - Capacitor plugins. capacitor-android declares consumerProguardFiles
 #     (build.gradle:50), so its "-keep public class * extends
-#     com.getcapacitor.Plugin { *; }" reaches this build and covers all four
+#     com.getcapacitor.Plugin { *; }" reaches this build and covers all five
 #     FlowRead* plugins and their @PluginMethod members.
 #   - MainActivity, FlowReadNudgeService and the FileProvider. AGP generates
 #     keep rules from the merged manifest for every declared component.
