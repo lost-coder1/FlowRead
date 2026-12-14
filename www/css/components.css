@@ -2783,6 +2783,39 @@
   margin: 0 auto;
 }
 
+/* The nudged app's own icon. Sized to be recognised and no larger: this screen
+   is calm by rule (§8.1, §15), and a big piece of someone else's branding above
+   a one-tap escape hatch would read as the app shouting at the user. The
+   fallback initial uses the same box, so nothing moves when art arrives. */
+.nudge-hero-icon {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: 22px;
+  color: var(--text-muted);
+  overflow: hidden;
+}
+
+/* Real artwork brings its own shape and colour, so the plate behind it goes. */
+.nudge-hero-icon.has-art {
+  border-color: transparent;
+  background: none;
+}
+
+.nudge-hero-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+}
+
 .nudge-kicker {
   font-family: var(--font-mono);
   font-size: 11px;

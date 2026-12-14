@@ -54,6 +54,54 @@ public class FlowReadNudgePlugin extends Plugin {
      * permission needing a declaration form, and this app already carries one
      * policy rejection (Claude.md section 18).
      */
+    /**
+     * Icons and labels for a named handful of packages.
+     *
+     * listLaunchableApps() renders every launcher icon on the device, which is
+     * the expensive call and the reason the nudge screen cannot make it: the
+     * interception has to be on screen the moment the app comes to the front
+     * (Claude.md section 8.1). This asks for the apps the user actually chose —
+     * typically one — so the nudge can show the app's own icon rather than a
+     * letter in a box, which is what people actually recognise.
+     *
+     * A package that is missing or has been uninstalled is simply absent from
+     * the result; the caller keeps its fallback rather than being told an app
+     * it can see in its own target list does not exist.
+     */
+    @PluginMethod
+    public void getAppIcons(PluginCall call) {
+        try {
+            JSArray requested = call.getArray("packages");
+            PackageManager pm = getContext().getPackageManager();
+            JSObject icons = new JSObject();
+            JSObject labels = new JSObject();
+
+            if (requested != null) {
+                List<String> list = requested.toList();
+                for (Object item : list) {
+                    if (!(item instanceof String)) continue;
+                    String pkg = (String) item;
+                    try {
+                        ApplicationInfo info = pm.getApplicationInfo(pkg, 0);
+                        String encoded = encodeIcon(pm.getApplicationIcon(info));
+                        if (encoded != null && !encoded.isEmpty()) icons.put(pkg, encoded);
+                        CharSequence label = pm.getApplicationLabel(info);
+                        if (label != null) labels.put(pkg, label.toString());
+                    } catch (Exception ignored) {
+                        /* Uninstalled or not visible to us: leave it out. */
+                    }
+                }
+            }
+
+            JSObject ret = new JSObject();
+            ret.put("icons", icons);
+            ret.put("labels", labels);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("Could not read app icons", e);
+        }
+    }
+
     @PluginMethod
     public void listLaunchableApps(PluginCall call) {
         try {
