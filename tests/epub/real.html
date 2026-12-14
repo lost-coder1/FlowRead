@@ -1,0 +1,90 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>real epub harness</title>
+<script src="../../www/js/vendor/unzip.js"></script>
+<script src="../../www/js/parser/epub.js"></script>
+<script src="../../www/js/features/paragraphs.js"></script>
+<script src="../../www/js/features/chapter-detection.js"></script>
+<pre id="out">running</pre>
+<script>
+const lines = [];
+const say = function (s) { lines.push(s); };
+let failures = 0;
+function check(name, cond, detail) {
+  if (!cond) failures++;
+  say('  ' + (cond ? 'PASS ' : 'FAIL ') + name + (detail === undefined ? '' : '  [' + detail + ']'));
+}
+
+const BOOKS = [
+  { file: 'pp.epub',    opens: 'truth universally acknowledged, that a single man', minWords: 100000, minCh: 50 },
+  { file: 'moby.epub',  opens: 'Call me Ishmael',                        minWords: 180000, minCh: 100 },
+  { file: 'frank.epub', opens: null,                                     minWords: 70000,  minCh: 20 },
+  { file: 'crime.epub', opens: null,                                     minWords: 180000, minCh: 30 },
+  { file: 'alice.epub', opens: null,                                     minWords: 24000,  minCh: 10 }
+];
+
+(async function () {
+  for (let i = 0; i < BOOKS.length; i++) {
+    const book = BOOKS[i];
+    const t0 = performance.now();
+    let r;
+    try {
+      const buf = await (await fetch('books/' + book.file)).arrayBuffer();
+      const t1 = performance.now();
+      r = await parseEPUB(buf);
+      say(book.file + '  ' + (buf.byteLength / 1048576).toFixed(1) + ' MB, parsed in '
+        + Math.round(performance.now() - t1) + ' ms (fetch ' + Math.round(t1 - t0) + ' ms)');
+    } catch (e) {
+      failures++;
+      say(book.file + '  THREW ' + (e && (e.type || e.message || e)));
+      continue;
+    }
+
+    const text = r.words.join(' ');
+    say('  title: ' + JSON.stringify(r.metadata.title) + '  author: ' + JSON.stringify(r.metadata.author)
+      + '  words: ' + r.words.length + '  paragraphs: ' + r.rawLines.length
+      + '  chapters: ' + r.chapters.length + ' (' + (r.chapters[0] && r.chapters[0].rule) + ')');
+    say('  first chapters: ' + r.chapters.slice(0, 4).map(function (c) {
+      return JSON.stringify(c.title) + '@' + c.wordIndex + 'd' + c.depth + (c.noHeadingText ? '*' : '');
+    }).join(' | '));
+    say('  opens: ' + JSON.stringify(r.words.slice(0, 14).join(' ')));
+
+    check('word count plausible', r.words.length >= book.minWords, r.words.length);
+    check('chapters declared', r.chapters.length >= book.minCh, r.chapters.length);
+    check('a title was read', !!r.metadata.title, r.metadata.title);
+    if (book.opens) check('the book opens where it should', text.indexOf(book.opens) !== -1);
+    check('no markup leaked into the text', !/[<>]|&[a-z]+;/.test(text.slice(0, 400000)),
+      (text.match(/[<>]|&[a-z]+;/) || [''])[0]);
+    check('no script or style text', text.indexOf('@font-face') === -1 && text.indexOf('function(') === -1);
+    check('every paragraph is marked', r.rawLines.every(function (l) { return l.paraStart === true; }));
+    check('paragraph starts are strictly increasing', (function () {
+      for (let k = 1; k < r.rawLines.length; k++) {
+        if (r.rawLines[k].wordIndex <= r.rawLines[k - 1].wordIndex) return false;
+      }
+      return true;
+    })());
+    check('chapters are sorted and inside the book', (function () {
+      for (let k = 0; k < r.chapters.length; k++) {
+        if (r.chapters[k].wordIndex < 0 || r.chapters[k].wordIndex >= r.words.length) return false;
+        if (k && r.chapters[k].wordIndex <= r.chapters[k - 1].wordIndex) return false;
+      }
+      return true;
+    })());
+    check('chapter titles are short', r.chapters.every(function (c) { return c.title.length <= 250; }),
+      (r.chapters.map(function (c) { return c.title; }).sort(function (a, b) { return b.length - a.length; })[0] || '').slice(0, 60));
+
+    /* The paragraph seam the engines actually read, and the heading ranges
+       Page mode builds, both run off this parser's output. */
+    const starts = ParagraphStructure.startsFor({ id: book.file, kind: 'epub', rawLines: r.rawLines, words: r.words });
+    check('ParagraphStructure takes the exact flags', starts.size === r.rawLines.length,
+      starts.size + ' vs ' + r.rawLines.length);
+    const styled = r.chapters.filter(function (c) { return !c.noHeadingText; });
+    check('a declared chapter that Page mode will style starts on its own paragraph',
+      styled.every(function (c) { return starts.has(c.wordIndex); }), styled.length + ' styled');
+    say('');
+  }
+
+  document.title = failures ? ('FAILURES: ' + failures) : 'ALL PASS';
+  document.getElementById('out').textContent = document.title + '\n' + lines.join('\n');
+})();
+</script>

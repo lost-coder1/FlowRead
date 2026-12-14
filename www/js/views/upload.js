@@ -173,7 +173,7 @@ function renderUpload() {
         <p class="url-panel-note">${t('upload.url_panel.note')}</p>
       </section>
 
-      <input type="file" id="file-input" accept=".pdf" style="display:none" />
+      <input type="file" id="file-input" accept=".pdf,.epub,application/epub+zip" style="display:none" />
       <input type="file" id="file-input-docx" accept=".docx" style="display:none" />
       <input type="file" id="file-input-txt" accept=".txt" style="display:none" />
       <input type="file" id="file-input-image" accept="image/*" multiple style="display:none" />
@@ -198,7 +198,11 @@ function renderUpload() {
   }
   qs('#file-input').addEventListener('change', function(event) {
     const file = event.target.files[0];
-    if (file) handleFileSelect(file);
+    /* One card, two formats (§3: PDF and EPUB are both free). Dispatch is on
+       what the file is, not on which button was pressed — a reader with a book
+       on their phone should not have to know which of two entry points their
+       copy of it needs. */
+    if (file) openLocalBook(file);
     event.target.value = '';
   });
 
@@ -1088,6 +1092,16 @@ function showUploadError(title, message, options) {
   `;
   show(container);
 
+  /* The error card lives near the foot of a long home screen, so showing it is
+     not the same as the user seeing it: a book handed to FlowRead from a file
+     manager put "this file is protected" three screens below the fold, which
+     is §1.5's silent failure wearing the right words. Found on a device. */
+  try {
+    container.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  } catch (_) {
+    try { container.scrollIntoView(false); } catch (__) {}
+  }
+
   qs('#btn-upload-error-dismiss').addEventListener('click', clearUploadError);
   if (options && typeof options.action === 'function') {
     qs('#upload-error-action').addEventListener('click', options.action);
@@ -1267,6 +1281,110 @@ async function openDashboard() {
      price" rather than "opened a screen". */
   renderDashboard({ locked: !pro });
   switchView('view-dashboard');
+}
+
+/** Route a file the reader picked from this device to the parser it needs. */
+function openLocalBook(file) {
+  const name = (file && file.name ? file.name : '').toLowerCase();
+  if (name.endsWith('.epub') || file.type === 'application/epub+zip') return handleEpubSelect(file);
+  return handleFileSelect(file);
+}
+
+async function handleEpubSelect(file) {
+  if (!file.name.toLowerCase().endsWith('.epub') && file.type !== 'application/epub+zip') {
+    showUploadError(t('upload_error.unsupported_file.title'), t('upload_error.unsupported_file.epub.msg'));
+    return;
+  }
+
+  clearUploadError();
+  showLoading(t('loading.reading_epub'));
+
+  try {
+    const arrayBuffer = await readFileAsArrayBuffer(file);
+    const result = await parseEPUB(arrayBuffer);
+
+    const fileId = generateFileId(file.name, file.size, file.lastModified || result.metadata.wordCount);
+    AppState.currentFile = {
+      id: fileId,
+      kind: 'epub',
+      name: file.name,
+      words: result.words,
+      pageWordIndex: result.pageWordIndex,
+      rawLines: result.rawLines,
+      /* The book's own index, which is why §5 does not run the detector on it.
+         Stored with the file so a resume keeps the declared titles instead of
+         quietly falling back to guessed ones. */
+      chapters: result.chapters,
+      metadata: Object.assign({}, result.metadata, { sourceType: 'epub' }),
+      pdfDoc: null,
+    };
+    AppState.currentIndex = loadPosition(fileId);
+
+    saveFileToLibrary({
+      id: fileId,
+      kind: 'epub',
+      name: file.name,
+      wordCount: result.metadata.wordCount,
+      pageCount: result.metadata.pageCount,
+      lastOpened: Date.now(),
+    });
+
+    saveFileData(fileId, AppState.currentFile);
+
+    /* The package declares its cover, so §14's card and the library get the
+       real artwork with no page-one render — the thing a TXT could never have.
+       Never blocks the read and never reports a failure: a missing cover falls
+       back to the typographic one. */
+    if (result.cover && typeof BookCover !== 'undefined' && BookCover.cacheImageBytes) {
+      _epubCacheCover(arrayBuffer, result.cover, fileId);
+    }
+
+    hideLoading();
+    renderReader();
+    switchView('view-reader');
+  } catch (err) {
+    hideLoading();
+    _showEpubError(err);
+  }
+}
+
+/** Pull the declared cover out of the zip again, off the import path. */
+async function _epubCacheCover(arrayBuffer, cover, fileId) {
+  try {
+    const zip = Unzip.open(arrayBuffer);
+    const bytes = await zip.file(cover.path);
+    if (bytes) await BookCover.cacheImageBytes(fileId, bytes, cover.type);
+  } catch (_) {
+    /* A book without a cover is not an error worth a word to the reader. */
+  }
+}
+
+/**
+ * Every way an EPUB can fail to open, said in plain language (§1.5).
+ *
+ * The three refusals §5 names are not parse errors and must not read as one:
+ * a protected file, a fixed-layout file and a device too old to inflate are
+ * each a different sentence, because each has a different answer.
+ */
+function _showEpubError(err) {
+  const type = err && err.type;
+  if (type === 'epub-drm') {
+    showUploadError(t('upload_error.epub_drm.title'), t('upload_error.epub_drm.msg'));
+    return;
+  }
+  if (type === 'epub-fixed-layout') {
+    showUploadError(t('upload_error.epub_fixed.title'), t('upload_error.epub_fixed.msg'));
+    return;
+  }
+  if (type === 'epub-device') {
+    showUploadError(t('upload_error.epub_device.title'), t('upload_error.epub_device.msg'));
+    return;
+  }
+  if (type === 'empty-document') {
+    showUploadError(t('upload_error.empty_doc.title'), t('upload_error.epub_empty.msg'));
+    return;
+  }
+  showUploadError(t('upload_error.epub_failed.title'), t('upload_error.epub_failed.msg'));
 }
 
 async function handleDocxSelect(file) {
@@ -2099,6 +2217,9 @@ async function resumeFromLibrary(entry, source, options) {
       pageWordIndex: data.pageWordIndex,
       rawLines: data.rawLines,
       metadata: data.metadata,
+      /* The declared index, if the format carried one (§5). Absent for every
+         other format, where reader.js runs the detector as it always has. */
+      chapters: data.chapters || null,
       pdfDoc: null, /* not serialisable — re-parsed lazily from raw bytes if needed */
       pdfRawAvailable: entry.kind === 'pdf' && hasRawPdf(entry.id),
       /* Restore URL source for the URL button in reader */
@@ -2225,7 +2346,9 @@ async function syncDeviceFiles() {
 
   showLoading(t('loading.scanning'));
 
-  const extensions = pro ? ['.pdf', '.docx', '.txt'] : ['.pdf'];
+  /* EPUB sits with PDF, not with DOCX/TXT (§23, §28.6) — it is free, so it is
+     scanned for whether or not the reader has paid. */
+  const extensions = pro ? ['.pdf', '.epub', '.docx', '.txt'] : ['.pdf', '.epub'];
   const found = [];
 
   // Well-known user-facing directories under external storage.
@@ -2260,7 +2383,7 @@ async function syncDeviceFiles() {
 }
 
 async function _syncDeviceFilesNative(DeviceSync, pro) {
-  const extensions = pro ? ['.pdf', '.docx', '.txt'] : ['.pdf'];
+  const extensions = pro ? ['.pdf', '.epub', '.docx', '.txt'] : ['.pdf', '.epub'];
 
   try {
     const access = await DeviceSync.requestAccess();
@@ -2327,14 +2450,20 @@ function _showSyncSheet(files, isPro) {
     ].join('');
   }).join('');
 
-  const hasNonPdf = files.some(function(f) { return !f.name.toLowerCase().endsWith('.pdf'); });
+  /* "Non-PDF" stopped meaning "locked" when EPUB became free (§28.6): a free
+     reader looking at their own EPUBs must not be shown a price for a format
+     they can already open. The test is the locked formats by name. */
+  const hasLockedFormat = files.some(function(f) {
+    const name = f.name.toLowerCase();
+    return name.endsWith('.docx') || name.endsWith('.txt');
+  });
   /* The note used to be plain text, while the user was looking at a list of
      their own DOCX and TXT files that would not open. Same defect as the locked
      appearance chips: the moment someone is staring at the thing they cannot
      have is the moment to say what it costs, and saying it without a way to act
      is a dead end (§1.5). A button, not a banner — it is only here when there
      is actually a non-PDF in the list. */
-  const noteHtml = (!isPro && hasNonPdf)
+  const noteHtml = (!isPro && hasLockedFormat)
     ? '<button class="sync-sheet-note sync-sheet-note-action" id="btn-sync-unlock" type="button">' +
         escapeHtml(t('library.sync_note.non_pdf')) + ' <span class="sync-sheet-note-cta">' +
         escapeHtml(t('library.sync_note.cta')) + '</span></button>'
@@ -2404,6 +2533,7 @@ async function _importSyncedFile(fileDesc) {
     hideLoading();
 
     if (ext === 'pdf') handleFileSelect(syntheticFile);
+    else if (ext === 'epub') handleEpubSelect(syntheticFile);
     else if (ext === 'docx') handleDocxSelect(syntheticFile);
     else if (ext === 'txt') handleTxtSelect(syntheticFile);
     else showToast(t('toast.unsupported_type', {ext: ext}));

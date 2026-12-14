@@ -5,27 +5,39 @@
 
 function initShareHandler() {
   _checkPendingShare();
-  _checkPendingPdfOpen();
+  _checkPendingBookOpen();
 
   window.addEventListener('flowreadShareIntent', async function() {
     await _checkPendingShare();
   });
 
   window.addEventListener('flowreadPdfOpen', async function() {
-    await _checkPendingPdfOpen();
+    await _checkPendingBookOpen();
   });
 }
 
-async function _checkPendingPdfOpen() {
+/* "Open with" and the share sheet, for both free formats (§28.6). MainActivity
+   copies whatever arrived into the cache and names it; the format is decided
+   here by the file's name, through the same `openLocalBook` dispatcher the
+   in-app picker uses — one place that decides what a file is. */
+async function _checkPendingBookOpen() {
   const Preferences = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Preferences;
   /* Use FlowReadDeviceSyncPlugin.readFile — it reads an absolute path and
      returns base64. Same plugin already used for device sync file reading. */
   const DeviceSync = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FlowReadDeviceSync;
   if (!Preferences || !DeviceSync) return;
   try {
-    const result = await Preferences.get({ key: 'fr_pending_pdf_open' });
-    if (!result || !result.value) return;
-    await Preferences.remove({ key: 'fr_pending_pdf_open' });
+    /* The legacy key is read once as well: a build that stored a pending PDF
+       open and was updated before the app next launched would otherwise drop
+       the file silently (§1.5), which is a small case with an ugly symptom. */
+    let result = await Preferences.get({ key: 'fr_pending_book_open' });
+    if (result && result.value) {
+      await Preferences.remove({ key: 'fr_pending_book_open' });
+    } else {
+      result = await Preferences.get({ key: 'fr_pending_pdf_open' });
+      if (!result || !result.value) return;
+      await Preferences.remove({ key: 'fr_pending_pdf_open' });
+    }
     const { path, name } = JSON.parse(result.value);
     if (!path) return;
 
@@ -37,10 +49,31 @@ async function _checkPendingPdfOpen() {
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
 
-    await handlePdfFromIntent(bytes.buffer, name || 'document.pdf');
+    const fileName = name || 'document.pdf';
+
+    /* The importers report a refusal through showUploadError, which draws into
+       a container that lives inside the upload view — so a book handed to
+       FlowRead from another app would fail where nobody could see it (§1.5),
+       and "this file is protected" is the entire feature for a DRM or
+       fixed-layout EPUB. Arriving on the import screen first also matches what
+       the user picking a file themselves would see. On success the importer
+       moves on to the reader, so this costs nothing. */
+    if (typeof renderUpload === 'function' && typeof switchView === 'function') {
+      renderUpload();
+      switchView('view-upload');
+    }
+
+    if (fileName.toLowerCase().endsWith('.epub')) {
+      /* The EPUB importer takes a File, as the picker hands it one. Building
+         one here keeps a single import path rather than a second one that
+         exists only for intents. */
+      await handleEpubSelect(new File([bytes.buffer], fileName, { type: 'application/epub+zip' }));
+    } else {
+      await handlePdfFromIntent(bytes.buffer, fileName);
+    }
   } catch (err) {
-    console.error('PDF open-with handler failed:', err);
-    if (typeof showToast === 'function') showToast('Could not open PDF — try importing it from the home screen.');
+    console.error('Open-with handler failed:', err);
+    if (typeof showToast === 'function') showToast(t('toast.open_with_failed'));
   }
 }
 

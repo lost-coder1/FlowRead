@@ -28,3 +28,7 @@ worker/node_modules/
 # Generated Play Store art -- rebuild with scripts/store-art/build.py.
 # The source captures beside it are versioned; these outputs are not.
 Playstore Assets/final/
+
+# EPUB test fixtures: the synthetic ones are generated, the real ones are
+# Project Gutenberg downloads. Neither belongs in the repository.
+tests/epub/books/

@@ -137,9 +137,13 @@ var FreeBooksView = (function() {
       out[required[i]] = v;
     }
 
-    /* §12: `free-books.js` branches on exactly these two, and an `html` entry
-       would reach the PDF parser and fail. */
-    if (out.fileType !== 'pdf' && out.fileType !== 'txt') return null;
+    /* §12: `free-books.js` branches on exactly these three, and anything else —
+       an `html` entry, say — would reach the PDF parser and fail. EPUB was
+       added with 17.6 and is not speculative: the remote catalogue adds entries
+       to builds that are already on phones, so a build that cannot read an
+       EPUB entry would refuse a book added to the shelf years after it
+       shipped, with no way to tell it otherwise. */
+    if (out.fileType !== 'pdf' && out.fileType !== 'txt' && out.fileType !== 'epub') return null;
     if (out.language !== 'en' && out.language !== 'hi') return null;
     if (!_isKnownCategory(out.category, declared)) return null;
     if (!_isHttpsUrl(out.sourceUrl)) return null;
@@ -1006,6 +1010,8 @@ var FreeBooksView = (function() {
       if (book.fileType === 'txt') {
         var text = new TextDecoder('utf-8').decode(buffer);
         await _importTxt(book, text);
+      } else if (book.fileType === 'epub') {
+        await _importEpub(book, buffer);
       } else {
         await _importPdf(book, buffer);
       }
@@ -1013,8 +1019,13 @@ var FreeBooksView = (function() {
       hideLoading();
       _downloading[book.id] = false;
       _refreshAction(book.id);
-      /* Only a fetch sets `reason`; a parse failure keeps the generic message. */
-      showToast(t(e && e.reason === 'server'
+      /* Only a fetch sets `reason`; a parse failure keeps the generic message —
+         except an EPUB that was refused for a stated reason, which says it.
+         §12.1 should keep a DRM-protected or fixed-layout book out of the
+         catalogue entirely, so this is the case that means *we* shipped a bad
+         entry: "download failed" would send the reader to retry it forever. */
+      var named = _epubRefusalMessage(e);
+      showToast(named || t(e && e.reason === 'server'
         ? 'freebooks.error.download_server'
         : 'freebooks.error.download_failed', { title: book.title }));
     }
@@ -1258,12 +1269,115 @@ var FreeBooksView = (function() {
     _setSavedFileId(book.id, fileId);
     _keepCover(book, fileId);
     _downloading[book.id] = false;
-    logEvent('free_book_downloaded', { lang: book.language || '' });
+    /* `category` belongs on every acquisition, not only the PDF path — §8.6
+       asks which *kinds* of free book get taken, and a shelf made half of TXT
+       answered it for half the shelf. */
+    logEvent('free_book_downloaded', {
+      lang: book.language || '',
+      category: book.category || '',
+    });
 
     hideLoading();
     AppState.readerSource = 'free-books';
     renderReader({ silentResume: true });
     switchView('view-reader');
+  }
+
+  /* The parser's own refusals, in the words the import screen uses. Nothing new
+     is written for the catalogue: one wrong answer about a book should not have
+     two translations (§16). */
+  function _epubRefusalMessage(e) {
+    var type = e && e.type;
+    if (type === 'epub-drm') return t('upload_error.epub_drm.msg');
+    if (type === 'epub-fixed-layout') return t('upload_error.epub_fixed.msg');
+    if (type === 'epub-device') return t('upload_error.epub_device.msg');
+    return null;
+  }
+
+  /* A catalogue EPUB (§12, 17.6). The same parser the import path uses — the
+     format does not know which shell it is in (§28.6) — so the book arrives
+     with exact paragraph starts and its own declared chapter index. No raw
+     bytes are kept: unlike a PDF there is no page to re-render (§6). */
+  async function _importEpub(book, buffer) {
+    var result = await parseEPUB(buffer);
+
+    /* Guard: only persist if parsing produced real content */
+    if (!result.words || result.words.length === 0) {
+      hideLoading();
+      _downloading[book.id] = false;
+      _refreshAction(book.id);
+      showToast(t('freebooks.error.download_failed', { title: book.title }));
+      return;
+    }
+
+    var fileName = book.title + '.epub';
+    var fileId = generateFileId('freebook', book.id, book.sourceUrl);
+
+    AppState.currentFile = {
+      id: fileId,
+      kind: 'epub',
+      name: fileName,
+      words: result.words,
+      pageWordIndex: result.pageWordIndex,
+      rawLines: result.rawLines,
+      /* The book's own index, which is why §5 does not run the detector on it. */
+      chapters: result.chapters,
+      metadata: Object.assign({}, result.metadata, { sourceType: 'epub' }),
+      pdfDoc: null,
+    };
+    AppState.currentIndex = loadPosition(fileId);
+
+    /* Persist only after confirming real content — prevents stuck "Open ✓" cards.
+       Saved as 'catalogue' so it is not counted as an import (§9.6): it has
+       free_book_downloaded of its own, and the two must not conflate. */
+    saveFileToLibrary({
+      id: fileId,
+      kind: 'epub',
+      name: fileName,
+      author: book.author || '',
+      /* The catalogue's shelf label, carried onto the library entry so
+         `book_opened` can report which *kind* of free book gets read (§8.6).
+         Only a catalogue download writes it, which is the §1.4 line. */
+      category: book.category || '',
+      wordCount: result.metadata.wordCount,
+      pageCount: result.metadata.pageCount,
+      lastOpened: Date.now(),
+    }, 'catalogue');
+
+    await saveFileData(fileId, AppState.currentFile);
+
+    _setSavedFileId(book.id, fileId);
+    /* The catalogue's artwork wins where the entry has it, exactly as it does
+       for a PDF (§14). An EPUB that declares its own cover and has no
+       `coverImage` uses that instead of a typographic placeholder — the one
+       format that can answer this question for itself. */
+    if (book.coverImage) {
+      _keepCover(book, fileId);
+    } else if (result.cover && typeof BookCover !== 'undefined'
+               && typeof BookCover.cacheImageBytes === 'function') {
+      _cacheEpubCover(buffer, result.cover, fileId);
+    }
+    _downloading[book.id] = false;
+    logEvent('free_book_downloaded', {
+      lang: book.language || '',
+      category: book.category || '',
+    });
+
+    hideLoading();
+    AppState.readerSource = 'free-books';
+    renderReader({ silentResume: true });
+    switchView('view-reader');
+  }
+
+  /** Pull the declared cover out of the zip again, off the import path. */
+  async function _cacheEpubCover(buffer, cover, fileId) {
+    try {
+      var zip = Unzip.open(buffer);
+      var bytes = await zip.file(cover.path);
+      if (bytes) await BookCover.cacheImageBytes(fileId, bytes, cover.type);
+    } catch (_) {
+      /* A book without a cover is not an error worth a word to the reader. */
+    }
   }
 
   /* ── Event wiring ─────────────────────────────────────────────── */
