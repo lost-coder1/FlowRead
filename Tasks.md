@@ -8,7 +8,12 @@ decision taken. Completed work and resolved device findings live in
 **[Tasks-archive.md](Tasks-archive.md)**. The split rule: anything that would change a future
 decision stays here or in `Claude.md`; a record of an action already taken goes to the archive.
 
-**Last updated:** 2026-12-10 — **Phase 17 (international) is opened and the contract's §28 is
+**Last updated:** 2026-12-14 — **17.18**: the site's header was a dead end on a phone and now
+carries a menu button driven by the site's first shared script; the workings phone is centred and
+sticky; the Reddit mark is redrawn; and **every asset the site and the theme serve is versioned**,
+after two correct deploys looked unchanged on the owner's device. Merged to `master` (`db8354a`).
+
+**Previously:** 2026-12-10 — **Phase 17 (international) is opened and the contract's §28 is
 written.** Tier 1 is US · UK · Canada · Australia (+ Ireland, New Zealand), the ladder is
 `$4.99 / $29.99 / $69.99` US-scaled, EPUB becomes a free format, `useflowread.com` becomes the
 funnel, and an in-app rating ask is added **behind** §14's share offer. **India is unchanged.** The
@@ -425,6 +430,7 @@ globally, India included.
 | 17.15 | Delete the WordPress sample content; publish at least one real post | 17.9, 17.14 | 28.4 | ✅ **done 2026-12-10** — sample post deleted, `/blog/average-reading-speed/` live |
 | 17.16 | Bring `/tools/` and both calculators onto the landing page's design | 17.10 | 28.4, 15 | ✅ **done 2026-12-10** — deployed and merged to `master` |
 | 17.17 | Domain email: pick Zoho or Hostinger, decide the mailboxes, cut the personal address out of the policy and the listing | 17.9 | 28.3, 28.4, 12.1 | opened 2026-12-10 |
+| 17.18 | The header on a phone (a menu, not a dead end), the workings phone, the Reddit mark, and asset versioning across the site **and** the theme | 17.16 | 28.4, 15, 1.5 | ✅ **done 2026-12-14** — deployed and merged to `master` (`db8354a`) |
 
 ### 17.14–17.16 — opened 2026-12-10 (owner)
 
@@ -567,6 +573,75 @@ caption removed, the feed creep from 18s to 7s (18s read as a slideshow, not a f
 trading copy cut to two lines. **Removing the caption does not touch §27 rule 4** — the rule is
 that the feed is *drawn rather than captured*, which is still true; the caption was a note about
 the drawing, not the thing that made it legitimate.
+
+### 17.18 — the header was a dead end on a phone ✅ **done 2026-12-14 — deployed and merged to `master` (`db8354a`)**
+
+Branch `site-mobile-nav-and-phone-align`, three defects the owner found on the live site, plus the
+cache failure that hid two of the fixes for a day.
+
+**1. Under 46rem the nav was `display: none` and nothing replaced it.** The reasoning on record was
+that the footer repeats every link — it does, and reaching it meant scrolling past the entire page,
+so the only route to the navigation went through the thing the reader was trying to leave. §1.5: a
+control that is silently dropped is not a simplification.
+
+The links now fold behind a button. **The first build was a hidden checkbox and a label**, chosen
+to avoid putting a script on seven static pages plus the theme; **the owner rejected it the same
+day and it is not coming back.** The objection was how it looked, and the technical case against it
+is stronger: a checkbox carries no `aria-expanded`, cannot be closed by Escape or by a tap outside
+it, and cannot close itself when a same-page anchor is followed — so `#pricing` left the panel
+sitting over the heading it had just scrolled to.
+
+`site/js/site.js` is the first shared script the site has had. One file, loaded by every static
+page and enqueued by the theme **from the site root**, so `/blog`'s header behaves like every other
+page's rather than acquiring a second copy — the drift 17.16 exists to have ended. `aria-expanded`
+on the button is the single source of truth: the stylesheet reads it and so does a screen reader.
+The button is shown only once the document carries `js`, set synchronously in each head — **the
+same flag `landing.css`'s reveals already used**, so there is one such flag and not two. A browser
+that runs no script therefore shows **no** control rather than a dead one.
+
+**2. The phone in the workings section — a reversal of the fourth pass recorded just above.** That
+entry records `margin-top: auto` as deliberate, with the two columns' feet measured at a 0px gap.
+**The owner reversed it on 2026-12-14**, looking at the live page: beside a long column of prose
+the device sat a screen and a half below its own heading, with the rest of the column empty, and
+`margin-inline: 0` pinned it to the column's left edge. It is centred and `position: sticky` under
+the header now, so it travels with the text it illustrates. **Aligned feet was a sound rule for a
+short column and the wrong one here** — the point was never the alignment, it was that the right
+column should not look abandoned.
+
+**3. The Reddit glyph read as a smiley with a balloon** — no ears, and the antenna coming off the
+right side of the head. Redrawn with the antenna at top centre and two tangent ears. Still a drawn
+abstraction and not anyone's logo file, per the rule above the sprite.
+
+**4. The cache failure, which is the part worth keeping.** Fixes 1 and 2 shipped correct, verified
+sha256-identical against the hosted files, and **still looked unchanged on the owner's phone** —
+twice. A browser holds a stylesheet on its own terms; `hosting_cache_clear` cannot reach it. This
+file already records that a deploy ends with a purge and a byte-comparison. **That is necessary and
+not sufficient: it proves what the server sends, not what a returning visitor renders.**
+
+The failure is not a blank page, which is what made it hard to read: the pages served today's
+markup against an older `site.css`, so the header arrived **half-applied** — the checkbox the new
+CSS hides had no rule to hide it, and the button that replaced it had no rule to show it. On
+`/blog` that is exactly what the owner saw and reported as "still checkbox and no burger", when the
+checkbox had been gone from the markup for hours.
+
+Two fixes, because the two halves of the site ask differently:
+- **The static pages carry a hand-written `?v=20261214`** on every local stylesheet and on
+  `site.js`. **Including `landing.css`'s `@import url("site.css")`** — that import is a separate
+  cache entry, and busting only the file that contains it would have left the landing page on the
+  old chrome.
+- **The theme versions from each file's own mtime** (`flowread_asset_ver()`). Its four enqueues
+  carried a hand-written `'1.0.0'` that had not changed since the theme was written, so `/blog`
+  served every returning visitor the stylesheet they cached weeks ago. **A literal gets forgotten;
+  an mtime cannot be.** The static pages keep a hand-written version because they have no PHP to
+  ask — so **a future CSS change owes that bump**, and it is the one step of this that a checklist
+  still guards.
+
+**Verified by driving it, not by reading it.** At a true 390px (the iframe, per 17.16): the button
+computes to `flex`, a real click flips `aria-expanded` to `true` and the panel to `block` with the
+icon crossing to an X, and `scrollWidth === clientWidth`, so the header adds no overflow. Live: all
+ten static files fetch back sha256-identical; `/blog/` and `/blog/average-reading-speed/` serve
+three stylesheets at three real mtimes, no `nav-check` in the markup, and a capture of the post at
+a phone width shows the button in the header.
 
 ### The engine demo on `/tools/reading-speed/` — built and deployed 2026-12-10
 
