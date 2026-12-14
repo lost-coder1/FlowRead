@@ -1092,6 +1092,16 @@ function showUploadError(title, message, options) {
   `;
   show(container);
 
+  /* The error card lives near the foot of a long home screen, so showing it is
+     not the same as the user seeing it: a book handed to FlowRead from a file
+     manager put "this file is protected" three screens below the fold, which
+     is §1.5's silent failure wearing the right words. Found on a device. */
+  try {
+    container.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  } catch (_) {
+    try { container.scrollIntoView(false); } catch (__) {}
+  }
+
   qs('#btn-upload-error-dismiss').addEventListener('click', clearUploadError);
   if (options && typeof options.action === 'function') {
     qs('#upload-error-action').addEventListener('click', options.action);

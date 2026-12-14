@@ -92,6 +92,7 @@
   "action_sheet.choose_pdf": "PDF चुनें",
   "action_sheet.choose_pdf.hint": "अगर PDF में टेक्स्ट टूटा-फूटा या गलत दिख रहा है तो यह चुनें",
   "action_sheet.cancel": "रद्द करें",
+  "toast.open_with_failed": "वह फ़ाइल खुल नहीं सकी — होम स्क्रीन से इम्पोर्ट करके देखें।",
   "toast.ocr_keep_open": "Scanning के दौरान FlowRead खुला रखें — app background में गया तो OCR रुक जाएगा।",
   "toast.no_files_found": "कोई फाइल नहीं मिली। PDFs को Downloads या Documents में रखें।",
   "toast.files_added": "{n} पढ़ने लायक file(s) होम पर जोड़ दी गईं।",

@@ -8,7 +8,11 @@ decision taken. Completed work and resolved device findings live in
 **[Tasks-archive.md](Tasks-archive.md)**. The split rule: anything that would change a future
 decision stays here or in `Claude.md`; a record of an action already taken goes to the archive.
 
-**Last updated:** 2026-12-14 — **17.5 is built** (branch `epub-support`, device run owed): EPUB is
+**Last updated:** 2026-12-14 — **17.5 is built and device-verified**, and **17.6's intents with
+it**: FlowRead is now offered for an EPUB wherever it is offered for a PDF. The device found what
+the desktop could not — an "Open with" refusal drawn below the fold, where nobody could read it.
+
+**Previously:** 2026-12-14 — **17.5 is built** (branch `epub-support`, device run owed): EPUB is
 a free format beside PDF, parsed off its own markup rather than inferred, with the book's declared
 chapter index replacing the detector. Four defects were found by running it — one of which lost
 3,873 paragraphs of Crime and Punishment without anything looking wrong. `Claude.md` §5 and §4.1
@@ -424,7 +428,7 @@ globally, India included.
 | 17.3 | `en-US` listing rewritten off the India framing; screenshot art re-rendered | — | 28.3, 27 |
 | 17.4 | Privacy policy: GDPR / UK-GDPR section, published and verified byte-identical against the **hosted** file | 17.3 | 28.3, 21 |
 | 17.5 | EPUB parser + vendored `unzip.js`; DRM and fixed-layout refused **by name** | — | 28.6, 5 | ✅ **built 2026-12-14** — branch `epub-support`, device run owed |
-| 17.6 | `application/epub+zip` intents; the catalogue's third format | 17.5 | 28.6, 12 |
+| 17.6 | `application/epub+zip` intents; the catalogue's third format | 17.5 | 28.6, 12 | 🟡 **intents built 2026-12-14** (device-verified); the catalogue's third format is still open |
 | 17.7 | `platform.js` — the Capacitor/browser seam | — | 28.5 |
 | 17.8 | `/read` on that seam, stating plainly that the nudge is Android-only | 17.7, 17.5 | 28.5 |
 | 17.9 | Domain, Cloudflare DNS, WordPress in `/blog`, `flowread-tokens.css` | — | 28.4 | ✅ **mostly done 2026-12-10** — see below; **Cloudflare deferred** |
@@ -847,6 +851,39 @@ title is always good.
 and "Open with" intents, and the catalogue's third format in `free-books.js`. And a device run:
 everything above is Chrome on a desktop, where §8.4's OEM realities and a phone's own WebView are
 not in evidence.
+
+### 17.6 — EPUB intents 🟡 **half built 2026-12-14** (branch `epub-support`)
+
+**Built and device-verified:** FlowRead is offered for an EPUB wherever it is offered for a PDF.
+`application/epub+zip` joins the VIEW filter, and a second filter matches `.epub` by path for the
+many senders that use `application/octet-stream` or no type at all. `isPdfViewIntent` became
+`bookExtension()`, which returns what arrived and lets one copy-and-hand-off path serve both
+formats; the JS side routes through `openLocalBook`'s rule, so the format is decided in one place.
+
+**Still open:** the catalogue's third format — `free-books.js` branches on `pdf`/`txt` and an EPUB
+entry would reach the PDF parser (§12).
+
+**Two defects the device found that a desktop browser could not:**
+
+1. **An "Open with" refusal was being drawn where nobody could see it.** `showUploadError` renders
+   into a container inside the home/import view, so a DRM-protected EPUB tapped in a file manager
+   left the user on the home screen with the message three screens below the fold. Two fixes,
+   because either alone is incomplete: the intent path switches to the import view before
+   importing, and `showUploadError` now scrolls itself into view for **every** caller. This was
+   always true of the PDF intent path; EPUB made it matter, because a refusal *is* the feature for
+   a protected or fixed-layout file (§1.5).
+2. **A raw `file://` path fails under scoped storage**, as it should. Worth recording because the
+   log looks alarming: the copy throws `EACCES` by name rather than crashing, and no real file
+   manager sends one — they send a `content://` URI with a grant, which is the path that works.
+
+**Verified on a Samsung SM-S711B, Android 16 (SDK 36), WebView 158** — far above `unzip.js`'s
+Chrome 80 floor, so `DecompressionStream` is not in question on this device:
+- a real book of the owner's own (The Hunger Games Trilogy) imported and read in Page mode
+- the Hindi fixture handed over by intent, opened with `अध्याय १` styled as a heading and the body
+  indented — §4.1 rule 4 and rule 5 both correct in Devanagari
+- Crime and Punishment's declared index in the reader's panel
+- **the obfuscated-font fixture opened**, which is the distinction §5 insists on
+- DRM, fixed-layout and a damaged file each refused **by name**, each scrolling into view
 
 ### 17.17 — domain email (opened 2026-12-10, owner)
 

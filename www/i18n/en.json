@@ -92,6 +92,7 @@
   "action_sheet.choose_pdf": "Choose PDF",
   "action_sheet.choose_pdf.hint": "Use if your PDF shows garbled or wrong text",
   "action_sheet.cancel": "Cancel",
+  "toast.open_with_failed": "Could not open that file — try importing it from the home screen.",
   "toast.ocr_keep_open": "Keep FlowRead open while scanning — backgrounding pauses OCR.",
   "toast.no_files_found": "No files found. Check that PDFs are in Downloads or Documents.",
   "toast.files_added": "{n} readable file(s) added to home.",

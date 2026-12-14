@@ -29,11 +29,32 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
 
-            <!-- Open PDF files shared/viewed from Files, Gmail, WhatsApp, etc. -->
+            <!-- Open PDF and EPUB files shared/viewed from Files, Gmail, WhatsApp, etc.
+                 EPUB is free alongside PDF (§28.6), so the app must be offerable
+                 for one wherever it is offerable for the other: otherwise FlowRead
+                 is the one reader on the device that cannot be handed a book. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/pdf" />
+                <data android:mimeType="application/epub+zip" />
+            </intent-filter>
+
+            <!-- Plenty of file managers and mail clients send a book as
+                 application/octet-stream or with no type at all, so the extension
+                 is the only thing that names it. Matching a scheme and a path
+                 pattern is how Android expresses "this file, whatever you called
+                 it"; MainActivity still checks what actually arrived. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/octet-stream" />
+                <data android:host="*" />
+                <data android:pathPattern=".*\\.epub" />
+                <data android:pathPattern=".*\\..*\\.epub" />
             </intent-filter>
 
         </activity>
