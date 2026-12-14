@@ -10,7 +10,8 @@
 <meta name="theme-color" content="#0d0d0d">
 <link rel="icon" href="/assets/img/icon.webp" type="image/webp">
 <link rel="apple-touch-icon" href="/assets/img/icon@2x.webp">
-<link rel="stylesheet" href="/css/site.css">
+<script>document.documentElement.className += ' js';</script>
+<link rel="stylesheet" href="/css/site.css?v=20261214">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -21,7 +22,9 @@
            width="30" height="30" alt="">
       <span class="wm">Flow<span>Read</span></span>
     </a>
-    <nav class="nav" aria-label="Main">
+    <button class="nav-burger" type="button" aria-label="Menu"
+            aria-expanded="false" aria-controls="site-nav"><i></i><i></i><i></i></button>
+    <nav class="nav" id="site-nav" aria-label="Main">
       <a href="/#how">How it works</a>
       <a href="/#reading">Reading</a>
       <a href="/#pricing">Pricing</a>
@@ -96,5 +99,6 @@
     </div>
   </div>
 </footer>
+<script src="/js/site.js?v=20261214" defer></script>
 </body>
 </html>

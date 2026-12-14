@@ -133,12 +133,48 @@ a:hover { color: var(--text); }
 .nav a { color: var(--text-muted); text-decoration: none; font-size: var(--step--1); }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--text); }
 
-/* On a phone the header is the brand and one action. The links are all repeated
-   in the footer, and a wrapped second row of nav above the fold is clutter. */
+/* The menu button.
+   On a phone the links used to be hidden outright, on the reasoning that the
+   footer repeats them. It does, but reaching it meant scrolling past the whole
+   page, so the header on a phone was a dead end (§1.5: never silently drop a
+   control). The links now fold behind a button, driven by `js/site.js`.
+
+   The button is shown only once the document is marked `js` (set in the head,
+   the same flag the landing page's reveals already use), so a
+   browser that never runs it gets no control rather than one that does
+   nothing. State lives in `aria-expanded` on the button — one source of truth,
+   read by the stylesheet and by a screen reader alike. */
+.nav-burger { display: none; }
+
 @media (max-width: 46rem) {
+  .site-head .bar { flex-wrap: wrap; gap: var(--space-2); }
+
+  .js .nav-burger {
+    display: flex; flex-direction: column; justify-content: center; gap: 4px;
+    width: 42px; height: 34px; padding: 0 9px;
+    order: 3; margin-left: var(--space-2);
+    appearance: none; -webkit-appearance: none; color: inherit;
+    border: 1px solid var(--border); border-radius: var(--r);
+    background: var(--surface-2); cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-burger i {
+    display: block; flex: none; height: 1.5px; background: var(--text); border-radius: 1px;
+    transition: transform var(--t-hover), opacity var(--t-hover);
+  }
+  .nav-burger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .nav-burger[aria-expanded="true"] i:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
+  .nav-burger[aria-expanded="true"] i:nth-child(2) { opacity: 0; }
+  .nav-burger[aria-expanded="true"] i:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
+
+  .nav-cta { order: 2; margin-left: auto; }
   .site-head .nav { display: none; }
-  .site-head .bar { justify-content: space-between; }
-  .nav-cta { margin-left: auto; }
+  .site-head.nav-open .nav {
+    display: block; order: 4; flex-basis: 100%; margin-left: 0;
+    border-top: 1px solid var(--border); padding-bottom: var(--space-1);
+  }
+  .site-head .nav a { display: block; padding: 0.7em 0; font-size: var(--step-0); }
+  .site-head .nav .nav-list { list-style: none; margin: 0; padding: 0; }
 }
 
 /* ---------- buttons (no pills, §15) ---------- */
@@ -227,7 +263,7 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
 .device { width: min(300px, 78vw); margin-inline: auto; position: relative; }
 .device--lg { width: min(330px, 80vw); }
 .device--sm { width: min(232px, 62vw); }
-.device--feed { width: min(196px, 54vw); margin-inline: 0; }
+.device--feed { width: min(216px, 56vw); margin-inline: auto; }
 .device-screen {
   position: relative; aspect-ratio: 1080 / 2340; overflow: hidden;
   border-radius: 22px; border: 1px solid var(--border);
@@ -348,15 +384,22 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
 .section-head .formula { font-size: var(--step--1); color: var(--text-2); margin-top: var(--space-2); }
 
 /* ---------- the workings, beside what is being traded ---------- */
-.workings { display: grid; gap: var(--space-4); align-items: stretch; }
-@media (min-width: 58rem) { .workings { grid-template-columns: 1.1fr 0.9fr; } }
+.workings { display: grid; gap: var(--space-4); align-items: start; }
+@media (min-width: 58rem) {
+  .workings { grid-template-columns: 1.1fr 0.9fr; }
+  /* The phone used to be pushed to the foot of its column (margin-top: auto),
+     so beside a long column of prose it sat a screen and a half down, with the
+     rest of the column empty. It travels with the reader instead, held level
+     with the text being read and clear of the sticky header. */
+  .workings .trade-media { position: sticky; top: calc(56px + var(--space-3)); }
+}
 /* The column leads with the words and ends on the phone, whose foot lines up
    with the foot of the assumptions beside it. */
 .trade-media { display: flex; flex-direction: column; }
 .workings .assumptions { margin-top: 0; }
 .trade-media h3 { font-size: var(--step-1); margin-bottom: var(--space-1); }
 .trade-media p { color: var(--text-2); font-size: var(--step--1); }
-.trade-media .device { margin-top: auto; padding-top: var(--space-3); }
+.trade-media .device { margin-top: 0; padding-top: var(--space-3); }
 
 /* ---------- the feed, drawn ----------
    §27 rule 4: the feed is drawn, never recorded. A real capture would publish a
