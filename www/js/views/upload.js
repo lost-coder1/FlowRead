@@ -323,6 +323,11 @@ function renderUpload() {
      user is between things. Never over a reader — position is sacred (§21) and
      a celebration mid-read is an interruption, which is what §9.1 rules out. */
   if (typeof ShareStats !== 'undefined') ShareStats.checkMilestones();
+  /* §28.7's second route: a book finished in an earlier session. Deliberately
+     after checkMilestones, which may have raised a share offer — ReviewFeature
+     refuses to ask while a modal is open, so the share keeps the moment and the
+     rating waits for the next quiet open. */
+  if (typeof ReviewFeature !== 'undefined') ReviewFeature.onHome();
 }
 
 /* The home strip for §23's rotating tips. TipsFeature decides *which* tip; this

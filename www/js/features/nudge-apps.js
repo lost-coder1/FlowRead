@@ -12,6 +12,7 @@
 
 const NudgeAppsFeature = (function() {
   const KEY_APPS = 'fr_nudge_apps';
+  const KEY_ICONS = 'fr_nudge_app_icons';
   /* §4: free = 1 app, paid = unlimited. Restored to 1 by Task 16.1 (2026-11-01),
      having been temporarily 2 since 2026-09-25 (Q12) only because no purchase
      could lift the gate — at a limit of 1 with nothing to buy, nobody could ever
@@ -66,6 +67,65 @@ const NudgeAppsFeature = (function() {
     if (p && typeof p.setTargetApps === 'function') {
       try { await p.setTargetApps({ packages: list }); } catch (_) {}
     }
+    /* The nudge screen shows the app's own icon, and it has no time to fetch
+       one when it fires. Cached here, where the user has just said which apps
+       matter — not awaited, because choosing an app must not wait on artwork. */
+    ensureIcons(list);
+  }
+
+  /* Icons and labels for the chosen packages alone. `getAppIcons` asks about a
+     named handful; `listLaunchableApps` renders every launcher icon on the
+     device, which is why it is not used for this. Safe to call often: it only
+     fetches what is missing unless `force` says otherwise. */
+  async function ensureIcons(packages, force) {
+    try {
+      await _ensureIcons(packages, force);
+    } catch (_) {
+      /* Artwork is decoration. This is called fire-and-forget from boot and
+         from the picker, where a rejected promise reaches app.js's
+         `unhandledrejection` boundary — the full-screen "something went wrong"
+         card. An icon that could not be fetched may never do that. */
+    }
+  }
+
+  async function _ensureIcons(packages, force) {
+    const list = (packages && packages.length ? packages : getTargets()).filter(Boolean);
+    if (!list.length) return;
+
+    let have = {};
+    try { have = JSON.parse(localStorage.getItem(KEY_ICONS) || '{}') || {}; } catch (_) {}
+    const missing = force ? list : list.filter(function(pkg) { return !have[pkg]; });
+    if (!missing.length) return;
+
+    const p = _plugin();
+    if (!p || typeof p.getAppIcons !== 'function') return;
+    try {
+      const res = await p.getAppIcons({ packages: missing });
+      const icons = (res && res.icons) || {};
+      const labels = (res && res.labels) || {};
+      if (!Object.keys(icons).length && !Object.keys(labels).length) return;
+
+      /* Only the current targets are kept, so an app dropped from the list
+         takes its artwork with it rather than sitting in storage for good. */
+      const targets = getTargets();
+      const nextIcons = {};
+      targets.forEach(function(pkg) {
+        const art = icons[pkg] || have[pkg];
+        if (art) nextIcons[pkg] = art;
+      });
+      try { localStorage.setItem(KEY_ICONS, JSON.stringify(nextIcons)); } catch (_) {}
+
+      /* A package that was chosen on an older build may have no cached label
+         either, in which case the nudge screen would name a package id. */
+      try {
+        const map = JSON.parse(localStorage.getItem('fr_nudge_app_labels') || '{}') || {};
+        let changed = false;
+        targets.forEach(function(pkg) {
+          if (!map[pkg] && labels[pkg]) { map[pkg] = labels[pkg]; changed = true; }
+        });
+        if (changed) localStorage.setItem('fr_nudge_app_labels', JSON.stringify(map));
+      } catch (_) {}
+    } catch (_) {}
   }
 
   /* Labels are needed outside the picker (the nudge screen names the app), so
@@ -78,14 +138,35 @@ const NudgeAppsFeature = (function() {
     return pkg;
   }
 
+  /* The icon is kept for the same reason the label is, and only for the apps
+     the user actually chose: listing every launchable app is the expensive
+     native call, and the nudge screen cannot wait on one (§8.1 — the
+     interception has to be there the moment the app comes to the front).
+     Bounded by the target list, which is 1 app on free and a handful in
+     practice on paid; each is a 96px PNG. */
+  function iconFor(pkg) {
+    try {
+      const map = JSON.parse(localStorage.getItem(KEY_ICONS) || '{}');
+      if (map && map[pkg]) return map[pkg];
+    } catch (_) {}
+    return '';
+  }
+
   function _rememberLabels(apps) {
     try {
       const map = {};
+      const icons = {};
       const targets = getTargets();
       apps.forEach(function(a) {
-        if (targets.indexOf(a.packageName) !== -1) map[a.packageName] = a.label;
+        if (targets.indexOf(a.packageName) === -1) return;
+        map[a.packageName] = a.label;
+        if (a.icon) icons[a.packageName] = a.icon;
       });
       localStorage.setItem('fr_nudge_app_labels', JSON.stringify(map));
+      /* Quota is the one thing that can fail here, and an app without its
+         picture is not worth losing its name over — so the icons are written
+         separately and a failure is survivable. */
+      try { localStorage.setItem(KEY_ICONS, JSON.stringify(icons)); } catch (__) {}
     } catch (_) {}
   }
 
@@ -295,6 +376,8 @@ const NudgeAppsFeature = (function() {
     getTargets: getTargets,
     setTargets: setTargets,
     labelFor: labelFor,
+    iconFor: iconFor,
+    ensureIcons: ensureIcons,
     listApps: listApps,
     invalidate: invalidate,
     openPicker: openPicker,

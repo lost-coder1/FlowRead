@@ -189,15 +189,22 @@ async function _renderForOcr(pdfDoc, pageNum, opts) {
 const OCR_CHECKPOINT_PAGES = 20;
 
 /* How many pages the reader is offered before the rest is recognised (§16.32).
-   Twenty, and not a number chosen for feel: it is where both cleaning passes
-   start working. _ocrRunningLines' threshold is max(3, pages x 0.12), which is
-   3 here, so a running head on every page clears it; and OCR_PAGENO_MIN_RUN is
-   10, which a numbered twenty-page stretch meets. At ten pages the page-number
-   arithmetic would fall below its run and page numbers would survive into the
-   prefix only to vanish on the swap -- text changing under the reader, which
-   §1.5 forbids. Lowering either threshold to compensate is the mistake §5
-   records: loosened numeral rules turned an 86-page book into 61 chapters. */
-const OCR_PREFIX_PAGES = 20;
+   **Ten (owner, 2026-12-15, lowered from twenty): the sooner a scan can be
+   read, the fewer people give up on the wait.** Twenty was not a feel number,
+   so the two cleaning passes it was sized for were checked rather than
+   assumed, and only one of them needed anything:
+
+   - Running heads are safe unchanged. _ocrRunningLines' threshold is
+     max(3, pages x 0.12), which is 3 at ten pages as it was at twenty, so a
+     head repeating on every page still clears it.
+   - Page numbers were not. The rule is a constant offset repeating
+     OCR_PAGENO_MIN_RUN times, and ten pages cannot produce ten hits once front
+     matter and chapter openings omit their folio -- so page numbers would
+     survive into the prefix and vanish on the swap, which is text changing
+     under the reader (§1.5). The run now scales with the sample, exactly as the
+     running-head rule already does, and is capped so that **a full book is
+     cleaned identically to before**: see _ocrPageNoRun. */
+const OCR_PREFIX_PAGES = 10;
 
 /* Pause between pages while a reader is open. OCR itself is native and off the
    WebView thread, but the pdf.js rasterise before it is not, and it competes
@@ -243,6 +250,24 @@ const OCR_BAND_MAX_WORDS = 12;
    page numbering. Chapter numbers cannot reach it, because pages advance faster
    than chapters do, so every chapter marker sits at its own offset. */
 const OCR_PAGENO_MIN_RUN = 10;
+/* ...except on a short prefix, which cannot contain ten numbered pages at all
+   (§16.32). Half the pages, floored at five and never above the full-book
+   figure, so a book of twenty pages or more is cleaned exactly as it was and
+   only the prefix is affected.
+
+   Five is the floor because of what the offset test already guarantees: a
+   constant offset repeating five times means five bare numerals rising in step
+   with the page they sit on. Chapter markers cannot do that -- pages advance
+   faster than chapters, so each marker sits at its own offset -- unless a book
+   numbers something once per page for five consecutive pages, which is a poem
+   or plate number that is indistinguishable from a folio at ten repeats too.
+   The risk is widened slightly, not created. */
+const OCR_PAGENO_MIN_RUN_SHORT = 5;
+
+function _ocrPageNoRun(pageCount) {
+  return Math.min(OCR_PAGENO_MIN_RUN,
+                  Math.max(OCR_PAGENO_MIN_RUN_SHORT, Math.round(pageCount * 0.5)));
+}
 const OCR_BARE_NUMERAL = /^[\s.:\u2014-]*([0-9]{1,4}|[\u0966-\u096F]{1,4})[.):]?[\s.:\u2014-]*$/;
 
 /* A page whose text arrived without boxes -- the embedded-image fallback, or a
@@ -307,16 +332,18 @@ function _ocrPageNumberLines(pages) {
       byOffset[offset] = (byOffset[offset] || 0) + 1;
     }
   }
+  const need = _ocrPageNoRun(pages.length);
   const numbering = {};
   Object.keys(byOffset).forEach(function(offset) {
-    if (byOffset[offset] >= OCR_PAGENO_MIN_RUN) numbering[offset] = byOffset[offset];
+    if (byOffset[offset] >= need) numbering[offset] = byOffset[offset];
   });
   const stripped = new Set();
   for (let k = 0; k < found.length; k++) {
     if (numbering[found[k].offset]) stripped.add(found[k].page + ':' + found[k].line);
   }
   console.log('[OCR] page-number lines: ' + stripped.size + ' of ' + found.length
-    + ' bare numerals (offsets ' + JSON.stringify(numbering) + ')');
+    + ' bare numerals over ' + pages.length + ' pages, run >= ' + need
+    + ' (offsets ' + JSON.stringify(numbering) + ')');
   return stripped;
 }
 

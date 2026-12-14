@@ -32,6 +32,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(FlowReadOcrPlugin.class);
         registerPlugin(FlowReadIapPlugin.class);
         registerPlugin(FlowReadNudgePlugin.class);
+        registerPlugin(FlowReadReviewPlugin.class);
         super.onCreate(savedInstanceState);
         Intent intent = getIntent();
         // Cold start from share sheet — store so JS reads after DOMContentLoaded.

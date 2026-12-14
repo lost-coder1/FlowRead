@@ -812,6 +812,16 @@ const NudgeFeature = (function() {
         '</div>' +
       '</div>';
 
+    /* §28.7's first route, and the intended first ask: the celebration has been
+       acknowledged and the user has just chosen the book over the app for the
+       tenth time. Not inside the modal — §8.1 and §22 rule 1 keep anything that
+       asks the user for something off the nudge path's screens — and never
+       before `closeActiveModal()`, or Play's dialog would land on top of ours. */
+    const _askReview = function() {
+      if (typeof ReviewFeature === 'undefined') return;
+      try { ReviewFeature.afterNudgeUnlock(cel.total); } catch (_) {}
+    };
+
     qs('#btn-nudge-keep-reading').addEventListener('click', function() {
       closeActiveModal();
       /* They chose the book. Stop counting and stop asking for this read. */
@@ -824,10 +834,16 @@ const NudgeFeature = (function() {
           dismissed: false,
         }).catch(function() {});
       }
+      _askReview();
     });
     qs('#btn-nudge-go').addEventListener('click', function() {
       closeActiveModal();
       AppState.nudgeContext = ctx;
+      /* Asked before leaving, not after: `_unlockAndReturn()` sends the user to
+         the app they came from, and a dialog raised into a backgrounded WebView
+         is a dialog nobody sees. Play may well show nothing here — which is
+         why the ask is spent either way and never retried (§28.7 rule 3). */
+      _askReview();
       _unlockAndReturn();
     });
   }
@@ -1038,6 +1054,38 @@ const NudgeFeature = (function() {
       '<span class="nudge-count-hint">' + t('nudge.screen.count_hint') + '</span>';
   }
 
+  /* The icon is cached when the apps are chosen and topped up at boot, so the
+     usual case is instant and synchronous. The letter is a genuine last resort
+     — an app chosen on a build before the cache existed, or one the system will
+     not describe — and it is replaced in place the moment the real icon lands.
+     The fetch asks about this package alone, never the whole launcher, because
+     an interception that waits is not an interception (§8.1). */
+  function _paintNudgeIcon(packageName) {
+    const el = qs('#nudge-hero-icon');
+    if (!el || typeof NudgeAppsFeature === 'undefined') return;
+
+    if (_setIconArt(el, NudgeAppsFeature.iconFor(packageName))) return;
+    if (typeof NudgeAppsFeature.ensureIcons !== 'function') return;
+
+    /* Belt and braces: a rejected promise from here walks past any `try` to
+       app.js's `unhandledrejection` boundary, which is the full-screen error
+       card. A missing icon may never cost the user their nudge screen. */
+    try {
+      Promise.resolve(NudgeAppsFeature.ensureIcons([packageName])).then(function() {
+        /* Only if this screen is still the one on show: the user may have
+           answered the nudge while the icon was being fetched. */
+        _setIconArt(qs('#nudge-hero-icon'), NudgeAppsFeature.iconFor(packageName));
+      }).catch(function() {});
+    } catch (_) {}
+  }
+
+  function _setIconArt(el, src) {
+    if (!el || !src) return false;
+    el.innerHTML = '<img src="' + escapeHtml(src) + '" alt="">';
+    el.classList.add('has-art');
+    return true;
+  }
+
   function renderNudge(packageName, label, meta) {
     const view = qs('#view-nudge');
     if (!view) return;
@@ -1059,6 +1107,15 @@ const NudgeFeature = (function() {
     view.innerHTML =
       '<div class="nudge-screen">' +
         '<div class="nudge-body">' +
+          /* The app's own icon, because a picture is recognised faster than a
+             name read on a screen the user did not ask for. It names nothing
+             the headline does not already say, so it carries `alt=""` and is
+             decoration to a screen reader rather than a second announcement of
+             the same app. Filled in below: a missing icon falls back to the
+             initial, never to a broken image (§1.5). */
+          '<div class="nudge-hero-icon" id="nudge-hero-icon">' +
+            escapeHtml((_pending.label || '?').charAt(0).toUpperCase()) +
+          '</div>' +
           '<p class="nudge-kicker">' + t('nudge.screen.kicker') + '</p>' +
           '<h1 class="nudge-title">' + _headline(safeLabel, _pending) + '</h1>' +
           '<p class="nudge-sub">' + _subtitle() + '</p>' +
@@ -1076,6 +1133,7 @@ const NudgeFeature = (function() {
 
     qs('#btn-nudge-read').addEventListener('click', startReading);
     qs('#btn-nudge-continue').addEventListener('click', continueToApp);
+    _paintNudgeIcon(packageName);
     _paintNudgeCount(packageName);
 
     switchView('view-nudge');
@@ -1123,6 +1181,13 @@ const NudgeFeature = (function() {
     if (!isAvailable()) return;
     _pushSettings();
     try { await NudgeAppsFeature.syncToNative(); } catch (_) {}
+
+    /* Top up the chosen apps' icons, so the nudge screen has real artwork in
+       hand before it ever fires. Costs nothing when they are already cached,
+       and is never awaited: boot does not wait on pictures. */
+    try {
+      Promise.resolve(NudgeAppsFeature.ensureIcons()).catch(function() {});
+    } catch (_) {}
 
     /* Hot path: the service launched us while the WebView was already alive.
        This event can fire before init() runs — it is late in the boot sequence —

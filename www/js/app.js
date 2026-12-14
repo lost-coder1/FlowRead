@@ -9,6 +9,9 @@ if (typeof pdfjsLib !== 'undefined') {
 
 /* Shows a persistent error card with a Go Home button — used for unrecoverable failures */
 function showErrorCard(message) {
+  /* §28.7: a session in which the app visibly broke is not one to ask for a
+     rating in. Sentiment cannot be measured; this can. */
+  window.__frErrorShown = true;
   const existing = document.getElementById('error-card-overlay');
   if (existing) existing.remove();
 
