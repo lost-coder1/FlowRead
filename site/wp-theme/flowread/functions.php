@@ -51,6 +51,11 @@ function flowread_styles() {
 	// once. style.css now carries only what is specific to a blog.
 	wp_enqueue_style( 'flowread-site', flowread_site_root_url() . '/css/site.css', array( 'flowread-tokens' ), '1.0.0' );
 	wp_enqueue_style( 'flowread-theme', get_stylesheet_uri(), array( 'flowread-site' ), '1.0.0' );
+
+	// The header menu, the same file the static pages load, from the site root
+	// rather than the theme — one copy, so /blog's header behaves like every
+	// other page's.
+	wp_enqueue_script( 'flowread-site-js', flowread_site_root_url() . '/js/site.js', array(), '20261214', true );
 }
 add_action( 'wp_enqueue_scripts', 'flowread_styles' );
 
@@ -68,7 +73,7 @@ add_filter( 'excerpt_more', 'flowread_excerpt_more' );
  *  when no menu has been assigned — one less thing to configure before launch. */
 function flowread_fallback_nav() {
 	?>
-	<nav class="nav" aria-label="<?php esc_attr_e( 'Main', 'flowread' ); ?>">
+	<nav class="nav" id="site-nav" aria-label="<?php esc_attr_e( 'Main', 'flowread' ); ?>">
 		<a href="/#how"><?php esc_html_e( 'How it works', 'flowread' ); ?></a>
 		<a href="/#reading"><?php esc_html_e( 'Reading', 'flowread' ); ?></a>
 		<a href="/#pricing"><?php esc_html_e( 'Pricing', 'flowread' ); ?></a>

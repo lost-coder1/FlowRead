@@ -4,6 +4,7 @@
 <head>
 <meta charset="<?php bloginfo( 'charset' ); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.className += ' js';</script>
 <?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
@@ -22,8 +23,8 @@
 			     width="30" height="30" alt="">
 			<span class="wm">Flow<span>Read</span></span>
 		</a>
-		<input class="nav-check" type="checkbox" id="nav-open" aria-label="<?php esc_attr_e( 'Menu', 'flowread' ); ?>">
-		<label class="nav-burger" for="nav-open" aria-hidden="true"><i></i><i></i><i></i></label>
+		<button class="nav-burger" type="button" aria-label="<?php esc_attr_e( 'Menu', 'flowread' ); ?>"
+		        aria-expanded="false" aria-controls="site-nav"><i></i><i></i><i></i></button>
 		<?php
 		if ( has_nav_menu( 'primary' ) ) {
 			wp_nav_menu(
@@ -31,6 +32,7 @@
 					'theme_location' => 'primary',
 					'container'      => 'nav',
 					'container_class'=> 'nav',
+					'container_id'   => 'site-nav',
 					'menu_class'     => 'nav-list',
 					'depth'          => 1,
 				)

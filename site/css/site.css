@@ -133,47 +133,43 @@ a:hover { color: var(--text); }
 .nav a { color: var(--text-muted); text-decoration: none; font-size: var(--step--1); }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--text); }
 
-/* The menu button, and why it is a checkbox.
+/* The menu button.
    On a phone the links used to be hidden outright, on the reasoning that the
-   footer repeats them. It does, but reaching them meant scrolling the whole
+   footer repeats them. It does, but reaching it meant scrolling past the whole
    page, so the header on a phone was a dead end (§1.5: never silently drop a
-   control). The links now fold behind a button.
+   control). The links now fold behind a button, driven by `js/site.js`.
 
-   It is a hidden checkbox and a label rather than a script because the site
-   has no shared JS file and seven static pages plus the WordPress theme would
-   each need their own copy. The checkbox stays focusable (visually hidden, not
-   display:none) so the button is reachable by keyboard, and the label is
-   aria-hidden so a screen reader hears one control, not two. Cost, accepted: a
-   same-page anchor leaves the panel open, since CSS cannot close it. */
-.nav-check {
-  position: absolute; width: 1px; height: 1px;
-  opacity: 0; pointer-events: none; margin: 0;
-}
+   The button is shown only once the document is marked `js` (set in the head,
+   the same flag the landing page's reveals already use), so a
+   browser that never runs it gets no control rather than one that does
+   nothing. State lives in `aria-expanded` on the button — one source of truth,
+   read by the stylesheet and by a screen reader alike. */
 .nav-burger { display: none; }
-
-@media (min-width: 46.01rem) { .nav-check { display: none; } }
 
 @media (max-width: 46rem) {
   .site-head .bar { flex-wrap: wrap; gap: var(--space-2); }
-  .nav-burger {
+
+  .js .nav-burger {
     display: flex; flex-direction: column; justify-content: center; gap: 4px;
     width: 42px; height: 34px; padding: 0 9px;
     order: 3; margin-left: var(--space-2);
+    appearance: none; -webkit-appearance: none; color: inherit;
     border: 1px solid var(--border); border-radius: var(--r);
     background: var(--surface-2); cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
   }
   .nav-burger i {
     display: block; flex: none; height: 1.5px; background: var(--text); border-radius: 1px;
     transition: transform var(--t-hover), opacity var(--t-hover);
   }
-  .nav-check:focus-visible ~ .nav-burger { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .nav-check:checked ~ .nav-burger i:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
-  .nav-check:checked ~ .nav-burger i:nth-child(2) { opacity: 0; }
-  .nav-check:checked ~ .nav-burger i:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
+  .nav-burger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .nav-burger[aria-expanded="true"] i:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
+  .nav-burger[aria-expanded="true"] i:nth-child(2) { opacity: 0; }
+  .nav-burger[aria-expanded="true"] i:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
 
   .nav-cta { order: 2; margin-left: auto; }
   .site-head .nav { display: none; }
-  .nav-check:checked ~ .nav {
+  .site-head.nav-open .nav {
     display: block; order: 4; flex-basis: 100%; margin-left: 0;
     border-top: 1px solid var(--border); padding-bottom: var(--space-1);
   }
