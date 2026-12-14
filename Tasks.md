@@ -8,8 +8,10 @@ decision taken. Completed work and resolved device findings live in
 **[Tasks-archive.md](Tasks-archive.md)**. The split rule: anything that would change a future
 decision stays here or in `Claude.md`; a record of an action already taken goes to the archive.
 
-**Last updated:** 2026-12-14 — **17.5 is built and device-verified**, and **17.6's intents with
-it**: FlowRead is now offered for an EPUB wherever it is offered for a PDF. The device found what
+**Last updated:** 2026-12-14 — **17.5 and 17.6 are both done and device-verified.** EPUB is a free
+format beside PDF: imported, handed over by another app, and now a catalogue format too — which
+matters because the remote catalogue can add an entry to a build already on someone's phone. **17.5
+and 17.6 merged to `master`**: FlowRead is now offered for an EPUB wherever it is offered for a PDF. The device found what
 the desktop could not — an "Open with" refusal drawn below the fold, where nobody could read it.
 
 **Previously:** 2026-12-14 — **17.5 is built** (branch `epub-support`, device run owed): EPUB is
@@ -428,7 +430,7 @@ globally, India included.
 | 17.3 | `en-US` listing rewritten off the India framing; screenshot art re-rendered | — | 28.3, 27 |
 | 17.4 | Privacy policy: GDPR / UK-GDPR section, published and verified byte-identical against the **hosted** file | 17.3 | 28.3, 21 |
 | 17.5 | EPUB parser + vendored `unzip.js`; DRM and fixed-layout refused **by name** | — | 28.6, 5 | ✅ **built 2026-12-14** — branch `epub-support`, device run owed |
-| 17.6 | `application/epub+zip` intents; the catalogue's third format | 17.5 | 28.6, 12 | 🟡 **intents built 2026-12-14** (device-verified); the catalogue's third format is still open |
+| 17.6 | `application/epub+zip` intents; the catalogue's third format | 17.5 | 28.6, 12 | ✅ **done 2026-12-14**, both halves device-verified |
 | 17.7 | `platform.js` — the Capacitor/browser seam | — | 28.5 |
 | 17.8 | `/read` on that seam, stating plainly that the nudge is Android-only | 17.7, 17.5 | 28.5 |
 | 17.9 | Domain, Cloudflare DNS, WordPress in `/blog`, `flowread-tokens.css` | — | 28.4 | ✅ **mostly done 2026-12-10** — see below; **Cloudflare deferred** |
@@ -860,8 +862,30 @@ many senders that use `application/octet-stream` or no type at all. `isPdfViewIn
 `bookExtension()`, which returns what arrived and lets one copy-and-hand-off path serve both
 formats; the JS side routes through `openLocalBook`'s rule, so the format is decided in one place.
 
-**Still open:** the catalogue's third format — `free-books.js` branches on `pdf`/`txt` and an EPUB
-entry would reach the PDF parser (§12).
+**The catalogue's third format, done the same day.** `free-books.js` now validates and imports
+`epub` beside `pdf` and `txt`, through the same `parseEPUB` the import path uses — the format does
+not know which shell it is in (§28.6). **This is not speculative work for a shelf that has none
+today:** §12's remote catalogue adds entries to builds that are already on phones, so a build
+shipped now that cannot read an `epub` entry would refuse a book added to the shelf years later,
+with no way to tell it otherwise. The entry is rejected by validation today and would simply never
+appear — silently (§1.5).
+
+Three details that are not incidental:
+- **A refusal is named, not called a failed download.** A DRM or fixed-layout entry should never
+  pass §12.1, so this case means *we* shipped a bad entry; "download failed" would send the reader
+  to retry it forever. It reuses the import screen's own strings rather than translating the same
+  wrong answer twice (§16).
+- **The catalogue's artwork still wins**, exactly as for a PDF (§14). An EPUB that declares its own
+  cover and whose entry has no `coverImage` uses that rather than a typographic placeholder — the
+  one format that can answer this question for itself.
+- **`free_book_downloaded` was dropping `category` on the TXT path.** §8.6 asks which *kinds* of
+  free book get taken, and with a shelf part TXT it was answering for part of the shelf. Fixed
+  while here.
+
+**Verified on the device with a temporary catalogue entry** (a real Gutenberg EPUB, reverted
+afterwards — `free-books.json` is back to its 150 entries, none of them `epub`): the card rendered
+and downloaded, the book parsed to 220 pages, and the reader's index carried the *declared*
+chapters — "CHAPTER I. Down the Rabbit-Hole" — rather than the detector's guesses.
 
 **Two defects the device found that a desktop browser could not:**
 
