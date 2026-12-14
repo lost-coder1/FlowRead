@@ -40,22 +40,42 @@ function flowread_site_root_url() {
 	return $host ? $scheme . '://' . $host . $port : '';
 }
 
+/**
+ * A cache-busting version for a shared asset, taken from the file's own mtime.
+ *
+ * Every enqueue below used to carry a hand-written '1.0.0' that nobody
+ * remembered to change, so /blog kept serving each returning visitor the
+ * stylesheet their browser had cached weeks earlier. A server-side cache purge
+ * cannot reach that, and the failure is not a blank page: the blog rendered
+ * today's markup with an older site.css, which is how a rebuilt header arrived
+ * there half-applied while every hand-built page was correct. An mtime cannot
+ * be forgotten, and the static pages' own `?v=` is the same idea written by
+ * hand because they have no PHP to ask.
+ */
+function flowread_asset_ver( $root_relative, $fallback = '20261214' ) {
+	// ABSPATH is the WordPress root (.../public_html/blog/); the shared assets
+	// sit one level up, at the document root the static pages are served from.
+	$path = dirname( untrailingslashit( ABSPATH ) ) . $root_relative;
+
+	return file_exists( $path ) ? (string) filemtime( $path ) : $fallback;
+}
+
 function flowread_styles() {
 	// The tokens file sits at the document root, beside the hand-built pages it
 	// is shared with (Claude.md §28.4), not inside the WordPress install.
-	wp_enqueue_style( 'flowread-tokens', flowread_site_root_url() . '/flowread-tokens.css', array(), '1.0.0' );
+	wp_enqueue_style( 'flowread-tokens', flowread_site_root_url() . '/flowread-tokens.css', array(), flowread_asset_ver( '/flowread-tokens.css' ) );
 	// The site's shared chrome — header, footer, buttons, cards, section rhythm —
 	// is /css/site.css, the same file the hand-built pages load. The blog used to
 	// restate all of it in style.css, which is how /blog drifted into looking like
 	// a different site: a change to the header had to be made twice and was made
 	// once. style.css now carries only what is specific to a blog.
-	wp_enqueue_style( 'flowread-site', flowread_site_root_url() . '/css/site.css', array( 'flowread-tokens' ), '1.0.0' );
-	wp_enqueue_style( 'flowread-theme', get_stylesheet_uri(), array( 'flowread-site' ), '1.0.0' );
+	wp_enqueue_style( 'flowread-site', flowread_site_root_url() . '/css/site.css', array( 'flowread-tokens' ), flowread_asset_ver( '/css/site.css' ) );
+	wp_enqueue_style( 'flowread-theme', get_stylesheet_uri(), array( 'flowread-site' ), (string) filemtime( get_stylesheet_directory() . '/style.css' ) );
 
 	// The header menu, the same file the static pages load, from the site root
 	// rather than the theme — one copy, so /blog's header behaves like every
 	// other page's.
-	wp_enqueue_script( 'flowread-site-js', flowread_site_root_url() . '/js/site.js', array(), '20261214', true );
+	wp_enqueue_script( 'flowread-site-js', flowread_site_root_url() . '/js/site.js', array(), flowread_asset_ver( '/js/site.js' ), true );
 }
 add_action( 'wp_enqueue_scripts', 'flowread_styles' );
 
