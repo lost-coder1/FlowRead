@@ -309,6 +309,15 @@ async function saveFileData(fileId, fileData) {
     metadata: fileData.metadata,
   };
 
+  /* A book that declared its own index keeps it across a resume (§5). The
+     payload is an allowlist, so leaving this out would not fail — it would
+     silently drop the nav document's real chapter titles and let the detector
+     guess at them the second time the book was opened, which is the same book
+     quietly getting worse (§1.5). */
+  if (fileData.chapters && fileData.chapters.length) {
+    payloadObj.chapters = fileData.chapters;
+  }
+
   /* Store sourceUrl for URL files so the URL button works after app restart */
   if (fileData.sourceUrl) {
     payloadObj.sourceUrl = fileData.sourceUrl;

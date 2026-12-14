@@ -141,8 +141,8 @@ const TipsFeature = (function() {
      long-press would be a navigation they did not ask for.
 
      Nothing here may teach a locked feature to a user who does not have it: the
-     DOCX/TXT cards and Scan are Pro (§4), so `import` names PDF, which is free
-     for everyone, and `scan` is gated on Pro. */
+     DOCX/TXT cards and Scan are Pro (§4), so `import` names PDF **and EPUB**,
+     both free for everyone (§28.6), and `scan` is gated on Pro. */
   const TIPS = [
     {
       id: 'import',

@@ -1,0 +1,119 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>app harness</title>
+<pre id="out" style="font:12px monospace">running</pre>
+<iframe id="app" src="../../www/index.html" style="width:390px;height:780px;border:1px solid #333"></iframe>
+<script>
+const lines = [];
+let failures = 0;
+function check(name, cond, detail) {
+  if (!cond) failures++;
+  lines.push((cond ? 'PASS ' : 'FAIL ') + name + (detail === undefined ? '' : '  [' + detail + ']'));
+}
+function done() {
+  document.title = failures ? ('FAILURES: ' + failures) : 'ALL PASS';
+  document.getElementById('out').textContent = document.title + '\n' + lines.join('\n');
+}
+const wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+const frame = document.getElementById('app');
+const errors = [];
+frame.addEventListener('load', async function () {
+  const w = frame.contentWindow;
+  const d = frame.contentDocument;
+  w.addEventListener('error', function (e) { errors.push(String(e.message)); });
+  w.onerror = function (m) { errors.push(String(m)); };
+
+  try {
+    await wait(1200);
+
+    check('app loaded with no script errors', errors.length === 0, errors.join(' / '));
+    /* The app's CSP forbids eval (correctly), so the harness reaches its
+       lexical globals the only other way: an inline script in its own
+       document, which 'unsafe-inline' allows. */
+    const ev = function (src) {
+      const tag = d.createElement('script');
+      tag.textContent = 'window.__probe = (function(){ try { return (' + src + '); }'
+        + ' catch (e) { return { __err: String(e) }; } })();';
+      d.body.appendChild(tag);
+      tag.remove();
+      return w.__probe;
+    };
+
+    check('the zip reader is on the page', ev('typeof Unzip === "object" && typeof Unzip.open === "function"'));
+    check('the parser is on the page', typeof w.parseEPUB === 'function');
+    check('the dispatcher is on the page', typeof w.openLocalBook === 'function');
+    check('DecompressionStream is available in this engine', typeof w.DecompressionStream === 'function');
+
+    /* The import cards are rendered by the upload view, not by index.html. */
+    ev('renderUpload()');
+    await wait(400);
+    const input = d.querySelector('#file-input');
+    check('the import card accepts both free formats',
+      input && /\.pdf/.test(input.accept) && /\.epub/.test(input.accept), input && input.accept);
+    const card = d.querySelector('#upload-zone .import-card-head strong');
+    check('the card says so', !!card && /EPUB/i.test(card.textContent), card && card.textContent);
+
+    /* The real import path: the same call the file picker makes. */
+    const buf = await (await fetch('books/alice.epub')).arrayBuffer();
+    const file = new w.File([buf], "Alice's Adventures in Wonderland.epub", { type: 'application/epub+zip' });
+    await w.openLocalBook(file);
+    await wait(1500);
+
+    const f = ev('AppState.currentFile');
+    check('a file was imported', !!f, f && f.kind);
+    check('it is an epub', f && f.kind === 'epub');
+    check('with words', f && f.words.length > 20000, f && f.words.length);
+    check('with exact paragraph starts', f && f.rawLines.every(function (l) { return l.paraStart; }));
+    check('with its declared chapters', f && f.chapters && f.chapters.length === 16, f && f.chapters && f.chapters.length);
+
+    check('the reader is the visible view',
+      !!d.querySelector('#view-reader.active, #view-reader:not(.hidden)'),
+      Array.prototype.slice.call(d.querySelectorAll('.view')).filter(function (v) {
+        return v.classList.contains('active') || !v.classList.contains('hidden');
+      }).map(function (v) { return v.id; }).join(','));
+    const chapters = ev('AppState.chapters');
+    check('the index panel uses the declared chapters, not the detector',
+      chapters.length === 16 && chapters[0].rule === 'epub-nav',
+      chapters.length + '/' + (chapters[0] || {}).rule);
+    check('the library row shows the book',
+      ev('loadLibrary()').some(function (it) { return it.kind === 'epub'; }),
+      ev('loadLibrary()').map(function (it) { return it.kind; }).join(','));
+    check('the engine it opened in is Page (§8.5 / §4)',
+      ev('AppState.currentEngine') === 'page', ev('AppState.currentEngine'));
+
+    /* Page mode is the default and the engine every nudged read lands in, so
+       it is the one that must render this. */
+    const stage = d.querySelector('#page-stage, .page-stage, #reader-stage');
+    await wait(800);
+    const shown = d.querySelector('#view-reader');
+    check('the reader painted some words', !!shown && shown.textContent.replace(/\s+/g, ' ').length > 200,
+      shown && shown.textContent.replace(/\s+/g, ' ').slice(0, 60));
+    check('no script errors during the import', errors.length === 0, errors.join(' / '));
+
+    /* The resume path, which is where the declared index was quietly being
+       dropped: saveFileData() writes an allowlist of keys. */
+    ev('renderLibrary ? renderLibrary() : null');
+    const entry = ev('loadLibrary().filter(function (it) { return it.kind === "epub"; })[0]');
+    check('the library entry survives a save', !!entry, entry && entry.name);
+    ev('AppState.currentFile = null');
+    const tag = d.createElement('script');
+    tag.textContent = 'resumeFromLibrary(loadLibrary().filter(function (it) '
+      + '{ return it.kind === "epub"; })[0], "library")';
+    d.body.appendChild(tag);
+    tag.remove();
+    await wait(2000);
+
+    const r = ev('AppState.currentFile');
+    check('resume reloads the book', !!r && r.words.length > 20000, r && r.words.length);
+    check('resume keeps the declared chapters rather than re-guessing them',
+      ev('AppState.chapters.length') === 16 && ev('AppState.chapters[0].rule') === 'epub-nav',
+      ev('AppState.chapters.length') + '/' + ev('AppState.chapters[0].rule'));
+    check('still no script errors', errors.length === 0, errors.join(' / '));
+  } catch (e) {
+    failures++;
+    lines.push('THREW ' + (e && (e.message || e)) + '\n' + ((e && e.stack) || ''));
+  }
+  done();
+});
+</script>

@@ -41,7 +41,13 @@ function renderReader(options) {
   AppState.currentIndex = startIndex;
   AppState.currentEngine = savedEngine;
   AppState.lastReaderEngine = savedEngine;
-  AppState.chapters = detectChapters(file);
+  /* A book that brought its own index keeps it: an EPUB's nav document carries
+     real chapter titles, so §5 does not run the detector over a file that
+     declared them. An empty array means nothing was declared and the detector
+     is still the answer — the distinction is why epub.js always sets one. */
+  AppState.chapters = (Array.isArray(file.chapters) && file.chapters.length)
+    ? file.chapters
+    : detectChapters(file);
   AppState.isIndexOpen = false;
 
   /* §9.6. The denominator free_book_downloaded lacks — a catalogue book that

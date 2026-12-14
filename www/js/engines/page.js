@@ -418,6 +418,14 @@ const PageEngine = (function() {
       const start = chapters[i].wordIndex;
       if (typeof start !== 'number' || start < 0 || start >= _words.length) continue;
 
+      /* A declared chapter whose target is not a heading in the text (an EPUB
+         nav entry pointing at the first paragraph of a document that has no
+         heading element of its own). It is a real index entry and navigates
+         correctly; what it must not do is make that paragraph *look* like a
+         heading, which is §4.1 rule 5's false positive arriving by another
+         door. */
+      if (chapters[i].noHeadingText) continue;
+
       const titleWords = String(chapters[i].title || '').split(/\s+/).filter(Boolean).length;
       let end = _nextAbove(paraStarts, start);
       if (end === -1) end = titleWords ? start + titleWords : start + 1;

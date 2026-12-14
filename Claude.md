@@ -103,6 +103,8 @@ www/
 worker/            — §8.6's receiver (Worker + D1 + wrangler.toml). Not in the app bundle.
 site/              — §28.4's useflowread.com: landing, tools, the web reader. Not in the app bundle.
 video/             — §27's store promo (Remotion). Not in the app bundle; `out/` is gitignored.
+tests/epub/        — 17.5's browser harness: the parser needs a real DOM. Not a test runner,
+                     not in the app bundle; `books/` is gitignored and rebuilt by its README.
 android/app/src/main/java/com/flowread/app/
   FlowReadIapPlugin.java · FlowReadOcrPlugin.java · FlowReadDeviceSyncPlugin.java
   MainActivity.java · FlowReadNudgePlugin.java · FlowReadWidgetProvider.java
@@ -237,7 +239,9 @@ engine caches a grid, so **no `fr_page_layout` bump is owed** by a change confin
    **indent, no blank line** (owner), like a printed book. The measurement and the visible leaves
    must keep building markup from the *same* `_wordsHtml`; built separately they can disagree about
    where a page ends.
-5. **Chapter headings are styled from the detector's ranges, through that same `_wordsHtml`** — a
+5. **Chapter headings are styled from the chapter index's ranges, through that same `_wordsHtml`**
+   — the detector's, or the ones a format declared for itself (§5's EPUB nav, which may mark an
+   entry as navigation-only and therefore unstyled) — a
    word *range* in a block, sized in `em` so font-scale carries it, never indented, never its own
    palette (only depth 1 takes `--accent`). **A heading may never be stranded at the foot of a page**
    (`_pullBackOrphanHeading` moves it whole, only ever *backwards* and never past the start of the
@@ -320,13 +324,31 @@ An EPUB is a zip of XHTML, so `paraStart` is **exact** — one per block element
 and must never be inferred from geometry. **The spine and the nav document carry real chapter
 titles**, which makes §5's detector not merely more accurate but *unnecessary* for an EPUB: a
 declared title beats a guessed one, so the detector is **not run** on a file that brought its own
-index, and a book whose nav is missing or empty falls back to the detector rather than to nothing.
+index. A file that declared none falls back to **its own heading elements first, and only then to
+the detector** (amended 2026-12-14, 17.5): an `<h1>` is the author's markup rather than a guess made
+from capitalisation, so the same "declared beats guessed" rule that excludes the detector also ranks
+the markup above it. **The index is also what Page mode styles** (§4.1 rule 5), which makes one case
+load-bearing: a nav entry may point at a document with no heading in it, where the words at that
+index are the first paragraph of prose. Such an entry **navigates but is never styled** —
+`noHeadingText` — or a declared nav would set a book's opening paragraphs in heading type, which is
+rule 5's false positive arriving through another door.
+
+A content document is parsed as the **XHTML it is**, falling back to the HTML parser only when that
+fails. Not a preference: `<a id="x"/>` is a complete empty element in XHTML and an unclosed tag in
+HTML, and the HTML parser's recovery wraps every following paragraph inside it — on a real book that
+silently collapsed a whole chapter into one "paragraph" with every word still present and in order,
+which is the §1.5 failure hardest to see.
+
 The OPF's `cover` gives §14 a real cover with no page-one render. Three limits: **a DRM-protected
 file must fail by name** ("this file is protected"), never silently and never as a parse error
-(§1.5) · **fixed-layout EPUBs are out of scope**, because a word stream is the premise of all five
-engines, and one must say so rather than render nonsense · **no `epub.js`, no `JSZip`** — §20 forbids
-npm utility packages and the renderer would be thrown away, so the zip reader is vendored and uses
-the platform's own `DecompressionStream('deflate-raw')`.
+(§1.5) — but **font obfuscation is not DRM**: `META-INF/encryption.xml` is present for both, and
+what decides it is whether a *content* document is encrypted, because refusing a readable book is
+its own confident wrong answer · **fixed-layout EPUBs are out of scope**, because a word stream is
+the premise of all five engines, and one must say so rather than render nonsense · **no `epub.js`,
+no `JSZip`** — §20 forbids npm utility packages and the renderer would be thrown away, so the zip
+reader is vendored and uses the platform's own `DecompressionStream('deflate-raw')`. That sets a
+**device floor of WebView 80**, which minSdk 24 does not guarantee; a device below it is told it
+cannot open EPUBs, never shown a parse error that blames the book for the browser.
 
 **Chapter detection classifies paragraphs, not lines** (notes §6.2). `detectChapters` groups through
 `ParagraphStructure`, so the index is built from the same boundaries Page mode renders. Five rules:

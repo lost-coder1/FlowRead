@@ -8,7 +8,13 @@ decision taken. Completed work and resolved device findings live in
 **[Tasks-archive.md](Tasks-archive.md)**. The split rule: anything that would change a future
 decision stays here or in `Claude.md`; a record of an action already taken goes to the archive.
 
-**Last updated:** 2026-12-14 — **17.18**: the site's header was a dead end on a phone and now
+**Last updated:** 2026-12-14 — **17.5 is built** (branch `epub-support`, device run owed): EPUB is
+a free format beside PDF, parsed off its own markup rather than inferred, with the book's declared
+chapter index replacing the detector. Four defects were found by running it — one of which lost
+3,873 paragraphs of Crime and Punishment without anything looking wrong. `Claude.md` §5 and §4.1
+rule 5 were amended before the code was finished.
+
+**Previously:** 2026-12-14 — **17.18**: the site's header was a dead end on a phone and now
 carries a menu button driven by the site's first shared script; the workings phone is centred and
 sticky; the Reddit mark is redrawn; and **every asset the site and the theme serve is versioned**,
 after two correct deploys looked unchanged on the owner's device. Merged to `master` (`db8354a`).
@@ -417,7 +423,7 @@ globally, India included.
 | 17.2 | **DSA trader status** — decide the address, then declare | owner decision | 28.3 |
 | 17.3 | `en-US` listing rewritten off the India framing; screenshot art re-rendered | — | 28.3, 27 |
 | 17.4 | Privacy policy: GDPR / UK-GDPR section, published and verified byte-identical against the **hosted** file | 17.3 | 28.3, 21 |
-| 17.5 | EPUB parser + vendored `unzip.js`; DRM and fixed-layout refused **by name** | — | 28.6, 5 |
+| 17.5 | EPUB parser + vendored `unzip.js`; DRM and fixed-layout refused **by name** | — | 28.6, 5 | ✅ **built 2026-12-14** — branch `epub-support`, device run owed |
 | 17.6 | `application/epub+zip` intents; the catalogue's third format | 17.5 | 28.6, 12 |
 | 17.7 | `platform.js` — the Capacitor/browser seam | — | 28.5 |
 | 17.8 | `/read` on that seam, stating plainly that the nudge is Android-only | 17.7, 17.5 | 28.5 |
@@ -771,6 +777,76 @@ the header with the mark, the benefit framing, and a closing CTA that actually o
 starts flattering the reader to convert better is the one thing these pages cannot do. **The third
 tool, how-long-is-this-book, is still unbuilt** and should be written in the new design rather than
 the old.
+
+### 17.5 — EPUB ✅ **built 2026-12-14, branch `epub-support` — device run owed**
+
+`js/vendor/unzip.js` + `js/parser/epub.js`, wired into the import path, the library, the reader's
+index and §14's covers. **Free, with PDF** (§3): one card now reads *PDF or EPUB*, one file input
+accepts both, and `openLocalBook()` routes on what the file is rather than on which button was
+pressed — a reader with a book on their phone should not have to know which of two entry points
+their copy needs.
+
+**What the format buys, which is the whole reason §5 puts it on the DOCX-grade path:**
+`paraStart` is **exact**, one per block element, with nothing inferred from geometry; the nav
+document's **declared chapter titles** replace the detector outright; and the OPF's cover gives a
+real cover with no page-one render (`BookCover.cacheImageBytes`, which cannot touch the network
+even in principle — the stronger version of the guarantee `cacheRemote` makes).
+
+**Four defects found by running it rather than by reading it**, which is the part worth keeping:
+
+1. **An `<a id="x"/>` swallowed a chapter.** Content documents were parsed with `text/html`. In
+   XHTML that tag is a complete empty element; in HTML it is unclosed, and the parser's recovery
+   wraps every following paragraph inside it. Crime and Punishment arrived with **201 paragraphs
+   instead of 4,074** — every word present, in the right order, with the paragraph structure
+   silently gone. Nothing looked wrong. Content documents are parsed as XHTML now, with HTML as the
+   fallback for files that do not parse, and §5 records why.
+2. **`saveFileData()` is an allowlist, so the declared index was dropped on resume.** The book
+   opened with its real chapter titles and, the second time, with the detector's guesses at them —
+   the same book quietly getting worse (§1.5). `chapters` is persisted, `resumeFromLibrary` restores
+   it, and the harness now covers the resume path because that is where this lived.
+3. **A nav entry that points at prose must not be styled as a heading.** §4.1 rule 5 styles the
+   chapter index's ranges, so a book whose nav targets documents with no heading element would have
+   set its own opening paragraphs in heading type. Such entries carry `noHeadingText`: they
+   navigate, and `page.js` skips them when building ranges. §4.1 rule 5 and §5 are amended.
+4. **Font obfuscation is not DRM.** `META-INF/encryption.xml` is present for both, so its mere
+   existence cannot be the test — what decides it is whether a *content* document is encrypted.
+   Refusing a readable book "by name" would be its own confident wrong answer.
+
+**Amended in `Claude.md` before the code was finished, not after** (§5, §4.1 rule 5, §2's tree):
+the heading-element rung between a declared nav and the detector is new. An `<h1>` is the author's
+markup, not a guess made from capitalisation, so the rule that excludes the detector also ranks the
+markup above it — a book with no nav gets its real headings rather than §5's five shape rules.
+
+**The device floor is stated once, in `vendor/unzip.js`.** `DecompressionStream` is Chrome 80
+(Feb 2020); minSdk 24 does not guarantee it, though WebView updates through Play independently of
+the OS and Chrome supported Android 7 to v119, so it binds on nothing in practice. Where it does,
+the reader is told the **device** cannot open EPUBs — never a parse error, which would blame the
+book for the browser. Store and deflate only, and Zip64 refused by name rather than half-read.
+
+**Tested in a browser, because the parser needs a real DOM** (`tests/epub/`, three pages, not a test
+runner and not in the app bundle):
+- **37 checks on 10 built fixtures** — EPUB 3 nav with nested entries and fragments · EPUB 2 NCX
+  with `../` paths and a `linear="no"` item · DRM · font obfuscation · fixed layout · no index at
+  all · a nav whose targets are prose · **Devanagari** (§16) · nested `<section>`s with
+  self-closing anchors · a file that is not a zip · a file with almost no text.
+- **60 checks on five real Project Gutenberg books** (Pride and Prejudice at 23.7 MB, Moby Dick,
+  Frankenstein, Crime and Punishment, Alice) — 29k to 216k words, 16 to 145 declared chapters,
+  **parsed in 0–10 ms each**. Gutenberg is the population that matters: 127 of §12's 150 entries.
+- **23 checks through the app itself** — the real import call, the reader opening in Page mode on
+  the declared index, the library row, and the resume.
+- Eyes on it too: Page mode renders a real EPUB with §4.1 rule 4's indent-no-blank-line and
+  "CHAPTER III" styled as a depth-1 heading from the book's own nav.
+
+**One faithful ugliness, recorded so it is not "fixed".** Gutenberg's own generated ToC for Pride
+and Prejudice contains entries like *"I hope Mr. Bingley will like it. CHAPTER II."* — an
+illustration caption swept into the heading. That is what the file declares, and every other reader
+shows the same thing. §5's rule is that a declared title beats a guessed one, not that a declared
+title is always good.
+
+**Still owed, and deliberately not in this branch:** 17.6 — the `application/epub+zip` share-sheet
+and "Open with" intents, and the catalogue's third format in `free-books.js`. And a device run:
+everything above is Chrome on a desktop, where §8.4's OEM realities and a phone's own WebView are
+not in evidence.
 
 ### 17.17 — domain email (opened 2026-12-10, owner)
 

@@ -177,6 +177,37 @@ const BookCover = (function() {
   }
 
   /**
+   * Store a cover that arrived as bytes rather than as a URL.
+   *
+   * An EPUB declares its cover inside the zip (§28.6), so there is nothing to
+   * fetch — which is the stronger version of the guarantee cacheRemote() makes
+   * about the share card: this path cannot touch the network even in principle.
+   *
+   * Same discipline otherwise: self-validating, so unless the bytes decode into
+   * an image nothing is written and the cover falls back to the typographic
+   * one; silent, because a missing cover is not something to tell the reader
+   * about (§1.5); and it never replaces a cover already cached, which is what
+   * keeps an already-rendered PDF page one — the real edition — in place.
+   */
+  async function cacheImageBytes(fileId, bytes, mimeType) {
+    if (!fileId || !bytes || !bytes.length) return false;
+    if (localStorage.getItem(FLAG_PREFIX + fileId) === '1') return false;
+    if (_memo[fileId]) return false;
+    try {
+      const type = /^image\//.test(mimeType || '') ? mimeType : 'image/jpeg';
+      const raw = await _blobToDataUrl(new Blob([bytes], { type: type }));
+      if (!raw) return false;
+      const cover = await _downscale(raw);
+      if (!cover) return false;        /* not an image this WebView can decode */
+      await _writeCache(fileId, cover);
+      _memo[fileId] = cover;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /**
    * A cover for a library item, or null when the file has no artwork to take
    * one from. Never throws and never blocks on the network.
    */
@@ -216,5 +247,6 @@ const BookCover = (function() {
     }
   }
 
-  return { get: get, getImage: getImage, cacheRemote: cacheRemote, forget: forget };
+  return { get: get, getImage: getImage, cacheRemote: cacheRemote,
+           cacheImageBytes: cacheImageBytes, forget: forget };
 })();

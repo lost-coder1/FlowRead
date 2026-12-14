@@ -1,0 +1,124 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>epub harness</title>
+<script src="../../www/js/vendor/unzip.js"></script>
+<script src="../../www/js/parser/epub.js"></script>
+<pre id="out">running</pre>
+<script>
+const lines = [];
+function say(s) { lines.push(s); }
+function check(name, cond, detail) {
+  say((cond ? 'PASS ' : 'FAIL ') + name + (detail === undefined ? '' : '  [' + detail + ']'));
+}
+
+async function load(name) {
+  const res = await fetch('books/' + name);
+  return await res.arrayBuffer();
+}
+async function parse(name) {
+  return await parseEPUB(await load(name));
+}
+async function refuses(name) {
+  try { await parse(name); return '(no error)'; }
+  catch (e) { return (e && e.type) || String(e); }
+}
+
+(async function () {
+  try {
+    /* 1. EPUB 3 with a declared nav */
+    const d = await parse('declared.epub');
+    check('declared: words', d.words.length > 200, d.words.length);
+    check('declared: title', d.metadata.title === 'The Declared Book', d.metadata.title);
+    check('declared: author', d.metadata.author === 'A. Author', d.metadata.author);
+    check('declared: every rawLine is a paragraph start',
+      d.rawLines.every(function (l) { return l.paraStart === true; }), d.rawLines.length + ' lines');
+    check('declared: nav doc kept out of the word stream',
+      d.words.indexOf('One:') === -1 || d.words.slice(0, 6).join(' ').indexOf('Beginning') !== -1,
+      d.words.slice(0, 8).join(' '));
+    check('declared: script and style text excluded',
+      d.words.indexOf('var') === -1 && d.rawLines.every(function (l) { return l.text.indexOf('p{}') === -1; }));
+    check('declared: <br/> is a word boundary',
+      d.words.indexOf('a') !== -1 && d.words.indexOf('break') !== -1 && d.words.indexOf('abreak') === -1);
+    check('declared: 3 chapters from nav', d.chapters.length === 3,
+      d.chapters.map(function (c) { return c.title + '@' + c.wordIndex + '/d' + c.depth; }).join(' | '));
+    check('declared: nested nav entry is depth 2',
+      d.chapters[1] && d.chapters[1].depth === 2, d.chapters[1] && d.chapters[1].depth);
+    check('declared: fragment resolved to the sub-heading, not the doc start',
+      d.chapters[1] && d.chapters[1].wordIndex > d.chapters[0].wordIndex
+        && d.chapters[1].wordIndex < d.chapters[2].wordIndex,
+      d.chapters.map(function (c) { return c.wordIndex; }).join(','));
+    check('declared: every chapter lands on a real heading',
+      d.chapters.every(function (c) { return !c.noHeadingText; }));
+    check('declared: chapter word index is the heading text',
+      d.words[d.chapters[0].wordIndex] === 'One:', d.words[d.chapters[0].wordIndex]);
+    check('declared: cover declared', !!(d.cover && /cover\.png$/.test(d.cover.path)), d.cover && d.cover.path);
+    check('declared: pageWordIndex tracks 300-word pages',
+      d.pageWordIndex[0] === 0 && d.pageWordIndex[1] === 300, d.pageWordIndex.slice(0, 3).join(','));
+
+    /* 2. EPUB 2 with an NCX and ../ paths */
+    const o = await parse('older.epub');
+    check('older: 3 NCX entries', o.chapters.length === 3,
+      o.chapters.map(function (c) { return c.title + '@' + c.wordIndex; }).join(' | '));
+    check('older: nested navPoint is depth 2', o.chapters[1].depth === 2, o.chapters[1].depth);
+    check('older: cover resolved through ../', !!(o.cover && o.cover.path === 'img/c.png'),
+      o.cover && o.cover.path);
+    check('older: linear="no" item excluded', o.words.indexOf('advertisement') === -1);
+    check('older: nav entry on a <p id> is flagged noHeadingText',
+      o.chapters[1].noHeadingText === true, JSON.stringify(o.chapters[1]));
+
+    /* 3-5. the three refusals */
+    check('drm: refused by name', (await refuses('drm.epub')) === 'epub-drm', await refuses('drm.epub'));
+    check('fixed layout: refused by name',
+      (await refuses('fixed.epub')) === 'epub-fixed-layout', await refuses('fixed.epub'));
+    const f = await parse('obfuscated-font.epub');
+    check('font obfuscation is not DRM: opens', f.words.length > 100, f.words.length);
+
+    /* 6. no declared index at all */
+    const n = await parse('no-nav.epub');
+    check('no nav: falls back to heading elements', n.chapters.length === 2,
+      n.chapters.map(function (c) { return c.title + '/' + c.rule; }).join(' | '));
+    check('no nav: heading titles are the real text',
+      n.chapters[0].title === 'Heading One', n.chapters[0].title);
+
+    /* 7. a nav whose targets are prose */
+    const p = await parse('nav-no-headings.epub');
+    check('prose targets: chapters still built', p.chapters.length === 2, p.chapters.length);
+    check('prose targets: every one flagged noHeadingText',
+      p.chapters.every(function (c) { return c.noHeadingText === true; }),
+      JSON.stringify(p.chapters.map(function (c) { return c.noHeadingText; })));
+
+    /* 9. Devanagari: the parser must be script-agnostic (§16) */
+    const h = await parse('hindi.epub');
+    check('hindi: title read', h.metadata.title === '\u091c\u093e\u0924\u093f \u0915\u093e \u0935\u093f\u0928\u093e\u0936', h.metadata.title);
+    check('hindi: words split on whitespace, danda kept with its word',
+      h.words.indexOf('\u0939\u0948\u0964') !== -1, h.words.slice(0, 6).join(' '));
+    check('hindi: nav titles are Hindi', h.chapters.length === 2
+      && h.chapters[0].title === '\u0905\u0927\u094d\u092f\u093e\u092f \u0967',
+      h.chapters.map(function (c) { return c.title; }).join(' | '));
+    check('hindi: chapters land on their headings',
+      h.chapters.every(function (c) { return !c.noHeadingText; }));
+
+    /* 10. nested sections and XHTML self-closing anchors in one file */
+    const ns = await parse('nested.epub');
+    check('nested: paragraphs survive section nesting', ns.rawLines.length >= 8, ns.rawLines.length);
+    check('nested: a self-closing <a/> does not swallow the chapter',
+      ns.rawLines.every(function (l) { return l.text.split(/\s+/).length < 200; }),
+      Math.max.apply(null, ns.rawLines.map(function (l) { return l.text.split(/\s+/).length; })));
+    check('nested: section ids resolve to their headings',
+      ns.chapters.length === 2 && ns.chapters.every(function (c) { return !c.noHeadingText; }),
+      JSON.stringify(ns.chapters.map(function (c) { return [c.title, c.wordIndex, !!c.noHeadingText]; })));
+
+    /* 8. junk */
+    check('not a zip: refused as invalid', (await refuses('notazip.epub')) === 'epub-invalid',
+      await refuses('notazip.epub'));
+    check('too little text: empty-document', (await refuses('empty.epub')) === 'empty-document',
+      await refuses('empty.epub'));
+  } catch (e) {
+    say('THREW ' + (e && (e.type || e.message || e)));
+    say((e && e.stack) || '');
+  }
+  const failed = lines.filter(function (l) { return l.indexOf('FAIL') === 0 || l.indexOf('THREW') === 0; });
+  document.title = failed.length ? ('FAILURES: ' + failed.length) : 'ALL PASS';
+  document.getElementById('out').textContent = document.title + '\n' + lines.join('\n');
+})();
+</script>
