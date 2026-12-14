@@ -22,6 +22,8 @@
 			     width="30" height="30" alt="">
 			<span class="wm">Flow<span>Read</span></span>
 		</a>
+		<input class="nav-check" type="checkbox" id="nav-open" aria-label="<?php esc_attr_e( 'Menu', 'flowread' ); ?>">
+		<label class="nav-burger" for="nav-open" aria-hidden="true"><i></i><i></i><i></i></label>
 		<?php
 		if ( has_nav_menu( 'primary' ) ) {
 			wp_nav_menu(
