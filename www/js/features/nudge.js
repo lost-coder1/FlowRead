@@ -812,6 +812,16 @@ const NudgeFeature = (function() {
         '</div>' +
       '</div>';
 
+    /* §28.7's first route, and the intended first ask: the celebration has been
+       acknowledged and the user has just chosen the book over the app for the
+       tenth time. Not inside the modal — §8.1 and §22 rule 1 keep anything that
+       asks the user for something off the nudge path's screens — and never
+       before `closeActiveModal()`, or Play's dialog would land on top of ours. */
+    const _askReview = function() {
+      if (typeof ReviewFeature === 'undefined') return;
+      try { ReviewFeature.afterNudgeUnlock(cel.total); } catch (_) {}
+    };
+
     qs('#btn-nudge-keep-reading').addEventListener('click', function() {
       closeActiveModal();
       /* They chose the book. Stop counting and stop asking for this read. */
@@ -824,10 +834,16 @@ const NudgeFeature = (function() {
           dismissed: false,
         }).catch(function() {});
       }
+      _askReview();
     });
     qs('#btn-nudge-go').addEventListener('click', function() {
       closeActiveModal();
       AppState.nudgeContext = ctx;
+      /* Asked before leaving, not after: `_unlockAndReturn()` sends the user to
+         the app they came from, and a dialog raised into a backgrounded WebView
+         is a dialog nobody sees. Play may well show nothing here — which is
+         why the ask is spent either way and never retried (§28.7 rule 3). */
+      _askReview();
       _unlockAndReturn();
     });
   }

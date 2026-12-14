@@ -436,7 +436,7 @@ globally, India included.
 | 17.9 | Domain, Cloudflare DNS, WordPress in `/blog`, `flowread-tokens.css` | — | 28.4 | ✅ **mostly done 2026-12-10** — see below; **Cloudflare deferred** |
 | 17.10 | Landing page | 17.9 | 28.4 | ✅ **redesigned and live 2026-12-10** (branch `site-landing-redesign`) |
 | 17.11 | The funnel tools (screen-time→books, reading-speed test, how-long-is-this-book) | 17.9 | 28.4 | two of three live 2026-12-10 |
-| 17.12 | In-app review ask, sequenced **behind** §14's share offer | — | 28.7 |
+| 17.12 | In-app review ask, sequenced **behind** §14's share offer | — | 28.7 | ✅ **built 2026-12-15** (branch `nudge-app-icon`) — **device run owed** |
 | 17.13 | Drop curation for Tier 1 readers — curation only, never a regional re-ordering of the shelf | — | 28.1, 12 |
 | 17.14 | WordPress plugins: decide the set, install and activate | 17.9 | 28.4 | **still open** — the installed set is now *known* (below), not yet decided or pruned |
 | 17.15 | Delete the WordPress sample content; publish at least one real post | 17.9, 17.14 | 28.4 | ✅ **done 2026-12-10** — sample post deleted, `/blog/average-reading-speed/` live |
@@ -1120,6 +1120,84 @@ ever gets a recurring exclusive (§3), which this phase raises the price of rath
 
 ---
 
+## Task 17.12 — the in-app review ask ✅ **built 2026-12-15, branch `nudge-app-icon` — device run owed**
+
+**The owner's question was *when*,** and the two obvious answers are both wrong: a finished book and
+a streak day are §14's, where a share reaches a non-user and a rating only reaches a ranking (§21).
+§8.1 and §22 rule 1 rule out the nudge screen and the unlock modal outright. What is left is the
+moment just *after* a success has been acknowledged, and there are two of them.
+
+**Route 1 — the 10th completed nudge-read**, as §25's celebration modal closes. The intended first
+ask: the user has chosen the book over the app ten times, so the product has proven its own thesis
+to exactly the person being asked. §25 already fires a milestone there, so no new threshold was
+invented. Asked *before* `_unlockAndReturn()` on the "go to the app" button — that call backgrounds
+the WebView, and a dialog raised into a backgrounded WebView is one nobody sees.
+
+**Route 2 — a finished book, spent on the next app open.** `offerBookFinished` and
+`openSheetForBook` arm a flag; `renderUpload()` spends it, after `checkMilestones()`. So a share and
+a rating are never on the same render. **Armed from inside `share-stats.js`, not from the engines** —
+those two functions are where the offer resolves, and the five engine call sites would have been five
+chances to forget one.
+
+**Three guards beyond §28.7 rule 4's one-per-90-days and two-per-lifetime:**
+- **A 7-day tenure floor.** Route 1 cannot be reached faster, but a short book finished on install
+  day can.
+- **Never while one of our own modals is open.** Play's dialog is a modal we do not draw and cannot
+  dismiss, and §20 allows one at a time.
+- **Never in a session where the error card appeared** (`window.__frErrorShown`, set in `app.js`'s
+  boundary). Sentiment cannot be measured; an app that visibly broke ten minutes ago can be. Found
+  the hard way the same afternoon — see the nudge-icon entry below.
+
+**The ask is spent before the call, never after.** Play may show nothing at all, and a flag spent
+only on success would retry forever against a quota that is invisible by design.
+
+**`tests/review/run.js`, 18 checks, all passing.** Not optional: two asks in a lifetime 90 days apart
+cannot be checked by hand, and every gate fails silently in the same direction — it asks nobody, or
+it asks everybody. Covers the 89/91-day boundary, the lifetime cap, the tenure floor, both guards,
+and the armed flag being spent even when the ask is refused.
+
+**The dependency is `com.google.android.play:review:2.0.2`** — §28.7's pre-approved §20 ask. One
+trap: its `Task` is `com.google.android.gms.tasks.Task`. The 1.x docs name
+`com.google.android.play.core.tasks`, which no longer exists since Play Core was split.
+
+**What a device run cannot prove:** whether the dialog appears. Play throttles it on an unexposed
+quota and a debug build does nothing, which is correct (§28.7 rule 3). What *is* checkable is that
+the celebration still closes cleanly, home still renders, and nothing in the UI claims a dialog was
+shown.
+
+---
+
+## OCR prefix lowered to 10 pages ✅ **built 2026-12-15 (owner) — device run owed**
+
+**Asked for plainly:** a scan should be readable sooner. `OCR_PREFIX_PAGES` was 20, and §16.32's
+Phase 2 note says why — it is where both cleaning passes start working, not a number chosen for
+feel. So each pass was checked rather than overruled:
+
+- **Running heads are safe at 10 unchanged.** `_ocrRunningLines`' threshold is
+  `max(3, pages × 0.12)`, which is 3 at ten pages exactly as it was at twenty, so a head repeating
+  on every page still clears it.
+- **Page numbers were not.** `_ocrPageNumberLines` needs one constant offset repeating
+  `OCR_PAGENO_MIN_RUN` (10) times, and ten pages cannot produce ten hits once front matter and
+  chapter openings omit their folio. Page numbers would have survived into the prefix and vanished
+  on the swap — text changing under the reader, which §1.5 forbids.
+
+**The fix is to scale the run with the sample, exactly as the running-head rule already does:**
+`_ocrPageNoRun()` = half the pages, floored at 5, **capped at the full-book figure**. Verified:
+≤10 pages → 5, 12 → 6, 15 → 8, and **20 or more → 10, so every full book is cleaned bit-for-bit as
+before.** Only the prefix changed.
+
+**Why 5 is a safe floor, and the honest limit of that claim.** A constant offset repeating five
+times means five bare numerals rising in step with the page they sit on. Chapter markers cannot do
+that — pages advance faster than chapters, so each marker sits at its own offset — *unless* a book
+numbers something once per page for five consecutive pages. A poem or plate number does exactly
+that, and is indistinguishable from a folio at ten repeats too. **The risk is widened slightly, not
+created.**
+
+**Device run owed on a real scan**, and the specific thing to look at is the first ten pages: no
+stray page numbers in the reading text, running heads gone, and the chapter list still sane.
+
+---
+
 ## Decisions log
 
 | Date | Decision | Reasoning |
@@ -1149,6 +1227,8 @@ ever gets a recurring exclusive (§3), which this phase raises the price of rath
 | 2026-12-10 | **No `epub.js`, no JSZip — a vendored ~200-line zip reader instead** (17.5). | epub.js needs JSZip beside it and lands ~465 KB minified for a bundle whose main contribution, a renderer, is thrown away: FlowRead renders from a word array. §20 forbids npm utility packages, and this would be the app's largest dependency for the part of the job already done. Store+deflate through the platform's own `DecompressionStream('deflate-raw')` is the only missing piece, and one file serves Android and `/read`. |
 | 2026-12-10 | **The web reader is a `platform.js` seam, never a fork of `www/`** (17.7). | A fork loses on the first §4.1 change — fifteen pagination rules would then exist in two places. Storage, wake lock and share map to browser equivalents; nudge, OCR, IAP and device sync are **absent rather than stubbed**, because a stub that looks present is the §1.5 failure. |
 | 2026-12-10 | **WordPress is confined to `/blog`; the root and the tools are hand-built** (17.9–17.11). | Conversion pages and a content engine want opposite things, and a theme is how a second design system arrives — §15 is one palette and one type scale. `flowread-tokens.css` is the single shared artefact, imported by both renderers. WordPress is also the only attack surface this project has ever had, so it gets minimal plugins, auto-updates and Cloudflare in front. |
+| 2026-12-15 | **The rating ask's two moments: the 10th completed nudge-read, and a finished book spent on the next app open** (17.12, built). | §28.7 fixed the rules and left the trigger open. The 10th nudge-read is the moment the product's own thesis has been proven to that user ten times, it is rare and earned, and §25 already fires a milestone there. A finished book is the strongest positive signal available but the instant belongs to §14, so it arms a flag and home spends it — a share and a rating are never on the same screen. Three guards added beyond the spec: a 7-day tenure floor, never over one of our own modals, and never in a session where the error card appeared. |
+| 2026-12-15 | **The OCR prefix is 10 pages, not 20** (owner). | A scan should be readable sooner. The 20 was sized for two cleaning passes: running heads still clear their threshold at ten, page numbers did not, so the page-number run now scales with the sample and is capped so a full book is cleaned exactly as before. Only the prefix changed. |
 | 2026-12-10 | **The rating ask is sequenced behind §14's share offer, never substituted for it** (17.12). | Play ratings are per-country, so Tier 1 opens at zero stars — worth asking for. But §21 puts the product in a distribution bottleneck: a share reaches a non-user, a rating reaches a ranking, and book completion and the streaks are already §14's. So the ask fires after the share offer resolves, and on the nudge path only after §25's celebration modal closes. The API is opaque — throttled on an unexposed quota, no rating returned, possibly never shown — so it is treated like §8.6's pings and the app keeps its own spent-flag bookkeeping. No sentiment gate: against Play policy and the dark pattern §1.3 forbids. |
 | 2026-11-20 | **No confetti; three restrained variants instead** (16.27). | The unlock sits two taps from the nudge screen, where §16's brief is explicitly "calm, not alarming", and §16 caps animation character at no-bounce and sub-second. A party-coloured burst is a different product's voice. Bloom/sweep/ring at §700–900ms in accent palette only carry the variability without the register change. |
 | 2026-11-20 | **"Invested", never "saved" — and the motivating line is a count, not minutes** (16.27). | "You saved 15 minutes of scrolling" is unmeasurable: nothing knows what the user would have scrolled, so it is the fabricated figure §24 forbids, however well it reads. Minutes *with the book* are measured, and so is how many times the user picked the book — which is the strongest true sentence available here. |

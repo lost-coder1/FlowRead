@@ -1475,12 +1475,19 @@ const ShareStats = (function() {
       if (!shouldOfferBookFinished(fileId)) return false;
       const book = collectStats().finished.find(function(b) { return b.id === fileId; });
       if (!book) return false;
-      return _showMilestone(
+      const shown = _showMilestone(
         t('share.milestone.book.title', { book: book.name }),
         t('share.milestone.book.body'),
         'book:' + book.id,
         function() { _markCelebrated(KEY_CELEBRATED_BOOKS, book.id); }
       );
+      /* §28.7: a finished book is the strongest positive signal the app has,
+         and §14 owns this instant. So the rating ask is armed here and spent on
+         the next app open — never on this render, where it would be competing
+         with the share offer for the same moment. Armed when the offer is made,
+         not when it is accepted: a decline is still a resolution. */
+      if (shown && typeof ReviewFeature !== 'undefined') ReviewFeature.armAfterBookFinished();
+      return shown;
     } catch (err) {
       console.warn('share-stats: finish offer failed', err);
       return false;
@@ -1494,6 +1501,9 @@ const ShareStats = (function() {
     try {
       _markCelebrated(KEY_CELEBRATED_BOOKS, fileId);
       openSheet({ preferHeroId: 'book:' + fileId, source: 'milestone' });
+      /* Page mode's tap — the offer resolved by being taken, which is the
+         strongest signal of the two. Same arming, same next-open spend. */
+      if (typeof ReviewFeature !== 'undefined') ReviewFeature.armAfterBookFinished();
     } catch (err) {
       console.warn('share-stats: finish share failed', err);
     }

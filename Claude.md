@@ -98,6 +98,7 @@ www/
              paragraphs.js · purchase.js · notifications.js · word-tap.js
              nudge.js · nudge-apps.js · book-cover.js · analytics-ping.js
              share-stats.js · leaderboard.js · widget-bridge.js · tips.js
+             review.js
              celebration.js · dictionary.js · morphology.js · saved-words.js
              highlights.js · share-handler.js
 worker/            — §8.6's receiver (Worker + D1 + wrangler.toml). Not in the app bundle.
@@ -105,9 +106,12 @@ site/              — §28.4's useflowread.com: landing, tools, the web reader.
 video/             — §27's store promo (Remotion). Not in the app bundle; `out/` is gitignored.
 tests/epub/        — 17.5's browser harness: the parser needs a real DOM. Not a test runner,
                      not in the app bundle; `books/` is gitignored and rebuilt by its README.
+tests/review/      — 17.12's gate harness: two asks in a lifetime cannot be checked by hand.
+                     Plain node, no device.
 android/app/src/main/java/com/flowread/app/
   FlowReadIapPlugin.java · FlowReadOcrPlugin.java · FlowReadDeviceSyncPlugin.java
   MainActivity.java · FlowReadNudgePlugin.java · FlowReadWidgetProvider.java
+  FlowReadReviewPlugin.java                                     — §28.7's ask, Play's own dialog
   FlowReadNudgeService.java · FlowReadNudgeBootReceiver.java   — §8.4's detection backend
 android/variables.gradle   — compileSdk/targetSdk/minSdk live HERE, not in app/build.gradle
 android/app/build.gradle   — versionCode/versionName, ML Kit + Billing deps
@@ -316,7 +320,11 @@ it cannot borrow from `pdf.js`: the header/footer band is the first and last lin
 reading order, since the plugin returns text and no boxes; and a bare numeral is kept, because
 `isNoiseLine` strips every one of them and in a scanned book **a page number and a chapter marker
 are the same string**. Page numbers are told apart by arithmetic — a constant offset from the page
-they sit on, repeating ten times or more — and `normalizeLine` had to stop deleting Devanagari
+they sit on, repeating ten times or more — **except on the short prefix a reader is offered while
+the rest of a scan is still being recognised, where ten repeats cannot exist**: there the run is
+half the pages, floored at five, and capped so a full book is cleaned exactly as before (owner,
+2026-12-15, with the prefix lowered to ten pages so a scan can be read sooner) — and
+`normalizeLine` had to stop deleting Devanagari
 (`\w` is ASCII-only, so every Hindi footer normalised to `#` and no two of them ever matched).
 
 **EPUB is the easiest format this pipeline has and must not be parsed like the hardest** (§28.6).
@@ -1834,7 +1842,24 @@ that will be argued with:
    anyway.
 
 **One new dependency, and it is the §20 ask:** `com.google.android.play:review`. First-party, small,
-Play-only. Nothing else in §28 adds a runtime dependency.
+Play-only (**2.0.2**; its `Task` lives in `com.google.android.gms.tasks`, not the
+`com.google.android.play.core.tasks` the 1.x docs name — Play Core was split and the old package does
+not exist). Nothing else in §28 adds a runtime dependency.
+
+**Built 2026-12-15 (owner), and the moments are these two.** The first ask is the **10th completed
+nudge-read**, fired as §25's celebration modal closes — the moment the product has proven its own
+thesis ten times. The second route is a **finished book, spent on the next app open**: §14 keeps the
+instant itself, so `offerBookFinished` and `openSheetForBook` only *arm* a flag and home spends it.
+Arming from inside `share-stats.js` rather than from the five engines is deliberate — those two
+functions are where the offer resolves, and six call sites would be six chances to forget one.
+**Three guards beyond rule 4's bookkeeping**, each because the ask is unfalsifiable once made:
+a **7-day tenure floor** (the nudge route cannot be reached that fast, but a short book finished on
+day one can) · **never while one of our own modals is open**, since Play's dialog is a modal we do
+not draw and cannot dismiss (§20) · and **never in a session where the error card appeared**
+(`window.__frErrorShown`, set by `app.js`'s boundary) — sentiment cannot be measured, but an app that
+visibly broke ten minutes ago can be. **The ask is spent before the call, never after:** Play may
+show nothing, and a flag spent only on success would retry forever against a quota that is invisible
+by design. `tests/review/run.js` covers all of it, because nothing here can be checked by hand.
 
 ### 28.8 The task table
 
