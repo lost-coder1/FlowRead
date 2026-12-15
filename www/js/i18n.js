@@ -6,7 +6,7 @@ const FlowReadI18n = (() => {
 
   async function loadLanguage(lang) {
     try {
-      const res = await fetch('i18n/' + lang + '.json');
+      const res = await fetch(assetUrl('i18n/' + lang + '.json'));
       if (!res.ok) throw new Error('HTTP ' + res.status);
       strings = await res.json();
     } catch (e) {

@@ -3895,3 +3895,23 @@
 .fb-dl-state.fb-dl-spent {
   color: var(--text-dim);
 }
+
+/* The web reader's one-line statement of what this platform cannot do
+   (Claude.md §28.5). Muted and below the import grid on purpose: it is an
+   honest limitation, not a promotion, and §15 gives it no new colour. */
+.upload-web-note {
+  margin: 20px 24px 0;
+  max-width: 680px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.upload-web-note a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.upload-web-note a:hover { border-bottom-color: var(--accent); }

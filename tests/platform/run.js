@@ -177,6 +177,29 @@ check('use(undefined) and empty overrides are harmless', function() {
   assert(P.prefs() === w.Capacitor.Plugins.Preferences, 'no-op must not disturb the seam');
 });
 
+/* §25 is emphatic that the debug flag cannot render in a release build, and
+   routing isDebugBuild() through the seam put that guarantee behind one more
+   function. These pin it: DEBUG is believed only when Capacitor sets it true,
+   and a browser -- where /read runs -- can never report a debug build, so the
+   free-tier simulator cannot appear there. */
+check('isDebug() is true only when Capacitor says DEBUG === true', function() {
+  const w = nativeWindow();
+  w.Capacitor.DEBUG = true;
+  assert(load(w).isDebug() === true, 'should report the injected flag');
+});
+
+check('isDebug() is false when DEBUG is absent or not exactly true', function() {
+  const w = nativeWindow();
+  assert(load(w).isDebug() === false, 'absent DEBUG must not read as a debug build');
+  const w2 = nativeWindow();
+  w2.Capacitor.DEBUG = 'true';
+  assert(load(w2).isDebug() === false, 'a truthy string must not count');
+});
+
+check('isDebug() is false in a bare browser, so /read cannot show the simulator', function() {
+  assert(load({}).isDebug() === false, 'no Capacitor means no debug build');
+});
+
 /* ── report ───────────────────────────────────────────────────────────── */
 
 if (failures.length) {

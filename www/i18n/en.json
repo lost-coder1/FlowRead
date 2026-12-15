@@ -127,7 +127,7 @@
   "upload_error.epub_fixed.title": "Fixed-layout EPUB",
   "upload_error.epub_fixed.msg": "This EPUB is fixed-layout — a comic, a picture book or a textbook laid out as fixed pages. FlowRead reads a stream of words, so it cannot show this one honestly.",
   "upload_error.epub_device.title": "This device cannot open EPUB",
-  "upload_error.epub_device.msg": "Your device\u2019s browser engine is too old to unpack an EPUB. Updating Android System WebView from the Play Store usually fixes it. PDFs are unaffected.",
+  "upload_error.epub_device.msg": "Your device’s browser engine is too old to unpack an EPUB. Updating Android System WebView from the Play Store usually fixes it. PDFs are unaffected.",
   "upload_error.epub_empty.msg": "This EPUB appears to contain no readable text.",
   "upload_error.epub_failed.title": "EPUB import failed",
   "upload_error.epub_failed.msg": "Could not read this EPUB. The file may be damaged. Try opening it in another reader to confirm it is readable.",
@@ -813,5 +813,14 @@
   "nudge.watch_off.btn_dismiss": "Not now",
   "nudge.watch_off.fixed": "Watching again.",
   "nudge.watch_off.notif_title": "FlowRead has stopped watching",
-  "nudge.watch_off.notif_body": "Your reading nudges will not arrive until you start it again. Tap to fix it."
+  "nudge.watch_off.notif_body": "Your reading nudges will not arrive until you start it again. Tap to fix it.",
+  "upload.card.sample.badge": "Sample",
+  "upload.card.sample.body": "{author} · complete book, free",
+  "upload_error.sample_failed.title": "Couldn't open that book",
+  "upload_error.sample_failed.msg": "That one is on us, not your connection. Try another, or open your own PDF or EPUB.",
+  "settings.web.nudge.title": "The reading nudge is in the Android app",
+  "settings.web.nudge.body": "This page is the reader on its own. FlowRead's main idea — a gentle prompt to read when you open a distracting app, always with one tap to carry on — needs to watch which app is in front, which a browser cannot do. Everything you read here stays on this device either way.",
+  "settings.web.nudge.cta": "Get FlowRead on Google Play",
+  "upload.web.note": "This is FlowRead's reader on its own. The reading nudge — a gentle prompt to read when you open a distracting app — needs Android.",
+  "upload.web.note_link": "Get the app"
 }

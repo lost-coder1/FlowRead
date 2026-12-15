@@ -100,7 +100,11 @@ document.addEventListener('DOMContentLoaded', async function() {
   });
 
   try {
-    if (loadOnboardingComplete()) {
+    /* Onboarding is built around the nudge (§9), so the web build leaves it
+       out entirely (§28.5). A shell without it goes straight to the library,
+       which is where onboarding ends anyway — the same guard style the rest of
+       this boot sequence already uses for optional features. */
+    if (loadOnboardingComplete() || typeof renderOnboarding !== 'function') {
       renderUpload();
       switchView('view-upload');
     } else {

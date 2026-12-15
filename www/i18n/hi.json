@@ -813,5 +813,14 @@
   "nudge.watch_off.btn_dismiss": "अभी नहीं",
   "nudge.watch_off.fixed": "फिर से देख रहा है।",
   "nudge.watch_off.notif_title": "FlowRead ने देखना बंद कर दिया है",
-  "nudge.watch_off.notif_body": "जब तक आप इसे फिर चालू नहीं करते, रीडिंग नज नहीं आएँगे। ठीक करने के लिए टैप करें।"
+  "nudge.watch_off.notif_body": "जब तक आप इसे फिर चालू नहीं करते, रीडिंग नज नहीं आएँगे। ठीक करने के लिए टैप करें।",
+  "upload.card.sample.badge": "नमूना",
+  "upload.card.sample.body": "{author} · पूरी किताब, मुफ़्त",
+  "upload_error.sample_failed.title": "वह किताब नहीं खुल सकी",
+  "upload_error.sample_failed.msg": "यह गड़बड़ी हमारी तरफ़ से है, आपके कनेक्शन की नहीं। कोई दूसरी चुनें, या अपनी PDF या EPUB खोलें।",
+  "settings.web.nudge.title": "रीडिंग नज़ Android ऐप में है",
+  "settings.web.nudge.body": "यह पेज सिर्फ़ रीडर है। FlowRead का मुख्य विचार — जब आप कोई ध्यान भटकाने वाला ऐप खोलें तो पढ़ने का एक शांत संकेत, और आगे बढ़ने के लिए हमेशा एक टैप — के लिए यह देखना ज़रूरी है कि सामने कौन सा ऐप है, जो ब्राउज़र नहीं कर सकता। आप यहाँ जो भी पढ़ते हैं, वह इसी डिवाइस पर रहता है।",
+  "settings.web.nudge.cta": "Google Play पर FlowRead लें",
+  "upload.web.note": "यह अकेले FlowRead का रीडर है। रीडिंग नज़ — ध्यान भटकाने वाला ऐप खोलने पर पढ़ने का एक शांत संकेत — के लिए Android चाहिए।",
+  "upload.web.note_link": "ऐप लें"
 }

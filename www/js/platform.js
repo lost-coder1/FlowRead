@@ -79,6 +79,16 @@ const Platform = (function() {
     return (C && typeof C.getPlatform === 'function') ? C.getPlatform() : 'web';
   }
 
+  /* §25's debuggable flag. Capacitor injects DEBUG from the app's
+     FLAG_DEBUGGABLE before index.html loads, so a release build cannot report
+     true and the Debug section cannot render. In a browser there is no
+     Capacitor and therefore no debug build, which is correct: /read must never
+     show the free-tier simulator. */
+  function isDebug() {
+    const C = window.Capacitor;
+    return !!(C && C.DEBUG === true);
+  }
+
   function has(capability) {
     if (Object.prototype.hasOwnProperty.call(_capOverrides, capability)) {
       return !!_capOverrides[capability];
@@ -106,6 +116,7 @@ const Platform = (function() {
     isNative: isNative,
     name: name,
     has: has,
+    isDebug: isDebug,
 
     /* Each returns the plugin object or null, exactly as the inline guard it
        replaced did. Call sites keep their own null checks -- that is not
