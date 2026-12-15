@@ -1294,7 +1294,43 @@ declaration and the country list are one decision from here on.
 
 ---
 
-## 17.17 — domain email: **Hostinger wins, decided 2026-12-16**
+## 17.17 — domain email ✅ **`hello@useflowread.com` is live, 2026-12-16**
+
+Order `OR32736b3ecde6d1ba1913e9f16d88`, free `hostinger_free`, expires 2029-05-17 alongside the
+hosting term. One mailbox, `hello@`, with **IMAP, POP3 and SMTP in and out all enabled** — the
+criterion this task was decided on — and three aliases onto it: `support@`, `privacy@`, `legal@`.
+One seat, not five.
+
+Hostinger wrote the mail DNS itself, as expected: `MX` 5/10 to `mx1`/`mx2.hostinger.com`, three
+`hostingermail-{a,b,c}._domainkey` DKIM CNAMEs, `autoconfig` and `autodiscover`, `_dmarc` at
+`p=none`, and **the reject-all `v=spf1 -all` replaced** with
+`v=spf1 include:_spf.mail.hostinger.com ~all`. That is the whole reason this went to Hostinger
+rather than Zoho, and it held.
+
+**⚠️ Finding, and it cost a verification: claiming the mail plan wiped the root `TXT` set.** The
+Google Search Console record added hours earlier
+(`google-site-verification=2tEhNMIsE-…`) was **gone** from the zone afterwards — Hostinger's
+provisioning replaced `@ TXT` wholesale with its own SPF rather than appending to it. Caught by
+reading the zone back; Google's resolver was already serving the new set without the verification,
+while the authoritative servers still had the old one, so **the two disagreed and neither was right
+on its own.** Re-added with `dns_records_add`.
+
+**The rule this gives, and it is not specific to mail:** *a Hostinger provisioning action can rewrite
+a record set it has an opinion about.* So **any provisioning step — mail, SSL, a new website, a
+migration — ends by reading the zone back and checking that records this project added by hand are
+still there.** `v=spf1 -all` going is correct; a verification record going with it is not, and
+nothing announces it. The site deploy rule already ends in a byte-comparison for the same reason
+(§21): the upload response is not the evidence.
+
+**Still owed on this task — the personal address comes out of four public places.** The policy's
+contact is still a personal Gmail in the repo's `privacy_policy.html`, the GitHub-hosted copy,
+`site/privacy/`, and the Play listing's contact email. `privacy@useflowread.com` now exists to
+replace it, and §21's rule applies in full: the three policy copies travel together and the publish
+is verified byte-identical against the **hosted** file, not the commit.
+
+---
+
+## 17.17 — the decision: **Hostinger over Zoho, 2026-12-16**
 
 **Decided on the criterion this task already named** — whether IMAP/SMTP is included, because a
 mailbox nobody can reach from a phone mail app quietly goes unread. Not decided on a blog post:
