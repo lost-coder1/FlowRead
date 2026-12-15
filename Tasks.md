@@ -1230,6 +1230,33 @@ off** (§16). Hindi is otherwise signed off as of 2026-11-30.
 
 ---
 
+## Site — the FAQ caught up with 1.6.0, and the root domain is verified (2026-12-16)
+
+**The FAQ was the one place the site still said EPUB was unbuilt**, and it had promised in writing
+that *"this page will say so the day it ships"*. 1.6.0 was uploaded on 2026-12-15, so the sentence
+went from honest to false overnight — §1.5 runs in both directions, and the understatement was the
+live one. Now: *"PDF and EPUB, both free for everyone — EPUB arrived in version 1.6.0."* The hero
+and the feature rows were **deliberately left alone** (owner) — EPUB belongs in the Tier 1 pitch per
+§28.6, but that is a copy pass of its own, not a one-line fix.
+
+Deployed with `hosting_files_edit` rather than a 34 KB re-upload, then `hosting_cache_clear` (scope
+`all`), then **verified byte-identical against the hosted file** — 34,199 bytes both sides, which is
+this file's own deploy rule and the thing that caught the stale-CDN problem before.
+
+**Search Console: the root domain is verified, the blog already was.** Google asked for a TXT record
+at `@`. Added with `dns_records_add`, **which only appends** — the zone's single root TXT is
+`v=spf1 -all` and `dns_records_update` or a delete-and-recreate would have taken the SPF record with
+it. Both authoritative servers (`helios`/`aster.dns-parking.com`) serve both values; Google's own
+resolver saw the new one within a minute, while Cloudflare's public resolver still had the old
+answer cached, which is TTL and not a fault.
+
+**Carried note for 17.17:** that `v=spf1 -all` is a *reject-all* SPF record, which is correct for a
+domain that sends no mail and **must be replaced when domain email is set up**, or everything sent
+from `@useflowread.com` fails SPF. Hostinger also removes its placeholder anti-spoofing records
+automatically the first time a real `MX` or mail `TXT` is added, so that part needs no manual undo.
+
+---
+
 ## Decisions log
 
 | Date | Decision | Reasoning |
