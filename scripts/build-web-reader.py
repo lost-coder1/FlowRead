@@ -229,6 +229,13 @@ def copy_tree(rel, skip=()):
             relpath = os.path.relpath(full, WWW).replace(os.sep, "/")
             if relpath in skip or relpath in OMIT_SCRIPTS:
                 continue
+            # Dotfiles never ship. .DS_Store rode www/assets/ onto the live
+            # server on the first deploy (2026-12-16) and was caught only
+            # because the byte-check 403'd on it: it is Finder's record of how
+            # a directory was last viewed, it is not ours to publish, and the
+            # same sweep would carry an .env just as happily.
+            if name.startswith("."):
+                continue
             target = os.path.join(OUT, relpath)
             os.makedirs(os.path.dirname(target), exist_ok=True)
             shutil.copy2(full, target)
