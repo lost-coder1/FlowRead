@@ -1322,11 +1322,27 @@ still there.** `v=spf1 -all` going is correct; a verification record going with 
 nothing announces it. The site deploy rule already ends in a byte-comparison for the same reason
 (§21): the upload response is not the evidence.
 
-**Still owed on this task — the personal address comes out of four public places.** The policy's
-contact is still a personal Gmail in the repo's `privacy_policy.html`, the GitHub-hosted copy,
-`site/privacy/`, and the Play listing's contact email. `privacy@useflowread.com` now exists to
-replace it, and §21's rule applies in full: the three policy copies travel together and the publish
-is verified byte-identical against the **hosted** file, not the commit.
+**✅ The personal address is out of the policy — all three copies, published and verified
+2026-12-16.** The contact is now `privacy@useflowread.com`, and the policy is dated **16 December
+2026**, because its own text promises that a changed version is posted with a new date — leaving the
+old date on amended text would make the page lie about itself.
+
+Done in the order §21 requires, with the evidence rather than the upload responses:
+- `privacy_policy.html` (the repo's canonical copy) → GitHub `flowread-privacy/index.html`
+  (`ee9ecde`), the copy **shipped builds and the Play listing link**. Fetched back:
+  **11,880 bytes, byte-identical.**
+- `site/privacy/index.html` → edited on the server, cache purged, fetched back: **15,002 bytes,
+  byte-identical.**
+- Neither hosted page contains the personal address any more (grep: 0 occurrences on both).
+
+**Still owed, and only the owner can do it: the Play listing's contact email.** It is a Console
+field, still the personal Gmail, and it is public on the store page in every market.
+
+**Also live: forwarding to the owner's personal Gmail**, with *keep a copy* enabled, so mail lands
+in both places rather than only in Gmail — the mailbox stays the record and replies can still come
+from the right address. **It covers all three aliases** without separate forwarders, because
+`support@`, `privacy@` and `legal@` all deliver into `hello@` first. Hostinger holds it inactive
+until the destination confirms by email (`is_confirmed: false` at creation).
 
 ---
 
