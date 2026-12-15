@@ -880,7 +880,7 @@ async function fetchReadableArticle(url) {
   /* On native (Android/iOS), use CapacitorHttp which makes requests at the
      native layer and bypasses WebView CORS restrictions entirely.
      In browser/desktop, fall back to fetch() with CORS mode. */
-  const CapHttp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+  const CapHttp = Platform.http();
 
   if (CapHttp && typeof CapHttp.get === 'function') {
     return _fetchViaCapacitor(url, CapHttp);
@@ -1658,13 +1658,13 @@ async function handlePdfScanSelect(file) {
 }
 
 async function capturePhotoWithCamera() {
-  if (!window.Capacitor || !Capacitor.isNativePlatform()) {
+  if (!Platform.has('camera')) {
     showToast(t('toast.camera_native_only'));
     return;
   }
 
   try {
-    const { Camera } = Capacitor.Plugins;
+    const Camera = Platform.camera();
     if (!Camera || typeof Camera.getPhoto !== 'function') {
       showToast(t('toast.camera_plugin_unavailable'));
       return;
@@ -2327,8 +2327,8 @@ async function _scanDirRecursive(Filesystem, dirPath, directory, extensions, dep
 
 async function syncDeviceFiles() {
   const pro = await hasProAccess();
-  const Filesystem = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
-  const DeviceSync = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FlowReadDeviceSync;
+  const Filesystem = Platform.fs();
+  const DeviceSync = Platform.deviceSync();
 
   if (DeviceSync && typeof DeviceSync.scanFiles === 'function') {
     await _syncDeviceFilesNative(DeviceSync, pro);
@@ -2511,8 +2511,8 @@ function _showSyncSheet(files, isPro) {
 }
 
 async function _importSyncedFile(fileDesc) {
-  const Filesystem = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
-  const DeviceSync = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FlowReadDeviceSync;
+  const Filesystem = Platform.fs();
+  const DeviceSync = Platform.deviceSync();
   if (!Filesystem && !(DeviceSync && typeof DeviceSync.readFile === 'function')) {
     showToast('Filesystem not available.');
     return;

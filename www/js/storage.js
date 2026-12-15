@@ -1,4 +1,6 @@
-/* All persistence — localStorage for UI state, Capacitor Preferences for purchase state */
+/* All persistence — localStorage for UI state, Preferences for purchase state.
+   Both plugins come through Platform (§28.5): on device they are Capacitor's own,
+   in a browser the web build registers plugin-shaped equivalents. */
 /* All localStorage keys prefixed fr_ */
 
 /* ── Position & reading state ───────────────────────────────── */
@@ -251,7 +253,7 @@ function loadOnboardingComplete() {
 /* ── Purchase state (Capacitor Preferences) ─────────────────── */
 async function savePurchaseState(key, value) {
   const stringValue = String(value);
-  const preferences = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Preferences;
+  const preferences = Platform.prefs();
   if (preferences && typeof preferences.set === 'function') {
     await preferences.set({
       key: 'fr_purchase_' + key,
@@ -263,7 +265,7 @@ async function savePurchaseState(key, value) {
 }
 
 async function loadPurchaseState(key) {
-  const preferences = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Preferences;
+  const preferences = Platform.prefs();
   if (preferences && typeof preferences.get === 'function') {
     const result = await preferences.get({ key: 'fr_purchase_' + key });
     return result && result.value;
@@ -330,7 +332,7 @@ async function saveFileData(fileId, fileData) {
 
   const payload = JSON.stringify(payloadObj);
 
-  const Filesystem = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+  const Filesystem = Platform.fs();
   if (Filesystem && typeof Filesystem.writeFile === 'function') {
     try {
       await Filesystem.writeFile({
@@ -353,7 +355,7 @@ async function saveFileData(fileId, fileData) {
 }
 
 async function loadFileData(fileId) {
-  const Filesystem = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+  const Filesystem = Platform.fs();
   if (Filesystem && typeof Filesystem.readFile === 'function') {
     try {
       const result = await Filesystem.readFile({
@@ -403,7 +405,7 @@ async function saveOcrCheckpoint(fileId, state) {
     savedAt: Date.now(),
   });
 
-  const Filesystem = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+  const Filesystem = Platform.fs();
   if (Filesystem && typeof Filesystem.writeFile === 'function') {
     try {
       await Filesystem.writeFile({
@@ -433,7 +435,7 @@ async function saveOcrCheckpoint(fileId, state) {
 
 async function loadOcrCheckpoint(fileId) {
   if (!fileId) return null;
-  const Filesystem = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+  const Filesystem = Platform.fs();
   if (Filesystem && typeof Filesystem.readFile === 'function') {
     try {
       const result = await Filesystem.readFile({
@@ -458,7 +460,7 @@ async function loadOcrCheckpoint(fileId) {
 
 async function deleteOcrCheckpoint(fileId) {
   if (!fileId) return;
-  const Filesystem = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+  const Filesystem = Platform.fs();
   if (Filesystem && typeof Filesystem.deleteFile === 'function') {
     try {
       await Filesystem.deleteFile({ path: _ocrCheckpointPath(fileId), directory: 'DATA' });
@@ -471,7 +473,7 @@ async function deleteFileData(fileId) {
   /* A deleted book must not leave a resumable OCR run behind it. */
   await deleteOcrCheckpoint(fileId);
 
-  const Filesystem = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
+  const Filesystem = Platform.fs();
   if (Filesystem && typeof Filesystem.deleteFile === 'function') {
     try {
       await Filesystem.deleteFile({ path: 'flowread/' + fileId + '.json', directory: 'DATA' });

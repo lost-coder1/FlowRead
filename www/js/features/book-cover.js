@@ -29,8 +29,7 @@ const BookCover = (function() {
   const _remoteTried = {};
 
   function _fs() {
-    const C = window.Capacitor;
-    return (C && C.Plugins && C.Plugins.Filesystem) || null;
+    return Platform.fs();
   }
 
   async function _readCache(fileId) {

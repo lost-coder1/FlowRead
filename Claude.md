@@ -1819,15 +1819,64 @@ useflowread.com/            custom landing            — hand-built, §15 palet
 
 `/read` is the existing `www/` **minus the nudge**, not a second reader.
 
+**What it is for — settled 2026-12-16 (owner), and it is a change of shape.** This section used to
+say the job was to *prove the engines to a stranger*. That is now the weaker half of the page, for
+two measured reasons: 17.10's landing page **already runs live engine demos** where the traffic
+lands, and no one searches for someone else's library in a browser. So `/read` is a
+**bring-your-own-file utility — open your own PDF or EPUB in the browser, nothing uploaded** — which
+has its own search demand, matches §28.4's tools-as-funnel pattern, and rests on the one claim no
+competing web reader can make honestly: **there is no server for the file to go to** (§1.4, and it
+is architecture rather than marketing). The purpose is unchanged and is still §21's: **downloads**,
+not a revenue line.
+
+- **`/read` is exactly what the free tier is, minus what a browser cannot do** (owner, 2026-12-16).
+  PDF and EPUB, all five engines, the dictionary, highlights. **DOCX, TXT, the URL reader and OCR
+  stay absent** — they are Pro in the app, and giving them away on the web would undercut the tier
+  the store listing describes. Nudge, IAP and device sync are absent too. **Absent, never stubbed to
+  look present.**
+- **The catalogue is not on `/read`, and the reason is not taste.** Measured 2026-12-16: neither
+  `gutenberg.org` (127 of 150 entries) nor `castefreeindia.com` (18) sends an
+  `Access-Control-Allow-Origin` header, so a browser on `useflowread.com` **cannot fetch any
+  catalogue file at all**. The app never meets this because native HTTP has no CORS. Carrying the
+  catalogue would therefore mean proxying or re-hosting ~132 files, which §28.4 forbids as a
+  default and §12.1 makes a publishing decision rather than a hosting convenience.
+- **Instead: a few complete short public-domain books, bundled in the web build**, so there is no
+  fetch, no CORS and no proxy — and no empty import screen, which §9 names as the drop-off to
+  avoid. **Complete books, not excerpts**: pagination, chapter detection and paragraph structure are
+  what is worth demonstrating and an excerpt exercises none of them. They are served from our domain,
+  so **§12.1 applies to each one** — public-domain plain text is clean, but it is a recorded decision,
+  never a convenience. **English only for now** (owner, 2026-12-16); the Hindi UI is still reachable
+  through the language switch.
 - **The whole decision is one seam: `www/js/platform.js`.** Filesystem→IndexedDB,
-  Preferences→localStorage, keep-awake→Screen Wake Lock API, Share→Web Share API. Nudge, OCR, IAP
-  and device sync are **absent** on web, not stubbed to look present.
-- **A copy of `www/` is forbidden.** Two readers diverge inside a month, and every §4.1 pagination
-  rule would then exist twice. The seam is cheaper than the divergence, and this is the reason it is
-  written as a rule.
-- **The web reader is free and sells nothing.** No paywall, no price, no account. Its job is to prove
-  the engines to a stranger and hand them the Play link — §21's distribution bottleneck, not a
-  revenue line.
+  Preferences→localStorage, keep-awake→Screen Wake Lock API, Share→Web Share API.
+- **The seam asks what the device can do, never where it is running.** `Platform.has('nudge')`,
+  never `if (isWeb())`. On native every capability is a constant `true`, so app behaviour is
+  literally unchanged, and app source keeps reading as a question about the device rather than as
+  web concerns leaking into it.
+- **A hand-maintained copy of `www/` is forbidden; a generated one is the mechanism.** The rule
+  exists because two readers diverge inside a month and every §4.1 pagination rule would then exist
+  twice. **A copy regenerated from `www/` at every deploy cannot diverge**, which is the opposite
+  failure, so the ban is on maintaining a second reader by hand — not on the build step that makes
+  the first one reachable from a browser.
+- **Two guarantees, and they are asymmetric by construction** (owner, 2026-12-16 — the question that
+  produced this shape). **Site work may never affect the app:** which code exists is decided entirely
+  by `index.html`'s script list (§20 bans a build step, which is what makes this exact), so the web
+  build simply omits the files it must not have; **web-only code lives outside `www/`** and the app
+  never parses it, so a mistake in it cannot reach a release. **App work must always reach the
+  reader:** the entire reading surface — all five engines, `reader.js`, `normal.js`, `cleaning.js`,
+  `paragraphs.js`, `chapter-detection.js`, `highlights.js`, `dictionary.js`, `word-tap.js`,
+  `bridge.js`, every parser but `ocr.js`, and all of `css/` — **contains no platform reference at
+  all**, so a §15 or §4.1 change is the same file on both and there is nothing to port.
+- **The drift runs the other way, and the build catches it.** The danger is not web breaking the
+  app; it is an app change quietly breaking web — a `Capacitor` call added inside `reader.js` a year
+  from now. The web build **fails** on a platform reference outside the seam. It runs only at web
+  deploy, so it can never block an Android release; it turns a silent breakage into a loud one
+  (§1.5).
+- **Only one commit in this phase can regress the app**: the one that introduces `platform.js` into
+  `www/` and routes existing call sites through it. It must be behaviour-preserving and
+  **device-verified on its own**, before any web code is built on it. Everything after it is additive.
+- **The web reader is free and sells nothing.** No paywall, no price, no account — §21's
+  distribution bottleneck, not a revenue line.
 - **It must say what it cannot do** (§1.5): the nudge is the pivot and the web cannot do it, so `/read`
   states that plainly instead of hiding the feature the app is actually about.
 

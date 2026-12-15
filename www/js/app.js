@@ -121,7 +121,8 @@ document.addEventListener('DOMContentLoaded', async function() {
 
   /* Resume handling. One listener, so the order is explicit: a nudge arriving
      on this resume always wins over the stale-view routing below. */
-  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+  const _capApp = Platform.app();
+  if (_capApp) {
     /* Utility views the user did not come back for. The reader and the normal
        viewer are never touched — someone returning to a book is exactly who
        must not be interrupted, and position is sacred (Claude.md §21). */
@@ -129,7 +130,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     const STALE_AFTER_MS = 30 * 60 * 1000;
     let backgroundedAt = 0;
 
-    window.Capacitor.Plugins.App.addListener('appStateChange', async function(state) {
+    _capApp.addListener('appStateChange', async function(state) {
       if (!state || !state.isActive) {
         backgroundedAt = Date.now();
         return;
@@ -166,9 +167,11 @@ document.addEventListener('DOMContentLoaded', async function() {
     });
   }
 
-  /* Android hardware/gesture back button */
-  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-    window.Capacitor.Plugins.App.addListener('backButton', function() {
+  /* Android hardware/gesture back button. A browser has no such event, so
+     Platform.app() is null there and the whole block is skipped (§28.5). */
+  const _backApp = Platform.app();
+  if (_backApp) {
+    _backApp.addListener('backButton', function() {
       /* 1. Close any open modal first */
       if (AppState.activeModal) { closeActiveModal(); return; }
 
@@ -216,7 +219,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
       /* 6. Home screen — minimize the app (standard Android behaviour) */
       if (view === 'view-upload') {
-        window.Capacitor.Plugins.App.minimizeApp();
+        _backApp.minimizeApp();
         return;
       }
     });

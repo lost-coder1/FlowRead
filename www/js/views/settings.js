@@ -179,7 +179,7 @@ async function syncVersionLabel() {
   if (!el) return;
   let label = '';
   try {
-    const app = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    const app = Platform.app();
     if (app && typeof app.getInfo === 'function') {
       const info = await app.getInfo();
       if (info && info.version) {
@@ -472,7 +472,7 @@ function renderSettings() {
       </section>
 
       <!-- DEBUG — debug builds only, and structurally impossible elsewhere.
-           window.Capacitor.DEBUG comes from the app's FLAG_DEBUGGABLE and is
+           Capacitor.DEBUG comes from the app's FLAG_DEBUGGABLE and is
            injected before this page loads, so this section does not exist in a
            release build and Play would refuse a debuggable upload anyway
            (§25). It only ever *withholds* entitlements: see
@@ -831,10 +831,10 @@ function _bindNudgeSettings() {
   /* All three grants happen on a system settings screen, so the only moment we
      can observe the result is when the user comes back to us. Bound once for the
      app's lifetime — renderSettings() runs on every visit to this view. */
-  if (!_nudgeResumeBound && window.Capacitor && window.Capacitor.Plugins
-      && window.Capacitor.Plugins.App) {
+  const _resumeApp = Platform.app();
+  if (!_nudgeResumeBound && _resumeApp) {
     _nudgeResumeBound = true;
-    window.Capacitor.Plugins.App.addListener('appStateChange', function(state) {
+    _resumeApp.addListener('appStateChange', function(state) {
       if (!state || !state.isActive) return;
       if (AppState.currentView !== 'view-settings') return;
       syncNudgePermissions();
