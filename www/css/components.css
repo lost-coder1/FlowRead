@@ -3,6 +3,26 @@
    Buttons, toolbars, panels, modals, cards.
    ============================================================ */
 
+/* The hidden attribute must mean hidden, everywhere.
+
+   Found on a device 2026-12-16: the home Share button sets `hidden` whenever
+   ShareStats.hasSomethingToShare() is false, which is true of every brand-new
+   install -- and it rendered and took taps anyway, doing nothing. The browser's
+   `[hidden] { display: none }` is a UA default, so ANY author rule that sets
+   display beats it, and `.btn` below has set `display: inline-flex` since Phase
+   3. So the bug is not in the button: it is in every component class that
+   styles an element the code also hides, and it was hit at least once before --
+   `.share-editor[hidden]` further down is the same fix applied locally, which
+   is why this one went unnoticed.
+
+   Fixed once, here, rather than per component. §1.5: a control that is on
+   screen and does nothing is a silent failure, and §23 rule 1 says a control
+   must do something when tapped. !important because the whole point is that no
+   component rule may outrank it. */
+[hidden] {
+  display: none !important;
+}
+
 /* ── Buttons ────────────────────────────────────────────────── */
 .btn {
   display: inline-flex;

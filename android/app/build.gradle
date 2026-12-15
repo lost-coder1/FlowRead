@@ -38,6 +38,25 @@ android {
     }
 
     buildTypes {
+        /* The debug build gets its own applicationId so it can sit BESIDE a
+           Play install instead of replacing it. FlowRead uses Play App Signing,
+           so the store copy is signed with Google's key and a locally signed
+           build cannot update it -- the only other way onto a device is an
+           uninstall, and Claude.md §24 records what that costs: the library,
+           positions, streak, saved words and highlights. The purchase comes
+           back; the reading history does not.
+
+           Debug only. The release block below is untouched, so what Play
+           receives is unchanged. ${applicationId}.fileprovider is already
+           parameterised, so the suffix carries through it correctly. Play
+           Billing will not recognise the suffixed package, so a debug install
+           always reads as the free tier -- which is §24's "simulate the free
+           tier" arriving for free, and the reason that flag can only ever
+           withhold. */
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
         release {
             minifyEnabled true
             /* -optimize, not the plain file: proguard-android.txt sets
