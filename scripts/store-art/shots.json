@@ -26,7 +26,7 @@
   },
   {
     "slug": "control",
-    "file": "FlowReadSettingsNudge.jpeg",
+    "file": "FlowReadSettingsNudgeRequired.jpeg",
     "caption": "You pick the apps. You stop any time."
   },
   {
@@ -36,7 +36,8 @@
   },
   {
     "slug": "ownbooks",
-    "file": "FlowReadOwnbookNewSS.jpeg",
-    "caption": "Bring your own books."
+    "file": "FlowReadImportEpub.jpeg",
+    "caption": "Bring your own books.",
+    "strip_bar": false
   }
 ]

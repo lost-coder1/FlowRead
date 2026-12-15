@@ -1542,15 +1542,24 @@ Three readings of that table drove the decision:
 **The ladder, per market.** US at `$4.99 / $29.99 / $69.99` and everything else scaled to local
 psychological price points, not converted:
 
-| Market | Monthly | Annual | Lifetime |
-|---|---|---|---|
-| US | $4.99 | $29.99 | $69.99 |
-| Canada | C$6.99 | C$39.99 | C$94.99 |
-| UK | £3.99 | £24.99 | £54.99 |
-| Australia | A$7.99 | A$44.99 | A$104.99 |
-| Ireland (€) | €4.99 | €29.99 | €69.99 |
-| New Zealand | NZ$8.49 | NZ$47.99 | NZ$109.99 |
-| India | ₹149 | ₹999 | ₹2,999 — unchanged |
+| Market | Monthly | Annual | Lifetime | |
+|---|---|---|---|---|
+| US | $4.99 | $29.99 | $69.99 | **file** |
+| Canada | C$6.99 | C$39.99 | C$94.99 | **file** |
+| Australia | A$7.99 | A$44.99 | A$104.99 | **file** |
+| New Zealand | NZ$8.49 | NZ$47.99 | NZ$109.99 | **file** |
+| India | ₹149 | ₹999 | ₹2,999 — unchanged | **leave alone** |
+| ~~UK~~ | ~~£3.99~~ | ~~£24.99~~ | ~~£54.99~~ | ⛔ **do not file** |
+| ~~Ireland (€)~~ | ~~€4.99~~ | ~~€29.99~~ | ~~€69.99~~ | ⛔ **do not file** |
+
+**⛔ The UK and Ireland rows are dead, and the danger is that they still read as a plan.** 17.2
+declared the account **non-trader** on 2026-12-16, which is only available to a developer that does
+not distribute in the EEA or the UK (contract §28.1, §28.3 rule 4). Filing a GBP or EUR price is
+harmless on its own; **enabling either country is what makes the declaration false**, and in Play
+Console setting a price and ticking availability are the same screen. The rows are kept struck
+through rather than deleted so that nobody re-derives them from scratch and thinks they are new —
+they are costed and correct, and they become live the day a trader declaration with an address
+behind it does.
 
 Tier 2, for when it is scheduled and not before: Switzerland CHF 4.90 / 29.90 / 69.90 · Sweden and
 Norway 59 / 349 / 799 kr · Denmark 39 / 229 / 529 kr · Singapore S$6.98 / 39.98 / 89.98 · UAE AED

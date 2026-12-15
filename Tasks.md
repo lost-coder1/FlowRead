@@ -8,7 +8,15 @@ decision taken. Completed work and resolved device findings live in
 **[Tasks-archive.md](Tasks-archive.md)**. The split rule: anything that would change a future
 decision stays here or in `Claude.md`; a record of an action already taken goes to the archive.
 
-**Last updated:** 2026-12-14 — **17.5 and 17.6 are both done and device-verified.** EPUB is a free
+**Last updated:** 2026-12-16 — **three confirmations from the owner, and one of them changes
+direction.** 1.6.0 / versionCode 50 **is uploaded**; FlowRead is **not** available in any EEA
+country or the UK, so 17.2's non-trader declaration is consistent with the country lists; and
+**there is one store listing for every market — only the price varies.** `Claude.md` §28.3 rule 5
+was rewritten before the copy was touched. **17.3 is the live task**, and it is not a repositioning
+pass: the listing describes an `AccessibilityService` the app stopped using in 1.5.10 and calls
+usage access optional when §8.4 makes it required.
+
+**Previously:** 2026-12-14 — **17.5 and 17.6 are both done and device-verified.** EPUB is a free
 format beside PDF: imported, handed over by another app, and now a catalogue format too — which
 matters because the remote catalogue can add an entry to a build already on someone's phone. **17.5
 and 17.6 merged to `master`**: FlowRead is now offered for an EPUB wherever it is offered for a PDF. The device found what
@@ -429,9 +437,9 @@ globally, India included.
 
 | Task | What it is | Blocks on | § |
 |---|---|---|---|
-| 17.1 | Tier 1 country availability; per-country prices on `pro_lifetime` and **both base plans** (a base plan does not inherit the app's country list) | 17.2 | 28.2, 28.3 |
+| 17.1 | Tier 1 country availability; per-country prices on `pro_lifetime` and **both base plans** (a base plan does not inherit the app's country list) | ~~17.2~~ unblocked | 28.2, 28.3 | 🟡 **filing sheet ready 2026-12-16** — numbers below; app audited and needs no change |
 | 17.2 | **DSA trader status** — decide the address, then declare | owner decision | 28.3 | ✅ **declared non-trader 2026-12-16** — **UK and Ireland out of Tier 1**; EEA/UK must be off every release track |
-| 17.3 | `en-US` listing rewritten off the India framing; screenshot art re-rendered | — | 28.3, 27 |
+| 17.3 | **The one global listing brought up to date** — one listing everywhere, price the only variable; screenshot art re-rendered | — | 28.3, 27 | 🟡 **in progress 2026-12-16** — copy rewritten, art and Console entry owed |
 | 17.4 | Privacy policy: GDPR / UK-GDPR section, published and verified byte-identical against the **hosted** file | 17.3 | 28.3, 21 | **no longer a launch gate** — 17.2's non-trader decision takes the UK and the EEA out of Tier 1; owed again the day either is added |
 | 17.5 | EPUB parser + vendored `unzip.js`; DRM and fixed-layout refused **by name** | — | 28.6, 5 | ✅ **built 2026-12-14** — branch `epub-support`, device run owed |
 | 17.6 | `application/epub+zip` intents; the catalogue's third format | 17.5 | 28.6, 12 | ✅ **done 2026-12-14**, both halves device-verified |
@@ -1202,7 +1210,12 @@ stray page numbers in the reading text, running heads gone, and the chapter list
 
 ---
 
-## Build 1.6.0 / versionCode 50 — built and signed 2026-12-15, **not uploaded**
+## Build 1.6.0 / versionCode 50 — ✅ **uploaded 2026-12-15** (owner, confirmed 2026-12-16)
+
+**Confirmed by the owner 2026-12-16.** This section read *"not uploaded"* while the site section
+below it said the FAQ was corrected *because* 1.6.0 had shipped — the two could not both be true,
+and the upload is the half that was right. **EPUB is live in production**, which is why 17.3's copy
+can name it (§1.5: the app ships first, the copy follows).
 
 `master`, after merging `nudge-app-icon` (`c323d11`). Carries EPUB (17.5, 17.6), the nudge screen's
 app icon, 17.12's review ask and the ten-page OCR prefix.
@@ -1273,6 +1286,12 @@ non-trader is available only to a developer who does **not** distribute in the E
 monetisation — a paid app, IAP or a subscription — is itself what makes a developer a trader. Tier 1
 is therefore **US · Canada · Australia · New Zealand**: four English-language markets, the listing
 unchanged, and no new copy owed. India is unaffected; it is neither EEA nor UK.
+
+**✅ Checked and confirmed by the owner, 2026-12-16: FlowRead is not available in any EEA country
+or the UK, on any track.** The non-trader declaration and the country lists therefore agree, which
+is the condition that keeps the declaration true rather than merely true on the day it was filed.
+The original note is kept below because the condition is standing, not spent — it has to hold at
+every future country change, and §28.1 makes adding an EEA or UK market a trader declaration first.
 
 **⚠️ The one thing to check in the Console, because this file cannot see it.** The declaration is
 only true while the country lists agree with it. **If FlowRead is currently available in any EEA
@@ -1383,10 +1402,181 @@ public address, with `support@`, `privacy@` and `legal@` as aliases onto it. One
 
 ---
 
+## 17.3 — the one global listing 🟡 **copy rewritten 2026-12-16; art and the Console entry owed**
+
+**Decided 2026-12-16 (owner): one listing for every market, and only the price varies.** There is
+no `en-US` listing and no India listing — the English listing is the listing everywhere, `hi-IN`
+stays as a *language*, and the per-market work is §28.2's price ladder alone. `Claude.md` §28.3
+rule 5 was rewritten before the copy was touched; it previously called for a US listing written off
+the India framing, which is now explicitly not the plan.
+
+**The India framing turned out to be the smaller half of this task. Two sections of the draft
+described an app that has not existed since 1.5.10, and one global listing meant they would have
+shipped into four markets at once.**
+
+1. **The permissions section described an `AccessibilityService`** — removed by 16.38 because it
+   made Google Pay refuse UPI payments (§8.4). Worse, it said *"Usage access is optional and
+   improves the timing. Declining it keeps nudges working."* §8.4 **reversed** that: usage access is
+   the only detection input and without it there is no feature. The sentence was a confident wrong
+   claim (§1.5) that also contradicted the privacy policy, which was rewritten on 2026-11-30 for
+   exactly this reason — **a permissions change is a listing change too, and nothing had said so.**
+   The new block names both permissions, says nudges do not work without usage access, states that
+   FlowRead does **not** use an accessibility service, and describes the foreground service and its
+   dismissable notification (§8.4 forbids `setOngoing(true)`, so "dismissable" is true and worth
+   saying).
+2. **EPUB was absent**, though 1.6.0 shipped it free beside PDF (§28.6) and it is *the* book format
+   in Tier 1. The free-tier line said "your own PDFs" — correct in 1.5.10, understated now. EPUB
+   also brought two real limits with it, and both are in the honest-limits block: fixed-layout files
+   are out of scope, and EPUB needs an up-to-date Android System WebView (the WebView 80 floor
+   minSdk 24 does not guarantee, §5).
+
+**Three changes that follow from one listing rather than from a stale app:**
+- **The catalogue count is out** — "150 complete books" → "a library of complete books". The owner's
+  note on the site redesign was that catalogue counts were for India; with one listing that reaches
+  the listing. It is also §12's drop-count problem: the remote catalogue only ever adds, so a burned
+  -in number goes stale toward understatement, and the FAQ incident on 2026-12-16 is the proof that
+  §1.5 runs in that direction too. **Reversible** — if the count earns its place, it comes back as a
+  number this file measures.
+- **The author spine no longer opens on India.** Ambedkar and Phule led it; it now reads "Austen,
+  Tolstoy, Tagore, Ambedkar, in English and in Hindi". **Nothing was ranked down** — 141 of 150
+  entries are English (§12) — and the Hindi titles and the full Hindi interface both stay, because
+  they are true everywhere and decisive in one market.
+- **Highlights and saved words are named in the free tier**, which they never were. They shipped in
+  1.5.7 and §26 makes them free, never Pro.
+
+**Measured, not estimated: title 28/30, short 71/80, full 3983/4000.** The title and short
+description are unchanged — the habit framing needs no regional edit. **17 characters of headroom is
+tight**; the limits grew because §1.5 demanded it, and the file now says to re-measure before an
+edit rather than after, which is what the 1.5.6 overrun taught.
+
+**✅ Both stale screenshots replaced, 2026-12-16** (owner supplied the captures). Rebuilt through
+`scripts/store-art/build.py`, which is where the art has to come from — the listing goes stale every
+time the UI moves, so it must be re-runnable rather than rebuilt by hand.
+- **`06_control`** — was `FlowReadSettingsNudge.jpeg`, showing *"Usage access (optional)"*, the claim
+  16.38 made false. Now `FlowReadSettingsNudgeRequired.jpeg`: *"Usage access · On · Lets FlowRead
+  notice when an app you chose is open. **Required.**"*, with *Display over other apps* and
+  *Reading watch · Running* in the same frame. The screenshot, the description's permissions block
+  and the privacy policy now agree, which they did not on 2026-12-15.
+- **`08_ownbooks`** — now `FlowReadImportEpub.jpeg`, leading with the **"PDF or EPUB"** card.
+- **Captions unchanged on both** (owner). The captions were never what went stale.
+- **The doc's screenshot table was describing a planned order the build never matched** — eight
+  shots in a different sequence from `shots.json`. The table now mirrors the file that actually
+  builds, and says so.
+- **One builder change fell out of it.** `strip_status_bar()` reads "status bar" off a busy band at
+  the top of a capture and cannot tell it from a card heading at y=0 — on the import shot it ate the
+  *"Free Books"* title and stranded its subtitle inside the frame. `shots.json` now takes
+  **`"strip_bar": false`** for an already-cropped capture; set for `ownbooks` only, since on
+  `control` the same crop correctly removes a half-cut heading.
+
+**Still owed on 17.3, and none of it is copy:**
+- **Screenshot 8 is an open question the owner should settle.** The built set has no Hindi shot at
+  all. Play allows per-locale *graphics* even where the copy is identical, and §28.3 rule 5 keeps art
+  per-locale because art is not copy. **Recommendation: localise the art** — `hi-IN` leads with a
+  Hindi shot, the other locales spend the slot on something they can read.
+- **The Privacy policy URL field** may still carry the 404 form. It must read
+  `https://lost-coder1.github.io/flowread-privacy/` — trailing slash, no filename.
+- **The accessibility declaration checklist item is withdrawn, not merely unticked**, and the
+  `specialUse` FGS declaration stands in its place (`docs/fgs-specialuse-declaration.md`).
+
+**Found while mirroring the cost block, not fixed here:** `paywall.drops.subtitle` and
+`paywall.drops.feature` both hardcode *"Three curated books every month"* in `en.json`. §12 says the
+figure is sayable only *because* `dropChoices.length` says it, and that a number written into
+`en.json`/`hi.json` is a confident wrong number the first month a drop ships short — and a
+translated one cannot be corrected without a release. **The listing was written to §12's rule
+(it names no count); the in-app strings were not.** Worth its own small task.
+
+---
+
+## 17.1 — Tier 1 pricing: the filing sheet 🟡 **ready to file 2026-12-16; Console work owed**
+
+**Unblocked by 17.2.** 17.3's copy and art are done, so this is the last thing between the app and
+selling abroad. **None of it is code** — the app was audited on 2026-12-16 and needs no change (see
+the bottom of this section).
+
+### Three objects, not one — and the second trap is the expensive one
+
+Play treats these as independent, and **a market enabled on one and missing from another sells
+nothing and reports no error** (contract §28.3 rule 1):
+
+1. **App country availability**, production track.
+2. **`pro_lifetime`** — one-time product, per-country prices (a pricing template is the sane way).
+3. **`flowread_plus` → base plan `P1M`** — *its own* regional availability **and** per-country price.
+4. **`flowread_plus` → base plan `P1Y`** — the same again, separately.
+
+**A base plan does not inherit the app's country list.** That is the failure that looks like a
+working launch: the listing is live in Canada, the paywall opens, the lifetime row has a price, and
+the subscription rows are silently blank because nobody ticked Canada on the base plans.
+
+### The numbers
+
+Tax-inclusive, gross, as the user sees them. Scaled to local price points, **never converted**
+(§28.2: Play's auto-conversion yields `$71.43`, and the ladder's job is to read as deliberate).
+
+| Market | Monthly (`P1M`) | Annual (`P1Y`) | Lifetime (`pro_lifetime`) |
+|---|---|---|---|
+| United States | $4.99 | $29.99 | $69.99 |
+| Canada | C$6.99 | C$39.99 | C$94.99 |
+| Australia | A$7.99 | A$44.99 | A$104.99 |
+| New Zealand | NZ$8.49 | NZ$47.99 | NZ$109.99 |
+| **India — unchanged** | ₹149 | ₹999 | ₹2,999 |
+
+**The shape holds in every market, which is the point** (§1.3 — lifetime may never be degraded to
+push the subscription): annual is ~47–50% of twelve monthly payments, so annual beats monthly
+obviously; lifetime is ~2.3× annual in all four, so lifetime beats annual obviously. If a figure
+gets rounded and those ratios move, the ladder stops arguing for itself.
+
+### ⛔ Do not file the UK or Ireland
+
+They are **out of Tier 1** (17.2). The costed rows still sit in notes §28, struck through, and the
+danger is that they read as a plan. Filing a GBP/EUR price is harmless; **ticking either country is
+what makes the non-trader declaration false**, and in Play Console price and availability are the
+same screen. Same for every other EEA country, on **every** track — internal and closed included.
+
+### After filing — two verifications, because filing is not storing
+
+- **Re-read what Play actually stored, per country, and compare it to the table above.** Play rounds
+  to its own price points: on 2026-11-01 ₹2,999 / ₹999 / ₹149 came back as **₹3,000 / ₹1,000 / ₹150**.
+  The app is safe from this by construction — `purchase.js` keeps no hardcoded price and renders
+  only what Play reports — but **`site/index.html` hardcodes `$69.99`, `$29.99` and `$4.99`**, so a
+  rounded US figure makes the landing page false the moment it is filed. That page is the first
+  thing a stranger sees, and §28.4 puts §1.5 over it explicitly.
+- **Diff each base plan's country list against the app's.** Not "did I tick them" — open both and
+  compare, because the failure is silent.
+
+### The app needs no change — audited 2026-12-16
+
+Checked rather than assumed, since the cost of being wrong is a paywall quoting a price Play will
+not charge:
+- **No hardcoded currency anywhere** — `en.json` and `hi.json` contain no price, symbol or numeral;
+  `paywall.period.year` / `.month` interpolate `{price}` from Play.
+- **`_prices` starts empty with no fallback, by design**, and the comment above it records the
+  2026-11-01 rounding incident as the reason. A row whose price has not arrived renders **without**
+  one and the modal re-renders when it does.
+- **No price arithmetic at all** — no micros, no parsing, no "save 50%" badge. Nothing to get wrong
+  in a currency with different decimal conventions.
+- **Base plans are matched on the ISO-8601 billing period**, not on plan id, so renaming a base plan
+  in Console while filing prices cannot break the paywall (decision log, 2026-11-01).
+- **A product Play cannot fetch is logged as a configuration problem** rather than rendering as a
+  working row — which is the thing that will surface a base plan missing a country.
+
+### Owed alongside, not blocking
+
+- **`site/index.html`'s free column still says "Your own PDFs"** and EPUB has been free since 1.6.0.
+  Same understatement §1.5 caught in the FAQ on 2026-12-16. One line; it belongs with the EPUB copy
+  pass the owner scoped separately, but it sits inside the *pricing* block rather than the hero.
+- **The competitor table in notes §28 is still third-party data** and says so: *"verify each
+  competitor's own store listing before filing a price."* It informed the ladder rather than any one
+  figure in it, so it does not block filing — but the band it claims ($30–100/year) is what the
+  $69.99 lifetime is argued against, and it is cheap to spot-check one or two.
+
+---
+
 ## Decisions log
 
 | Date | Decision | Reasoning |
 |---|---|---|
+| 2026-12-16 | **One store listing for every market; only the price varies.** No `en-US` listing, no India listing; `hi-IN` is a language, not a market. | The English listing already serves all four Tier 1 markets (§28.1) and no new copy is owed for any of them, so a second listing would be a second place for the same facts to go stale — and §8.4's permissions change had already made the existing copy false once without anything flagging it. One listing means one place to be right, at the cost that a defect is now a defect in four markets at once, which `Claude.md` §28.3 rule 5 now states as a release gate. Prices stay per-market: §28.2's ladder is unaffected, and §28.3 rule 1's base-plan availability still has to be set per country. |
+| 2026-12-16 | **The catalogue count comes out of the listing** ("150 complete books" → "a library of complete books"). | Owner's note on the site redesign was that catalogue counts were written for India and the chosen market does not care; with one global listing that reaches the listing. It is also §12's drop-count rule applied in the one place a wrong number cannot be corrected without a resubmit — the remote catalogue only ever *adds*, so the number goes stale toward understatement, which the 2026-12-16 FAQ incident proved §1.5 also covers. Reversible: it returns as a measured number if it earns its place. |
 | 2026-09-16 | **API 36 via full Capacitor 6 → 8 upgrade**, not a hand-bump of AGP/Gradle on Capacitor 6. | compileSdk 36 needs AGP ≥8.9 + Gradle ≥8.11; Capacitor 6.2.1 ships AGP 8.2.1. The hand-bump is a smaller diff but an unsupported combination we'd own the breakage for, and it has to be redone at the next Capacitor upgrade anyway. The deadline blocks *all* releases, so we take the supported path once. |
 | 2026-09-16 | **`@capacitor/network` approved** as a new dependency (Task 16.7). | Official Capacitor plugin, read-only connectivity listener. The only alternative is writing a native plugin for something Capacitor already ships. Satisfies the §21 new-dependency gate. |
 | 2026-09-16 | **`@capacitor/share` approved** as a new dependency (Task 16.6). | Official Capacitor plugin for the native share sheet. `Claude.md` §15 assumes it exists; it was never installed. Satisfies the §21 gate. |
@@ -1479,7 +1669,7 @@ Each is tagged with whether it blocks *starting* the task or only *finishing* it
 | ~~Q9~~ | ~~Nudge screen copy/tone sign-off~~ | — | **Signed off 2026-09-25.** | §19 |
 | ~~Q10~~ | ~~Share card / sheet / milestone copy + Hindi sign-off~~ | — | **Accepted as-is 2026-09-25 ("okay for now").** Owner-written Hindi may still replace the current Hinglish-register draft later; not a blocker. | §15 |
 | ~~Q12~~ | ~~Should the one-app limit stand while the subscription does not exist?~~ | — | **Resolved 2026-09-25: (b) — `FREE_APP_LIMIT` temporarily raised to 2.** ✅ **Restored to 1 by Task 16.1 on 2026-11-01**, with the truncation now surfaced rather than silent. | §4, §9.7 |
-| Q13 | **Trader status: register a business (and its address), or drop the UK and Ireland from Tier 1?** | 17.1, 17.2 | **Start** — the only Phase 17 blocker that is not code | §28.3 |
+| ~~Q13~~ | ~~**Trader status: register a business (and its address), or drop the UK and Ireland from Tier 1?**~~ | — | **Resolved 2026-12-16: non-trader declared; the UK and Ireland leave Tier 1.** EEA/UK absence confirmed by the owner on 2026-12-16 against the Console, which is what keeps the declaration true. See 17.2. | §28.3 |
 | Q14 | Does the subscription ever get a recurring exclusive, or is `flowread_plus` sold permanently as instalments? | §3, store copy | Finish — §28.2 is honest either way, but the copy differs | §3, §28.2 |
 | Q15 | Hostinger three-year term confirmed, with DNS delegated to Cloudflare? | 17.9 | Start | §28.4 |
 | Q16 | `/read` — does it carry the catalogue (150 books, server-side downloads) or only the user's own files? | 17.8 | Finish; affects §12's bandwidth and nothing else legally (§12.1 is about hosting, which is unchanged) | §28.5, §12 |

@@ -1176,7 +1176,7 @@ is current.**
   1.5.10, targetSdk 36, `jar verified`, **no `application-debuggable`**, and the permission set is
   now `SYSTEM_ALERT_WINDOW` · `PACKAGE_USAGE_STATS` · `FOREGROUND_SERVICE_SPECIAL_USE` ·
   `RECEIVE_BOOT_COMPLETED`, with no accessibility permission and no `SCHEDULE_EXACT_ALARM` (§17).
-- **1.6.0 / versionCode 50 is built and signed, not yet uploaded** (2026-12-15, `master`). The first
+- **1.6.0 / versionCode 50 is uploaded** (2026-12-15, `master`; confirmed by the owner 2026-12-16). The first
   build to carry EPUB (17.5/17.6), the nudge screen's app icon, 17.12's review ask and the ten-page
   OCR prefix. **A minor-version bump, because a new book format is not a patch.** Notes in
   `release-notes-1.6.0.txt`, measured against Play's 500-character limit per locale before writing.
@@ -1761,9 +1761,19 @@ The annual undercuts Opal's *yearly* price and sits beside Jomo's lifetime.
    **2027-03-01**, which on a personal account is a home address — that is what this choice avoids,
    and it is why it is not a setting to flip back casually. Failing to declare at all blocks updates
    and risks removal **globally**, India included.
-5. **Store listing:** `en-US` becomes the default listing and must not carry the India framing;
-   `hi-IN` stays. Screenshot text is localised **art**, not a listing field — a render pass, not a
-   copy pass (§27 owns how it is produced).
+5. **Store listing: one listing for every market, and only the price varies** (owner,
+   2026-12-16 — this rule previously called for an `en-US` listing written off the India framing,
+   which is now explicitly not the plan). There is no US listing and no India listing: **the
+   English listing is the listing, in every market**, and `hi-IN` stays as a *language*, not as a
+   market. Two consequences bind the copy. **It must be true in Mumbai and in Toronto at the same
+   time**, so regional *framing* is out of it — not the facts that happen to matter more in one
+   place (Hindi books and a Hindi interface are true everywhere and stay), but anything that
+   addresses one market as though it were the only one. And **a listing defect is now a defect in
+   every market at once**, which makes §1.5's accuracy rules a release gate here rather than a copy
+   preference: a sentence describing a permission the app no longer asks for, or a format it did
+   not have last release, is wrong four times over. Screenshot text is localised **art**, not a
+   listing field — a render pass, not a copy pass (§27 owns how it is produced) — and it stays
+   per-locale, because art is not copy.
 6. **The privacy policy needs a GDPR / UK-GDPR section before the UK ships** — **no longer a Phase 17
    gate**, since §28.1's non-trader decision removes the UK and the EEA from Tier 1. It is owed again
    the day either is added, and it is cheap to write early while §8.6's architecture is fresh;
@@ -1896,7 +1906,7 @@ by design. `tests/review/run.js` covers all of it, because nothing here can be c
 |---|---|---|
 | 17.1 | Tier 1 country availability + per-country prices on the lifetime product and both base plans | 28.2, 28.3 |
 | 17.2 | DSA trader status: decide the address, declare, then ship | 28.3 |
-| 17.3 | `en-US` listing rewritten off the India framing; screenshot art re-rendered in English | 28.3, 27 |
+| 17.3 | The one global listing brought up to date — one listing for every market, price the only variable; screenshot art re-rendered | 28.3, 27 |
 | 17.4 | Privacy policy: GDPR / UK-GDPR section, published and verified against the hosted file | 28.3, 21 |
 | 17.5 | EPUB parser + vendored zip reader; DRM and fixed-layout failing by name | 28.6, 5 |
 | 17.6 | EPUB intents (`application/epub+zip`) and the catalogue's third format | 28.6, 12 |

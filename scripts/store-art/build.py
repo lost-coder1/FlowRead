@@ -131,11 +131,20 @@ def strip_status_bar(img):
     return img.crop((0, cut, w, h)), cut
 
 
-def fit_screen(img):
-    """Scale a capture to the frame's inner width and crop to its height."""
+def fit_screen(img, strip_bar=True):
+    """Scale a capture to the frame's inner width and crop to its height.
+
+    `strip_bar` is the opt-out for a capture that arrives already cropped. The
+    detector above decides "status bar" from a busy band at the top, which it
+    cannot tell apart from a card heading that happens to start at y=0 -- on the
+    import screen it ate the "Free Books" title and stranded its subtitle inside
+    the frame with nothing above it. A capture that never had a bar should say
+    so rather than be guessed at.
+    """
     x0, y0, x1, y1 = SCREEN
     tw, th = x1 - x0, y1 - y0
-    img, _ = strip_status_bar(img)
+    if strip_bar:
+        img, _ = strip_status_bar(img)
     scale = tw / img.width
     img = img.resize((tw, max(1, round(img.height * scale))), Image.LANCZOS)
     if img.height < th:                   # short capture: extend with its last row
@@ -153,7 +162,7 @@ def rounded_mask(size, radius):
     return m
 
 
-def draw_phone(base, shot):
+def draw_phone(base, shot, strip_bar=True):
     x0, y0, x1, y1 = SCREEN
     fx0, fy0, fx1 = x0 - FRAME_PAD, y0 - FRAME_PAD, x1 + FRAME_PAD
 
@@ -175,7 +184,7 @@ def draw_phone(base, shot):
     frame = Image.new("RGB", (fx1 - fx0, H - fy0 + 60), (16, 14, 12))
     base.paste(frame, (fx0, fy0), rounded_mask(frame.size, FRAME_RADIUS))
 
-    screen = fit_screen(shot)
+    screen = fit_screen(shot, strip_bar)
     base.paste(screen, (x0, y0), rounded_mask(screen.size, SCREEN_RADIUS))
 
     # Thin bright edge on the frame.
@@ -261,9 +270,9 @@ def draw_caption(base, text):
 
 # ───────────────────────── outputs ───────────────────────────────────────────
 
-def build_shot(plate, shot_path, caption):
+def build_shot(plate, shot_path, caption, strip_bar=True):
     base = plate.copy()
-    base = draw_phone(base, Image.open(shot_path))
+    base = draw_phone(base, Image.open(shot_path), strip_bar)
     return draw_caption(base, caption)
 
 
@@ -389,7 +398,7 @@ def main():
         if not os.path.exists(src):
             missing.append(shot["file"])
             continue
-        img = build_shot(plate, src, shot["caption"])
+        img = build_shot(plate, src, shot["caption"], shot.get("strip_bar", True))
         name = "%02d_%s.png" % (i, shot["slug"])
         img.save(os.path.join(OUT, name))
         print("  %-28s <- %-34s %s" % (name, shot["file"], shot["caption"]))
