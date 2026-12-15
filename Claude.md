@@ -1683,9 +1683,20 @@ hatch all hold exactly as written — a new market does not buy an exception to 
 
 ### 28.1 Markets
 
-**Tier 1, and Phase 17 ships nothing else: US · UK · Canada · Australia**, with **Ireland and New
-Zealand** included because they cost nothing — the English listing already exists and no new copy is
-owed. Chosen on spend-per-user against localisation debt.
+**Tier 1 is now US · Canada · Australia · New Zealand** — the English listing already exists and no
+new copy is owed for any of them. Chosen on spend-per-user against localisation debt.
+
+**The UK and Ireland are out, and that is the direct consequence of §28.3's trader decision**
+(owner, 2026-12-16: **declared non-trader**). Play's rule is that non-trader is available only to a
+developer who **does not distribute in the EEA or the UK**, and monetisation — paid apps, IAP or
+subscriptions — is itself what makes a developer a trader. So the two options §28.3 named were
+real, and the owner took the second one: no registered business address, no home address published
+to the world, and **no UK or Ireland**. Two things follow and neither is optional:
+- **No release track may list an EEA country or the UK** while non-trader stands, India's tracks
+  included. A declaration that is accurate on the day it is filed and false a week later is the same
+  false declaration, and Google re-asks developers whose account activity looks like trading.
+- **Adding the UK, Ireland or any EEA market later is not a country checkbox** — it is a trader
+  declaration first, with the address question answered, and §28.3 rule 4's dates apply to it.
 
 - **Tier 2 is named so it is not re-argued, and it is not scheduled:** Netherlands, Sweden, Norway,
   Denmark, Switzerland, Singapore, UAE, then Germany with a `de-DE` listing. **Nothing in Phase 17
@@ -1738,19 +1749,26 @@ The annual undercuts Opal's *yearly* price and sits beside Jomo's lifetime.
 2. **A pricing template for `pro_lifetime`**, per-country prices on both base plans.
 3. **Tax info complete** for the new regions. Google collects and remits; the profile still has to be
    filed.
-4. **DSA trader status — on the critical path, and this is §2.1's dated-compliance rule again.**
+4. **DSA trader status — settled 2026-12-16: declared non-trader** (owner), which is the second of
+   the two honest options this rule named and takes the UK and Ireland out of Tier 1 (§28.1).
    Every active developer account must declare by **2027-02-01** *regardless of where it
    distributes*; what distribution decides is only whether **non-trader** is an available answer.
-   Shipping the UK and Ireland removes it, so Tier 1 means declaring as a **trader**, and from
-   **2027-03-01** a trader's name, address, phone and D-U-N-S are shown to users worldwide.
-   **On a personal account that is a home address.** So this is settled *before* Tier 1 ships, with a
-   registered business address, or the UK and Ireland come out of Tier 1 — those are the only two
-   honest options. Failing to declare at all blocks updates and risks removal **globally**, India
-   included.
+   It is available only to a developer who does not distribute in the **EEA or the UK** — and
+   monetisation is itself the thing that makes a developer a trader, so the declaration is only true
+   for as long as the country lists stay off those markets. **The declaration and the country list
+   are one decision, not two**: whoever adds a market adds a trader obligation with it. Declaring as
+   a trader instead would publish name, address, phone and D-U-N-S to users worldwide from
+   **2027-03-01**, which on a personal account is a home address — that is what this choice avoids,
+   and it is why it is not a setting to flip back casually. Failing to declare at all blocks updates
+   and risks removal **globally**, India included.
 5. **Store listing:** `en-US` becomes the default listing and must not carry the India framing;
    `hi-IN` stays. Screenshot text is localised **art**, not a listing field — a render pass, not a
    copy pass (§27 owns how it is produced).
-6. **The privacy policy needs a GDPR / UK-GDPR section before the UK ships** — controller identity,
+6. **The privacy policy needs a GDPR / UK-GDPR section before the UK ships** — **no longer a Phase 17
+   gate**, since §28.1's non-trader decision removes the UK and the EEA from Tier 1. It is owed again
+   the day either is added, and it is cheap to write early while §8.6's architecture is fresh;
+   what it stops being is a blocker on shipping.
+   The original requirement stands as written: — controller identity,
    the legal basis for §8.6's counters, data-subject rights, a contact address. §8.6's architecture
    makes this easy to state truthfully. §21's rule holds without exception: **a publish is recorded
    against the hosted file, verified byte-identical, never against the commit**, and the two

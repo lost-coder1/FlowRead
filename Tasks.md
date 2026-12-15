@@ -26,7 +26,8 @@ sticky; the Reddit mark is redrawn; and **every asset the site and the theme ser
 after two correct deploys looked unchanged on the owner's device. Merged to `master` (`db8354a`).
 
 **Previously:** 2026-12-10 — **Phase 17 (international) is opened and the contract's §28 is
-written.** Tier 1 is US · UK · Canada · Australia (+ Ireland, New Zealand), the ladder is
+written.** Tier 1 is **US · Canada · Australia · New Zealand** — the UK and Ireland came out on
+2026-12-16 with the non-trader declaration (17.2) — the ladder is
 `$4.99 / $29.99 / $69.99` US-scaled, EPUB becomes a free format, `useflowread.com` becomes the
 funnel, and an in-app rating ask is added **behind** §14's share offer. **India is unchanged.** The
 one hard prerequisite is not code: the DSA trader declaration publishes a trader's address
@@ -412,6 +413,9 @@ which are the two to run first if time is short.
 format, `useflowread.com` as the top of the funnel, and an in-app rating ask that does not steal
 §14's share moment. India unchanged throughout.
 
+**Amended 2026-12-16 (owner): the UK and Ireland are out** — see 17.2 below. Tier 1 is now
+**US · Canada · Australia · New Zealand**, and the rest of this section stands as written.
+
 **Decided 2026-12-10 (owner):** Tier 1 = **US · UK · Canada · Australia** (+ Ireland, New Zealand
 free) · ladder **$4.99 / $29.99 / $69.99** US-scaled · **the drops stay in both paid tiers** ·
 **EPUB free for everyone, with PDF**.
@@ -426,9 +430,9 @@ globally, India included.
 | Task | What it is | Blocks on | § |
 |---|---|---|---|
 | 17.1 | Tier 1 country availability; per-country prices on `pro_lifetime` and **both base plans** (a base plan does not inherit the app's country list) | 17.2 | 28.2, 28.3 |
-| 17.2 | **DSA trader status** — decide the address, then declare | owner decision | 28.3 |
+| 17.2 | **DSA trader status** — decide the address, then declare | owner decision | 28.3 | ✅ **declared non-trader 2026-12-16** — **UK and Ireland out of Tier 1**; EEA/UK must be off every release track |
 | 17.3 | `en-US` listing rewritten off the India framing; screenshot art re-rendered | — | 28.3, 27 |
-| 17.4 | Privacy policy: GDPR / UK-GDPR section, published and verified byte-identical against the **hosted** file | 17.3 | 28.3, 21 |
+| 17.4 | Privacy policy: GDPR / UK-GDPR section, published and verified byte-identical against the **hosted** file | 17.3 | 28.3, 21 | **no longer a launch gate** — 17.2's non-trader decision takes the UK and the EEA out of Tier 1; owed again the day either is added |
 | 17.5 | EPUB parser + vendored `unzip.js`; DRM and fixed-layout refused **by name** | — | 28.6, 5 | ✅ **built 2026-12-14** — branch `epub-support`, device run owed |
 | 17.6 | `application/epub+zip` intents; the catalogue's third format | 17.5 | 28.6, 12 | ✅ **done 2026-12-14**, both halves device-verified |
 | 17.7 | `platform.js` — the Capacitor/browser seam | — | 28.5 |
@@ -1257,6 +1261,76 @@ automatically the first time a real `MX` or mail `TXT` is added, so that part ne
 
 ---
 
+## 17.2 — trader status ✅ **declared non-trader 2026-12-16 (owner)**
+
+**The decision avoids publishing a home address**, which §28.3 rule 4 named as the cost of the
+trader route: from 2027-03-01 a trader's name, address, phone and D-U-N-S are shown to users
+worldwide, and on a personal account that is where the owner lives. Non-trader was the second of the
+two honest options that section allowed, and it is now taken.
+
+**What it costs, and it is not nothing: the UK and Ireland leave Tier 1.** Play's rule is that
+non-trader is available only to a developer who does **not** distribute in the EEA or the UK, and
+monetisation — a paid app, IAP or a subscription — is itself what makes a developer a trader. Tier 1
+is therefore **US · Canada · Australia · New Zealand**: four English-language markets, the listing
+unchanged, and no new copy owed. India is unaffected; it is neither EEA nor UK.
+
+**⚠️ The one thing to check in the Console, because this file cannot see it.** The declaration is
+only true while the country lists agree with it. **If FlowRead is currently available in any EEA
+country or the UK on any track — production, internal, closed or open — that availability has to come
+off.** A declaration that is accurate the day it is filed and false a week later is the same false
+declaration, and Google re-asks developers whose account activity looks like trading. The pivot
+shipped at 100% to whatever country list was set then, and nobody here knows what that list was.
+
+**Two consequences that are gains, and worth banking:**
+- **17.4 (the GDPR / UK-GDPR policy section) stops being a launch gate.** It is owed the day the UK
+  or any EEA market is added, and it is still cheap to write while §8.6's architecture is fresh —
+  but it no longer blocks shipping. 17.1 and 17.3 are now the whole critical path to selling.
+- **No D-U-N-S, no registered business address, no company formation on the critical path.** That
+  was the long-lead item in the chain and it is gone.
+
+**And one that is a liability:** adding the UK, Ireland or any EEA market later is **not** a country
+checkbox. It is a trader declaration with the address question answered first, on Play's dates. The
+declaration and the country list are one decision from here on.
+
+---
+
+## 17.17 — domain email: **Hostinger wins, decided 2026-12-16**
+
+**Decided on the criterion this task already named** — whether IMAP/SMTP is included, because a
+mailbox nobody can reach from a phone mail app quietly goes unread. Not decided on a blog post:
+the account's own `castefreeindia.com` mailbox reports
+`is_imap_enabled: true`, `is_pop3_enabled: true`, `is_smtp_in_enabled: true`,
+`is_smtp_out_enabled: true` on the **free** `hostinger_free` plan, with forwarders and aliases in
+use on it already (1 GB, 15,000 messages).
+
+**Zoho's free tier does not include IMAP, POP or ActiveSync** — webmail and Zoho's own apps only,
+with forwarding also paid. The Zoho configuration that matches what Hostinger gives away is **Mail
+Lite at about $1/user/month annually**, so the straight comparison is *free with IMAP* against *paid
+for IMAP*.
+
+**The one real argument for Zoho was portability** — mail independent of the hosting plan, surviving
+a host change. It loses on arithmetic rather than principle: the hosting is paid to 2029-12 and the
+mail order to 2029-05, the addresses are on a domain this project owns either way, so a move is a
+DNS change and a mailbox export, not a change of address. **Recorded as the accepted risk**, not as
+a thing that was overlooked.
+
+**A second, practical win:** on a domain already on Hostinger nameservers, claiming the mail plan
+sets MX, SPF and DKIM itself and clears the placeholder anti-spoofing records — including the
+`v=spf1 -all` that would otherwise fail every message the domain sends. On Zoho all of that is
+hand-built DNS, and it would have to be rebuilt again if Cloudflare is adopted (still deferred from
+17.9).
+
+**Blocked on one hPanel action that has no API.** `mail_orders_list` shows orders on
+`castefreeindia.com` (100 seats) and `videoblogify.com` (2), **none on `useflowread.com`**, and its
+MX is still the null `0 .` placeholder. There is no operation to create a mail order — only to
+manage mailboxes on one that exists — so the free plan has to be claimed once in hPanel. The
+mailbox and the three aliases can be created over the API the moment it is.
+
+**The shape, unchanged from the proposal above:** `hello@` as the one real mailbox and the single
+public address, with `support@`, `privacy@` and `legal@` as aliases onto it. One seat, not five.
+
+---
+
 ## Decisions log
 
 | Date | Decision | Reasoning |
@@ -1279,6 +1353,8 @@ automatically the first time a real `MX` or mail `TXT` is added, so that part ne
 | 2026-12-10 | **§12.1's hosting claim corrected: 18 of the 23 off-site books are ours** (resolved finding below). | `castefreeindia.com` is the owner's own server, so the referrer protection the rule claimed for all 23 applies to only 5. Licensing is unaffected; the reasoning was not. Verified against the Hostinger account and `free-books.json` rather than against the document. |
 | 2026-12-10 | **The site went on the Premium plan, not the starter plan** (17.9). | Keeps `useflowread.com` and `castefreeindia.com` — both FlowRead assets, one of which serves 18 catalogue books — on one plan, and away from the unrelated `videoblogify.com`. Premium also carries the higher resource allowances of the two. |
 | 2026-12-10 | **WordPress is installed into `/blog` via the API's `directory` parameter; Cloudflare deferred** (17.9). | The subdirectory install leaves the static root and its `.htaccess` alone, which is what §28.4 asks for. Cloudflare waits because moving nameservers would re-do DNS and SSL on a site that went live the same day — it is a sequencing choice, not a reversal. |
+| 2026-12-16 | **Trader status: non-trader — so the UK and Ireland leave Tier 1** (17.2). | The trader route publishes name, address and phone to users worldwide from 2027-03-01, and on a personal account that is a home address. Play allows non-trader only to a developer who does not distribute in the EEA or the UK, and monetisation is itself what makes one a trader. Tier 1 becomes US · Canada · Australia · New Zealand — still four English markets with no new copy owed. Removes the D-U-N-S, the business address and 17.4's GDPR section from the critical path; adds a standing obligation that no release track may list an EEA country or the UK. |
+| 2026-12-16 | **Domain email goes to Hostinger, not Zoho** (17.17). | Decided on the criterion the task set: IMAP. The account's existing free `hostinger_free` mailbox reports IMAP, POP3 and SMTP in and out all enabled, with aliases and forwarders; Zoho's free tier has none of them and the matching paid rung is ~$1/user/month. Hostinger also writes MX, SPF and DKIM itself on a domain already on its nameservers, which is what clears the reject-all SPF. Portability was Zoho's one real argument and is accepted as a risk: the addresses are on a domain this project owns, so a host change is a DNS change, not a change of address. |
 | 2026-12-10 | **Tier 1 is four English markets, not "international"** (17.1). | Spend-per-user against localisation debt, and nothing else. US/UK/CA/AU need no new copy and Ireland and New Zealand ride along free. Japan and South Korea spend more per user and are the tempting mistake: a translated listing does not reach them, because the catalogue, the nudge register and the competitive set would all have to be native. Germany, the Nordics, Netherlands, Switzerland, Singapore and UAE are Tier 2 purely so one market set proves the ladder before more variables are added. |
 | 2026-12-10 | **Ladder `$4.99 / $29.99 / $69.99`, every market priced explicitly.** | The friction-app category — one sec, Jomo, Clearspace, Opal, Unpluq — charges $18–100/year and nobody owns the lifetime slot; ₹149/mo is $1.70 and reads as broken rather than cheap. Annual at exactly half of twelve months and lifetime at ~2.3× annual keeps §1.3 true in the price and not merely on paper. Auto-conversion is refused because `$71.43` reads as converted. No trial at launch: the free tier is the trial, and §1.3's no-hidden-conversion rule is cheapest to keep when there is nothing to convert. |
 | 2026-12-10 | **The drops stay in both paid tiers, internationally too** (owner). | Lifetime funds the project and must look like the better buy. The cost is that a `$4.99/mo` subscription has no exclusive against a `$69.99` lifetime — §3's gap, carried into a market where a subscriber is more likely to notice. Paid in copy, not code: international store and paywall copy describes the subscription as a way to pay over time rather than as a tier, which is what it is. |
