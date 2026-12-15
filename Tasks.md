@@ -1561,9 +1561,13 @@ not charge:
 
 ### Owed alongside, not blocking
 
-- **`site/index.html`'s free column still says "Your own PDFs"** and EPUB has been free since 1.6.0.
-  Same understatement §1.5 caught in the FAQ on 2026-12-16. One line; it belongs with the EPUB copy
-  pass the owner scoped separately, but it sits inside the *pricing* block rather than the hero.
+- ~~**`site/index.html`'s free column still says "Your own PDFs"**~~ — ✅ **fixed and deployed
+  2026-12-16.** EPUB has been free since 1.6.0, so the free column understated it, the same way
+  §1.5 caught the FAQ earlier the same day. Deployed with `hosting_files_edit`, then
+  `hosting_cache_clear` (scope `all`), then **verified byte-identical against the hosted file** —
+  34,209 bytes both sides, up exactly the ten characters of " and EPUBs". The hero and feature rows
+  are still the EPUB copy pass the owner scoped separately; this line sat inside the *pricing*
+  block, which is where the listing's free-tier wording has to agree with it.
 - **The competitor table in notes §28 is still third-party data** and says so: *"verify each
   competitor's own store listing before filing a price."* It informed the ladder rather than any one
   figure in it, so it does not block filing — but the band it claims ($30–100/year) is what the
