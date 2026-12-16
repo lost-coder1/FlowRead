@@ -26,7 +26,7 @@ owes only its upload.** `web-reader` is merged to `master` (`e0d77c1`). Also cor
 the debug build had been given a suffixed `applicationId`, which took Play Billing — and so §24's
 whole Pro/free test matrix — away from the owner's device. Reverted; `Claude.md` §24 now binds it.
 
-**1.6.2 / versionCode 52 is built and signed, not uploaded** (2026-12-16). It carries **16.40's
+**1.6.2 / versionCode 52 is UPLOADED** (2026-12-16, owner). It carries **16.40's
 stall notice** and the **drops copy rewrite** (§12's *one book a month*). Verified from the
 artifact: 52 / 1.6.2, targetSdk 36, minSdk 24, `apksigner` **Verifies** (v2, cert SHA-256
 `4a5a5e5c…509d0361`), no `application-debuggable`, no `usesCleartextTraffic`, permission set
@@ -37,8 +37,13 @@ from the dex and that is correct** — 16.8 is deferred, the class is not declar
 **its source file does not exist at all**; `Claude.md` §2's tree listed it and has been corrected to
 name `NudgeGate.java`, which does.
 
-**Owed on 1.6.2: a run on the release build itself.** Everything above is static verification of the
-artifact; nothing has been *run* with R8 on. The cost is §24's: debug and release share
+**✅ The Pro tier is verified on this build (owner, 2026-12-16)** — OCR, device sync, the URL
+reader, DOCX/TXT import, the drops and the Pro library grid all working. That closes the gap that
+had been open since 1.6.0 and covers §24's other half, which only exists because the debug build
+kept its real `applicationId`.
+
+**Still owed on 1.6.2: a run on the release build itself.** Everything above is static verification
+of the artifact; nothing has been *run* with R8 on. The cost is §24's: debug and release share
 `com.flowread.app` with different keys, so the swap needs an uninstall. **Worth recording from
 2026-12-16: the reading history came back** — the device had no app installed, a debug build was
 installed fresh, and Android restored BAWS at 3% from 30 Nov out of `allowBackup`. §24 says the
@@ -77,8 +82,8 @@ to suspect Gutenberg rather than us.
   machinery **deleted**: nothing can state a figure wrongly once nothing states one. `Claude.md`
   §12 rewritten to say *omit, always*. **Hindi here is mine and post-dates the 2026-12-16
   sign-off** — it is five lines and needs a look.
-- **Pro-tier paths are unverified on 1.6.1** — OCR, device sync, the URL reader, DOCX/TXT import,
-  the drops and the Pro library grid. The rig for it is back on the device.
+- ~~**Pro-tier paths are unverified on 1.6.1**~~ — ✅ **verified 2026-12-16 (owner) on 1.6.2**:
+  OCR, device sync, the URL reader, DOCX/TXT import, the drops and the Pro library grid all work.
 
 **Previously:** 2026-12-16 — **three confirmations from the owner, and one of them changes
 direction.** 1.6.0 / versionCode 50 **is uploaded**; FlowRead is **not** available in any EEA
@@ -1622,12 +1627,11 @@ translated one cannot be corrected without a release. **The listing was written 
 **both base plans separately**, which is the failure mode this sheet exists to prevent. **None of it
 was code** — the app was audited on 2026-12-16 and needed no change (see the bottom of this section).
 
-**⚠️ Filing is not storing, and this is the live item.** Play rounds to its own price points: on
-2026-11-01 ₹2,999 / ₹999 / ₹149 came back as **₹3,000 / ₹1,000 / ₹150**. The app is safe by
-construction — `purchase.js` holds no price and renders only what Play reports — but
-**`site/index.html` hardcodes `$69.99` (line 520), `$29.99` and `$4.99` (lines 533–534)**, so a
-rounded US figure makes the landing page false the moment it is filed, on the first page a stranger
-sees. The two verifications in *After filing* below are what close this task.
+**⚠️ Filing is not storing — and it rounded.** Play rounds to its own price points: ₹2,999 / ₹999 /
+₹149 came back as ₹3,000 / ₹1,000 / ₹150 on 2026-11-01, and **the US did the same on 2026-12-16 —
+$70 / $30 / $5**. `site/index.html` hardcoded the `.99` figures and was corrected the same day; see
+*After filing* below. The app needed nothing: `purchase.js` holds no price and renders only what
+Play reports.
 
 ### Three objects, not one — and the second trap is the expensive one
 
@@ -1650,7 +1654,7 @@ Tax-inclusive, gross, as the user sees them. Scaled to local price points, **nev
 
 | Market | Monthly (`P1M`) | Annual (`P1Y`) | Lifetime (`pro_lifetime`) |
 |---|---|---|---|
-| United States | $4.99 | $29.99 | $69.99 |
+| United States | $4.99 → **$5** | $29.99 → **$30** | $69.99 → **$70** |
 | Canada | C$6.99 | C$39.99 | C$94.99 |
 | Australia | A$7.99 | A$44.99 | A$104.99 |
 | New Zealand | NZ$8.49 | NZ$47.99 | NZ$109.99 |
@@ -1668,7 +1672,27 @@ danger is that they read as a plan. Filing a GBP/EUR price is harmless; **tickin
 what makes the non-trader declaration false**, and in Play Console price and availability are the
 same screen. Same for every other EEA country, on **every** track — internal and closed included.
 
-### After filing — two verifications, because filing is not storing — 🟡 **both still owed**
+### After filing — two verifications, because filing is not storing — 🟡 **one done, one owed**
+
+**✅ Play's rounding confirmed and the site corrected, 2026-12-16 (owner).** Play rounded exactly as
+it did in India: **$69.99 → $70, $29.99 → $30, $4.99 → $5**, the same shape as
+₹2,999 → ₹3,000. `site/index.html` hardcoded all three, so the landing page was false the moment
+the prices were filed — the first page a stranger sees, which is why §28.4 puts §1.5 over it. Fixed
+and deployed with `hosting_files_edit`, `hosting_cache_clear` (scope `all`), then **verified
+byte-identical against the hosted file** — 34,619 bytes and the same SHA-256 both sides, with the
+three figures re-read off the live page and **zero `.99` left anywhere on it**. No `?v=` stamp move
+was owed: the change is in the HTML, not in `site.css`/`landing.css`/`site.js` (§28.4).
+
+**The ladder still argues for itself at the rounded figures**, which is the thing that had to be
+re-checked rather than assumed (§1.3): annual is **50%** of twelve monthly payments and lifetime is
+**2.33×** annual, so annual still beats monthly obviously and lifetime still beats annual
+obviously. Had the rounding moved those ratios, the ladder would have needed re-pricing rather than
+a copy edit. **The app needed no change at all** — `purchase.js` holds no price and renders only
+what Play reports, which is exactly why this landed on the website and nowhere else.
+
+**🟡 Still owed: diff each base plan's country list against the app's.** Not "did I tick them" —
+open both and compare, because a base plan does not inherit the app's countries and a market
+missing from one sells nothing and reports no error.
 
 - **Re-read what Play actually stored, per country, and compare it to the table above.** Play rounds
   to its own price points: on 2026-11-01 ₹2,999 / ₹999 / ₹149 came back as **₹3,000 / ₹1,000 / ₹150**.
@@ -1697,6 +1721,8 @@ not charge:
 
 ### Owed alongside, not blocking
 
+- ~~**`site/index.html` hardcodes `$69.99`, `$29.99` and `$4.99`**~~ — ✅ **corrected to $70 / $30 /
+  $5 and deployed 2026-12-16**, byte-verified. See *After filing* above.
 - ~~**`site/index.html`'s free column still says "Your own PDFs"**~~ — ✅ **fixed and deployed
   2026-12-16.** EPUB has been free since 1.6.0, so the free column understated it, the same way
   §1.5 caught the FAQ earlier the same day. Deployed with `hosting_files_edit`, then
