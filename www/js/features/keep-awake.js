@@ -1,5 +1,6 @@
 /* Screen wake lock — prevents screen from dimming during reading */
-/* Uses @capacitor-community/keep-awake@5 via Capacitor.Plugins.KeepAwake */
+/* Resolved through Platform (Claude.md §28.5): @capacitor-community/keep-awake@5
+   in the app, the browser's Screen Wake Lock API in the web build. */
 
 let _wakeLockActive = false;
 let _idleReleaseTimer = null;
@@ -39,9 +40,10 @@ function wakeLockHeldByOther() {
 }
 
 function _getPlugin() {
-  return window.Capacitor &&
-         window.Capacitor.Plugins &&
-         window.Capacitor.Plugins.KeepAwake || null;
+  /* Platform.wakeLock() is Capacitor's KeepAwake in the app and the web
+     build's Screen Wake Lock adapter in a browser (§28.5). Null on a device
+     that has neither, which every caller below already handles. */
+  return Platform.wakeLock();
 }
 
 async function acquireWakeLock() {
@@ -91,8 +93,9 @@ function clearIdleReleaseTimer() {
 /* Re-acquire wake lock when app returns to foreground — Android can clear
    FLAG_KEEP_SCREEN_ON on activity recreation or after app-switcher use */
 (function() {
-  if (typeof Capacitor === 'undefined' || !Capacitor.Plugins || !Capacitor.Plugins.App) return;
-  Capacitor.Plugins.App.addListener('appStateChange', function(state) {
+  const app = Platform.app();
+  if (!app) return;
+  app.addListener('appStateChange', function(state) {
     if (state.isActive && _wakeLockActive) acquireWakeLock();
   });
 })();

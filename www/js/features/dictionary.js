@@ -18,7 +18,7 @@ const DictionaryFeature = (function() {
   function loadDictionary() {
     if (_dict) return Promise.resolve(_dict);
     if (_loadPromise) return _loadPromise;
-    _loadPromise = fetch('assets/dictionary/dict.json')
+    _loadPromise = fetch(assetUrl('assets/dictionary/dict.json'))
       .then(function(r) { return r.json(); })
       .then(function(data) { _dict = data; return data; })
       .catch(function() { _dict = {}; return {}; });

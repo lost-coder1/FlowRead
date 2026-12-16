@@ -97,3 +97,36 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 }
+
+/* Closes whatever modal is open. It lived in features/purchase.js until
+   2026-12-16, which was only ever where it was first needed: it has 34 callers
+   across ten files, depends on nothing but qs() and AppState, and has no
+   purchase concern in it at all. Keeping it there meant the web build could not
+   omit the IAP file without taking the app's modal handling with it (§28.5) --
+   a dependency nobody would have predicted from the file name. */
+function closeActiveModal() {
+  const root = qs('#modal-root');
+  if (!root) return;
+  root.innerHTML = '';
+  AppState.activeModal = null;
+}
+
+/* Cache-busts a static asset fetched at runtime rather than via a tag.
+
+   17.18 made "version every asset the site serves" a site rule after two
+   correct deploys looked unchanged on the owner's device. The web build can
+   stamp <script> and <link> URLs itself, but i18n JSON and the dictionary are
+   fetched from code, so they need this. A stale i18n/en.json is the §16 failure
+   in its most confusing form: the app works, and a handful of strings render as
+   raw key names -- which is exactly how it was found.
+
+   A per-file map, not one build id: dict.json is 8.2 MB, and a single id would
+   make every reader re-download it whenever a translation changed.
+
+   Inert in the app, where __FR_ASSET_V is never set and Capacitor serves from
+   the APK with no CDN in between. */
+function assetUrl(path) {
+  const map = (typeof window !== 'undefined') ? window.__FR_ASSET_V : null;
+  const v = map && map[path];
+  return v ? path + (path.indexOf('?') === -1 ? '?v=' : '&v=') + v : path;
+}

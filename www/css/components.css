@@ -3,6 +3,26 @@
    Buttons, toolbars, panels, modals, cards.
    ============================================================ */
 
+/* The hidden attribute must mean hidden, everywhere.
+
+   Found on a device 2026-12-16: the home Share button sets `hidden` whenever
+   ShareStats.hasSomethingToShare() is false, which is true of every brand-new
+   install -- and it rendered and took taps anyway, doing nothing. The browser's
+   `[hidden] { display: none }` is a UA default, so ANY author rule that sets
+   display beats it, and `.btn` below has set `display: inline-flex` since Phase
+   3. So the bug is not in the button: it is in every component class that
+   styles an element the code also hides, and it was hit at least once before --
+   `.share-editor[hidden]` further down is the same fix applied locally, which
+   is why this one went unnoticed.
+
+   Fixed once, here, rather than per component. §1.5: a control that is on
+   screen and does nothing is a silent failure, and §23 rule 1 says a control
+   must do something when tapped. !important because the whole point is that no
+   component rule may outrank it. */
+[hidden] {
+  display: none !important;
+}
+
 /* ── Buttons ────────────────────────────────────────────────── */
 .btn {
   display: inline-flex;
@@ -236,6 +256,11 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
+  /* The badge never shrinks (below), so on a narrow column the row can only
+     stay inside the card if the title is allowed to give way. Wrapping is what
+     happens when even a broken title cannot sit beside the badge: the badge
+     drops to its own line rather than out through the card's right edge. */
+  flex-wrap: wrap;
 }
 
 .import-card strong {
@@ -243,6 +268,20 @@
   font-size: 24px;
   font-weight: 700;
   color: rgba(232, 228, 220, 0.88);
+  /* A flex item will not shrink below its longest word unless told to. At 24px
+     in a half-width column on a 360px phone, "Adventures" is wider than the
+     card, so the head row overflowed and carried the badge outside the border
+     with it (§1.5 — the card looked broken, not tight). `break-word` only ever
+     breaks a word that cannot fit on a line of its own. */
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* Book titles are several words where every other card's is one, so they take
+   the 20px step `.import-card-featured` already defines rather than a new one
+   (§15). At 24px a three-word title filled the card before the body line. */
+.import-card-sample strong {
+  font-size: 20px;
 }
 
 .import-card-body {
@@ -3895,3 +3934,23 @@
 .fb-dl-state.fb-dl-spent {
   color: var(--text-dim);
 }
+
+/* The web reader's one-line statement of what this platform cannot do
+   (Claude.md §28.5). Muted and below the import grid on purpose: it is an
+   honest limitation, not a promotion, and §15 gives it no new colour. */
+.upload-web-note {
+  margin: 20px 24px 0;
+  max-width: 680px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.upload-web-note a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.upload-web-note a:hover { border-bottom-color: var(--accent); }

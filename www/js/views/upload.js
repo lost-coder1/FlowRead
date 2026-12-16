@@ -96,6 +96,7 @@ function renderUpload() {
       <div class="home-tip" id="home-tip" hidden></div>
 
       <div class="import-grid" id="import-grid">
+        ${Platform.has('catalogue') ? `
         <!-- Free Books — full-width, always visible, no gate -->
         <button class="import-card import-card-featured" id="btn-free-books" type="button">
           <span class="import-card-head">
@@ -103,7 +104,7 @@ function renderUpload() {
             <span class="import-badge">${t('upload.card.freebooks.badge')}</span>
           </span>
           <span class="import-card-body">${t('upload.card.freebooks.body')}</span>
-        </button>
+        </button>` : _sampleCards()}
 
         <!-- Row 1: PDF | Paste Text (always free, no badge needed) -->
         <button class="import-card" id="upload-zone" role="button" tabindex="0" aria-label="Open PDF">
@@ -120,6 +121,7 @@ function renderUpload() {
           <span class="import-card-body">${t('upload.card.paste.body')}</span>
         </button>
 
+        ${Platform.has('iap') ? `
         <!-- Row 2: Scan | URL Reader -->
         <button class="import-card import-card-locked" id="btn-image-reader" type="button">
           <span class="import-card-head">
@@ -161,8 +163,21 @@ function renderUpload() {
             <span class="import-badge import-badge-lock" id="dashboard-badge">${t('upload.card.dashboard.badge_locked')}</span>
           </span>
           <span class="import-card-body">${t('upload.card.dashboard.body')}</span>
-        </button>
+        </button>` : ''}
       </div>
+
+      <!-- §28.5: /read "must say what it cannot do ... the nudge is the pivot
+           and the web cannot do it". Settings carries the full statement; this
+           is the one line on the screen a stranger actually lands on, because a
+           reader who never opens Settings would leave thinking they had seen
+           FlowRead. One sentence, under the grid rather than over it, so it
+           does not stand between them and the reading (§9). -->
+      ${!Platform.has('nudge') ? `
+      <p class="upload-web-note">
+        ${t('upload.web.note')}
+        <a href="https://play.google.com/store/apps/details?id=com.flowread.app"
+           target="_blank" rel="noopener">${t('upload.web.note_link')}</a>
+      </p>` : ''}
 
       <section class="url-panel hidden" id="url-panel">
         <label class="url-panel-label" for="url-input">${t('upload.url_panel.label')}</label>
@@ -299,16 +314,37 @@ function renderUpload() {
     const section = qs('.settings-limitations');
     if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  qs('#btn-free-books').addEventListener('click', function() {
+  /* Deliberately optional. These six controls are conditional markup -- the
+     catalogue needs Platform.has('catalogue') and the five Pro entry points
+     need somewhere to buy (§28.5), so on /read none of them is in the DOM.
+     Used ONLY for controls that are conditional by design: binding every
+     selector this way would turn a typo into a control that silently does
+     nothing, which is the §1.5 failure this codebase keeps finding. */
+  function bindOptional(selector, event, handler) {
+    const el = qs(selector);
+    if (el) el.addEventListener(event, handler);
+  }
+
+  bindOptional('#btn-free-books', 'click', function() {
     renderFreeBooks();
     switchView('view-free-books');
   });
   qs('#btn-paste-reader').addEventListener('click', openPasteText);
-  qs('#btn-url-reader').addEventListener('click', openUrlReader);
-  qs('#btn-docx-reader').addEventListener('click', openDocxReader);
-  qs('#btn-txt-reader').addEventListener('click', openTxtReader);
-  qs('#btn-dashboard').addEventListener('click', openDashboard);
-  qs('#btn-image-reader').addEventListener('click', openImageReader);
+
+  /* Starter books, where they are shown (§28.5). Delegated from the grid so a
+     re-render cannot leave a dead listener behind. */
+  const grid = qs('#import-grid');
+  if (grid) {
+    grid.addEventListener('click', function(event) {
+      const card = event.target.closest('[data-sample]');
+      if (card) openSampleBook(parseInt(card.getAttribute('data-sample'), 10));
+    });
+  }
+  bindOptional('#btn-url-reader', 'click', openUrlReader);
+  bindOptional('#btn-docx-reader', 'click', openDocxReader);
+  bindOptional('#btn-txt-reader', 'click', openTxtReader);
+  bindOptional('#btn-dashboard', 'click', openDashboard);
+  bindOptional('#btn-image-reader', 'click', openImageReader);
   qs('#btn-import-url').addEventListener('click', function() {
     handleUrlImport(qs('#url-input').value);
   });
@@ -880,7 +916,7 @@ async function fetchReadableArticle(url) {
   /* On native (Android/iOS), use CapacitorHttp which makes requests at the
      native layer and bypasses WebView CORS restrictions entirely.
      In browser/desktop, fall back to fetch() with CORS mode. */
-  const CapHttp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+  const CapHttp = Platform.http();
 
   if (CapHttp && typeof CapHttp.get === 'function') {
     return _fetchViaCapacitor(url, CapHttp);
@@ -1448,6 +1484,84 @@ async function handleDocxSelect(file) {
   }
 }
 
+
+/* Starter books, shown only where there is no catalogue to offer (§28.5).
+
+   Driven entirely by WEB_SAMPLES, which the web build generates and the app
+   never defines — so this renders nothing in the app without needing to ask
+   where it is running. §9's drop-off is the reason it exists at all: a stranger
+   arriving with no file to hand must not meet an empty import screen, and the
+   catalogue cannot be fetched from a browser because neither Gutenberg nor
+   castefreeindia.com sends an Access-Control-Allow-Origin header. */
+function _sampleCards() {
+  if (typeof WEB_SAMPLES === 'undefined' || !WEB_SAMPLES.length) return '';
+  return WEB_SAMPLES.map(function(book, i) {
+    return '' +
+      '<button class="import-card import-card-sample" type="button" data-sample="' + i + '">' +
+        '<span class="import-card-head">' +
+          '<strong>' + escapeHtml(book.title) + '</strong>' +
+          '<span class="import-badge">' + t('upload.card.sample.badge') + '</span>' +
+        '</span>' +
+        '<span class="import-card-body">' +
+          escapeHtml(t('upload.card.sample.body', { author: book.author })) +
+        '</span>' +
+      '</button>';
+  }).join('\n');
+}
+
+/* Opens a starter book. Goes through parseTXT rather than the pasted-text path:
+   these files are hard-wrapped, and handlePasteTextImport() treats every
+   newline as a line, which would make §4.1 rule 4 indent every wrapped line
+   instead of every paragraph. parseTXT uses the blank-line boundary §5 calls
+   exact, which is what these texts actually carry. */
+async function openSampleBook(index) {
+  const book = (typeof WEB_SAMPLES !== 'undefined') ? WEB_SAMPLES[index] : null;
+  if (!book) return;
+
+  clearUploadError();
+  showLoading(t('loading.reading_txt'));
+  try {
+    const res = await fetch(book.file);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const buffer = await res.arrayBuffer();
+    const result = await parseTXT(buffer);
+
+    const fileId = generateFileId(book.title, buffer.byteLength, result.metadata.wordCount);
+    AppState.currentFile = {
+      id: fileId,
+      kind: 'txt',
+      name: book.title,
+      words: result.words,
+      pageWordIndex: result.pageWordIndex,
+      rawLines: result.rawLines,
+      metadata: Object.assign({}, result.metadata, {
+        sourceType: 'txt', title: book.title, author: book.author,
+      }),
+      pdfDoc: null,
+    };
+    AppState.currentIndex = loadPosition(fileId);
+
+    saveFileToLibrary({
+      id: fileId, kind: 'txt', name: book.title,
+      wordCount: result.metadata.wordCount,
+      pageCount: result.metadata.pageCount,
+      lastOpened: Date.now(),
+    });
+    saveFileData(fileId, AppState.currentFile);
+
+    hideLoading();
+    renderReader();
+    switchView('view-reader');
+  } catch (err) {
+    hideLoading();
+    /* §1.5: never a raw exception. A sample that will not load is our fault,
+       not the reader's, and the message says so rather than blaming a file
+       they did not choose. */
+    showUploadError(t('upload_error.sample_failed.title'),
+                    t('upload_error.sample_failed.msg'));
+  }
+}
+
 async function handleTxtSelect(file) {
   if (!file.name.toLowerCase().endsWith('.txt') && file.type !== 'text/plain') {
     showUploadError(t('upload_error.unsupported_file.title'), t('upload_error.unsupported_file.txt.msg'));
@@ -1658,13 +1772,13 @@ async function handlePdfScanSelect(file) {
 }
 
 async function capturePhotoWithCamera() {
-  if (!window.Capacitor || !Capacitor.isNativePlatform()) {
+  if (!Platform.has('camera')) {
     showToast(t('toast.camera_native_only'));
     return;
   }
 
   try {
-    const { Camera } = Capacitor.Plugins;
+    const Camera = Platform.camera();
     if (!Camera || typeof Camera.getPhoto !== 'function') {
       showToast(t('toast.camera_plugin_unavailable'));
       return;
@@ -2327,8 +2441,8 @@ async function _scanDirRecursive(Filesystem, dirPath, directory, extensions, dep
 
 async function syncDeviceFiles() {
   const pro = await hasProAccess();
-  const Filesystem = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
-  const DeviceSync = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FlowReadDeviceSync;
+  const Filesystem = Platform.fs();
+  const DeviceSync = Platform.deviceSync();
 
   if (DeviceSync && typeof DeviceSync.scanFiles === 'function') {
     await _syncDeviceFilesNative(DeviceSync, pro);
@@ -2511,8 +2625,8 @@ function _showSyncSheet(files, isPro) {
 }
 
 async function _importSyncedFile(fileDesc) {
-  const Filesystem = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem;
-  const DeviceSync = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FlowReadDeviceSync;
+  const Filesystem = Platform.fs();
+  const DeviceSync = Platform.deviceSync();
   if (!Filesystem && !(DeviceSync && typeof DeviceSync.readFile === 'function')) {
     showToast('Filesystem not available.');
     return;

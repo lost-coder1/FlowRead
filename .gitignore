@@ -32,3 +32,8 @@ Playstore Assets/final/
 # EPUB test fixtures: the synthetic ones are generated, the real ones are
 # Project Gutenberg downloads. Neither belongs in the repository.
 tests/epub/books/
+
+# The web reader is generated from www/ by scripts/build-web-reader.py.
+# §28.5 forbids a hand-maintained copy; committing the output would create one
+# by the back door, and it is rebuilt at every deploy.
+site/read/

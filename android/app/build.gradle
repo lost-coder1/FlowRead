@@ -23,8 +23,8 @@ android {
         applicationId "com.flowread.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 50
-        versionName "1.6.0"
+        versionCode 51
+        versionName "1.6.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -38,6 +38,34 @@ android {
     }
 
     buildTypes {
+        /* The debug build gets its own applicationId so it can sit BESIDE a
+           Play install instead of replacing it. FlowRead uses Play App Signing,
+           so the store copy is signed with Google's key and a locally signed
+           build cannot update it -- the only other way onto a device is an
+           uninstall, and Claude.md §24 records what that costs: the library,
+           positions, streak, saved words and highlights. The purchase comes
+           back; the reading history does not.
+
+           Debug only. The release block below is untouched, so what Play
+           receives is unchanged. ${applicationId}.fileprovider is already
+           parameterised, so the suffix carries through it correctly. Play
+           Billing will not recognise the suffixed package, so a debug install
+           always reads as the free tier -- which is §24's "simulate the free
+           tier" arriving for free, and the reason that flag can only ever
+           withhold. */
+        debug {
+            /* The debug build keeps the real applicationId, because that is what
+               Play Billing keys on: with a suffix, refreshEntitlements() finds no
+               purchase and §24's "Simulate the free tier" flag has nothing to
+               simulate against — only the free half of the matrix is reachable.
+               Build with -PsideBySide to install beside a Play copy instead; it
+               costs billing, so it is for checking UI next to a store build, not
+               for entitlement work. */
+            if (project.hasProperty("sideBySide")) {
+                applicationIdSuffix ".debug"
+            }
+            versionNameSuffix "-debug"
+        }
         release {
             minifyEnabled true
             /* -optimize, not the plain file: proguard-android.txt sets

@@ -95,6 +95,19 @@ function updateSetting(key, value) {
   saveSettings(AppState.settings);
 }
 
+/* §23 rule 1 says a locked control must do something when tapped, and what it
+   does is name the price. Where there is nothing to buy (§28.5) it can do
+   neither, so the chip is left out rather than shown with a padlock that leads
+   nowhere -- the same call the import grid makes for the Pro formats. On device
+   Platform.has('iap') is true and every chip is offered exactly as before. */
+function _offerableTheme(entry) {
+  return Platform.has('iap') || isThemeUnlocked(entry.key, AppState.isPro);
+}
+
+function _offerableFont(entry) {
+  return Platform.has('iap') || isTypographyPresetUnlocked(entry.key, AppState.isPro);
+}
+
 function isThemeUnlocked(themeKey, hasPro) {
   const theme = FlowReadThemes.find(function(item) {
     return item.key === themeKey;
@@ -179,7 +192,7 @@ async function syncVersionLabel() {
   if (!el) return;
   let label = '';
   try {
-    const app = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+    const app = Platform.app();
     if (app && typeof app.getInfo === 'function') {
       const info = await app.getInfo();
       if (info && info.version) {
@@ -292,7 +305,7 @@ function renderSettings() {
            Shown only to a user who has not paid, on a screen they navigated to
            themselves — not a banner, not on home, nothing that follows them
            around (§1.3, §1.6). -->
-      ${!AppState.isPro ? `
+      ${(!AppState.isPro && Platform.has('iap')) ? `
       <button class="btn btn-primary settings-unlock-btn" id="btn-settings-unlock" type="button">${t('settings.unlock.btn')}</button>
       ` : ''}
 
@@ -316,7 +329,7 @@ function renderSettings() {
 
         <span class="settings-chip-label">${t('settings.field.font')}</span>
         <div class="settings-font-list">
-          ${FlowReadTypographyPresets.map(function(font) {
+          ${FlowReadTypographyPresets.filter(_offerableFont).map(function(font) {
             const locked = !isTypographyPresetUnlocked(font.key, AppState.isPro);
             const active = font.key === activeFont;
             return `<button class="settings-font-chip${active ? ' active' : ''}${locked ? ' locked' : ''}" type="button" data-font-value="${font.key}" aria-pressed="${active ? 'true' : 'false'}">${t(font.labelKey)}${locked ? ' 🔒' : ''}</button>`;
@@ -325,7 +338,7 @@ function renderSettings() {
 
         <span class="settings-chip-label">${t('settings.field.theme')}</span>
         <div class="settings-theme-list">
-          ${FlowReadThemes.map(function(theme) {
+          ${FlowReadThemes.filter(_offerableTheme).map(function(theme) {
             const locked = !isThemeUnlocked(theme.key, AppState.isPro);
             const active = theme.key === activeTheme;
             return `<button class="settings-theme-chip${active ? ' active' : ''}${locked ? ' locked' : ''}" type="button" data-theme-value="${theme.key}" aria-pressed="${active ? 'true' : 'false'}">${t(theme.labelKey)}${locked ? ' 🔒' : ''}</button>`;
@@ -446,7 +459,12 @@ function renderSettings() {
         </div>
       </section>
 
-      <!-- NOTIFICATIONS -->
+      <!-- NOTIFICATIONS
+           Every control in here is backed by features/notifications.js and
+           LocalNotifications, neither of which exists on the web (§28.5). The
+           toggles would set their stored flags and nothing would ever fire,
+           which is §1.5's silent failure rather than a missing feature. -->
+      ${Platform.has('notifications') ? `
       <section class="settings-section">
         <h2>${t('settings.section.notifications')}</h2>
         <label class="settings-toggle">
@@ -469,10 +487,10 @@ function renderSettings() {
           <input type="checkbox" id="settings-offline-notif-enabled" ${AppState.settings.offlineNotifEnabled !== false ? 'checked' : ''} />
         </label>
         ${infoHint('offline-notif', t('settings.offline_notif.note_short'), t('settings.offline_notif.note'))}
-      </section>
+      </section>` : ''}
 
       <!-- DEBUG — debug builds only, and structurally impossible elsewhere.
-           window.Capacitor.DEBUG comes from the app's FLAG_DEBUGGABLE and is
+           Capacitor.DEBUG comes from the app's FLAG_DEBUGGABLE and is
            injected before this page loads, so this section does not exist in a
            release build and Play would refuse a debuggable upload anyway
            (§25). It only ever *withholds* entitlements: see
@@ -495,11 +513,29 @@ function renderSettings() {
       <section class="settings-section">
         <h2>${t('settings.section.library')}</h2>
         <p class="settings-copy">${t('settings.library.local_only')}</p>
-        <button class="btn btn-ghost settings-restore-btn" id="btn-settings-restore">${t('settings.btn.restore')}</button>
+        ${Platform.has('iap') ? `
+        <button class="btn btn-ghost settings-restore-btn" id="btn-settings-restore">${t('settings.btn.restore')}</button>` : ''}
         ${AppState.isSubscriber ? `
         <button class="btn btn-ghost settings-restore-btn" id="btn-settings-manage-sub">${t('settings.btn.manage_sub')}</button>
         <p class="settings-copy text-muted">${t('settings.manage_sub.note')}</p>` : ''}
       </section>
+
+      <!-- WHAT THIS PLATFORM CANNOT DO
+           §28.5 is explicit: "the nudge is the pivot and the web cannot do it,
+           so /read states that plainly instead of hiding the feature the app is
+           actually about." Hiding it would leave a reader thinking they had
+           seen FlowRead. The nudge section above is already hidden here
+           because its files are not in this build, so without this block the
+           product's whole point would simply be missing. Renders only where the
+           capability is absent, so the app never sees it (§1.5). -->
+      ${!Platform.has('nudge') ? `
+      <section class="settings-section">
+        <h2>${t('settings.web.nudge.title')}</h2>
+        <p class="settings-copy">${t('settings.web.nudge.body')}</p>
+        <a class="btn btn-ghost settings-restore-btn" id="btn-web-get-app"
+           href="https://play.google.com/store/apps/details?id=com.flowread.app"
+           target="_blank" rel="noopener">${t('settings.web.nudge.cta')}</a>
+      </section>` : ''}
 
       <!-- ABOUT & HELP -->
       <section class="settings-section">
@@ -831,10 +867,10 @@ function _bindNudgeSettings() {
   /* All three grants happen on a system settings screen, so the only moment we
      can observe the result is when the user comes back to us. Bound once for the
      app's lifetime — renderSettings() runs on every visit to this view. */
-  if (!_nudgeResumeBound && window.Capacitor && window.Capacitor.Plugins
-      && window.Capacitor.Plugins.App) {
+  const _resumeApp = Platform.app();
+  if (!_nudgeResumeBound && _resumeApp) {
     _nudgeResumeBound = true;
-    window.Capacitor.Plugins.App.addListener('appStateChange', function(state) {
+    _resumeApp.addListener('appStateChange', function(state) {
       if (!state || !state.isActive) return;
       if (AppState.currentView !== 'view-settings') return;
       syncNudgePermissions();

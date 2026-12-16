@@ -1057,9 +1057,8 @@ const ShareStats = (function() {
   }
 
   async function _shareCanvas(canvas) {
-    const plugins = (window.Capacitor && window.Capacitor.Plugins) || {};
-    const Share = plugins.Share;
-    const Filesystem = plugins.Filesystem;
+    const Share = Platform.share();
+    const Filesystem = Platform.fs();
     /* The message that travels with the image, and the one place a download
        link belongs. §15 keeps the *card* tasteful and small — "not a loud ad" —
        and this is not the card: it is the text a recipient reads beside it, and
