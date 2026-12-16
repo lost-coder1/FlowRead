@@ -27,13 +27,17 @@ whole Pro/free test matrix — away from the owner's device. Reverted; `Claude.m
   survived a release: the welcome screen is the one place a new reader is told what they can import,
   and EPUB had been free beside PDF since §28.6 without it being said there.
 - ~~**`paywall.drops.subtitle` / `.feature` hardcode "Three curated books every month"**~~ —
-  **fixed 2026-12-16**, in 1.6.1 before upload. It was **three** strings, not two:
-  `freebooks.drops.benefit_free` said it on the shelf as well, where
-  `freebooks.drops.benefit_sub` beside it was already doing it correctly with `{count}`. All three
-  now take the figure, `free-books.js` exposes `dropCount()` so the paywall does not keep a second
-  copy of it, and if the count is ever zero the drops lines are **omitted** and the ordinary paywall
-  shows — §12's other permitted outcome. Cost, accepted: English reads *"3 curated books"* rather
-  than *"Three"*, which is what deriving a number looks like.
+  **settled 2026-12-16 by the owner, and the first fix was the wrong branch.** §12 allowed either
+  *derive the figure* or *omit it*; I derived it, and the owner's answer is that **no copy names
+  the choice count at all — the offer is one new book a month.** Three to pick from is a mechanic,
+  visible in the cards; selling "three curated books" oversells what anyone receives, which is one.
+  §27 already bound the promo video to exactly this wording (*"a new book every month", never "one
+  of three"*), so the app's copy was the half that had not caught up — and the repo said so before
+  I touched it. **Five strings rewritten** in both languages, including `paywall.drops.title`
+  (*"This month's books"* → *"Your book this month"*), and the `dropCount()`/`withCount()`
+  machinery **deleted**: nothing can state a figure wrongly once nothing states one. `Claude.md`
+  §12 rewritten to say *omit, always*. **Hindi here is mine and post-dates the 2026-12-16
+  sign-off** — it is five lines and needs a look.
 - **Pro-tier paths are unverified on 1.6.1** — OCR, device sync, the URL reader, DOCX/TXT import,
   the drops and the Pro library grid. The rig for it is back on the device.
 

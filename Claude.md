@@ -807,11 +807,19 @@ that was not on screen a moment ago.
   with the one product that could not unlock it. The gate change removed that case — a lifetime
   owner never reaches this paywall now — so lifetime leads again, as §23 asks everywhere else.
   **If the drops are ever narrowed to subscribers again, this comes back with them.**
-- **One line states the benefit, and it still may not *hardcode* a count.** §3 now fixes the
-  month's set at three, so the figure is sayable — but it is sayable because `dropChoices.length`
-  says it. A number written into `en.json`/`hi.json` is a confident wrong number (§1.5) the first
-  month a drop ships short, and a translated one cannot be corrected without a release.
-  **Derive it from `dropChoices.length` at render time, or omit it.**
+- **One line states the benefit, and the benefit is ONE NEW BOOK A MONTH** (owner, 2026-12-16).
+  **No user-facing copy names the size of the choice set**, anywhere — not the paywall, not the
+  shelf, not the store listing, not the promo. That the month holds three to pick from is a
+  *mechanic*, visible in the cards themselves; the *offer* is a book a month, and selling "three
+  curated books" oversells what anyone actually receives, which is one. This settles a rule that
+  previously allowed either branch — *"derive it from `dropChoices.length` at render time, or omit
+  it"* — and it is now **omit, always**. §27's promo rule already said exactly this for the video
+  (*"a new book every month", never "one of three"*); the app's own copy was the half that had not
+  caught up.
+  **The hardcoding ban is unchanged and is now moot by construction:** a number written into
+  `en.json`/`hi.json` is a confident wrong number (§1.5) the first month a drop ships short, and a
+  translated one cannot be corrected without a release — so no string carries one, and the code
+  that used to supply the figure is gone rather than left to be re-used.
 - **A claimed book is the reader's for good** (owner, 2026-11-24) — it survives a lapsed or
   cancelled subscription. It is on the device and readable offline the moment it downloads (§1.1),
   so revoking it means deleting a book out from under someone mid-read, which is the dark pattern

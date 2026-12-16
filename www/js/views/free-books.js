@@ -826,16 +826,15 @@ var FreeBooksView = (function() {
         ].join('');
       }
     }
+    /* §12, as the owner settled it on 2026-12-16: the promise is one new book a
+       month, and no copy names the size of the choice set. So there is no
+       figure to derive here -- the strings carry none, which is the strongest
+       form of §12's rule because nothing is left that could state one wrongly. */
     if (!AppState.isPro) {
-      /* §12: the figure is said because dropChoices says it, never because a
-         translation does. A month that ships two books must not have three
-         promised to it in a string nobody can correct without a release. */
-      return '<p class="fb-drop-benefit">' +
-        t('freebooks.drops.benefit_free').replace('{count}', String(books.length)) + '</p>';
+      return '<p class="fb-drop-benefit">' + t('freebooks.drops.benefit_free') + '</p>';
     }
     if (claimedId) return '<p class="fb-drop-benefit">' + t('freebooks.drops.spent') + '</p>';
-    return '<p class="fb-drop-benefit">' +
-      t('freebooks.drops.benefit_sub').replace('{count}', String(books.length)) + '</p>';
+    return '<p class="fb-drop-benefit">' + t('freebooks.drops.benefit_sub') + '</p>';
   }
 
   function _renderDrops() {
@@ -1569,12 +1568,7 @@ var FreeBooksView = (function() {
     return '';
   }
 
-  /* The paywall names this month's count and must not keep its own copy of
-     it -- §12's whole point is that one place knows the figure. */
-  function dropCount() { return _dropBooks().length; }
-
-  return { render: render, authorForFileId: authorForFileId,
-           noteHostDown: noteHostDown, dropCount: dropCount };
+  return { render: render, authorForFileId: authorForFileId, noteHostDown: noteHostDown };
 })();
 
 function renderFreeBooks() {
