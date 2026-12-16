@@ -5092,3 +5092,20 @@ this case the bytes matched too. Live page re-tested end to end afterwards: the 
 into view on *I've finished*, the card's left edge and the h1 are both at the same x, the two
 workings columns' feet are level to the pixel, and the image served is `import-epub.webp`.
 This deploy also carried **Phase B (scroll-to-books)**, which had been waiting.
+
+**The landing page took the same screenshot, and a broken image was found beside it
+(owner, 2026-12-17).** `site/index.html` now carries `import-epub.webp` with an alt that lists
+the cards actually in the grid (*PDF or EPUB*, not *PDF reader*).
+
+**`page-still.webp` never existed.** The closer of `/tools/how-long-is-this-book/` — *Knowing
+the hours does not find them* — has referenced it since the page was written, so that phone
+frame has been empty in production the whole time. It is a Page-mode still now (Walden, with a
+highlight), which is what the copy beside it is about; the nudge shot was not reusable there
+because the same page already carries it in the workings above. **A sweep of every
+`/assets/img/` reference in the site's HTML and CSS now finds no missing file** — that check is
+cheap and was never run.
+
+Deployed the same day: `index.html`, the tool page and the new image. Byte-identical on the
+two text files, decoded-identical on the image (540×1100, pixels the same), and both pages
+re-opened live afterwards with no broken image on either. **`own-books.webp` is now
+unreferenced** and was left on the server rather than deleted.
