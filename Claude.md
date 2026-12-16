@@ -1913,7 +1913,15 @@ useflowread.com/            custom landing            — hand-built, §15 palet
   (`20261216b`, added by 17.11 the same day 17.21 set the date). The rule is that the stamp must
   *move*, and on the second change of a day the date has not: anyone who loaded the first version
   keeps it. The letter is not cosmetic and not optional — without it the second deploy of a day is
-  exactly the silent no-op this bullet exists to stop.
+  exactly the silent no-op this bullet exists to stop. **It caught its own author the day it was
+  written**: 17.11's `[hidden]` fix redeployed `site.css` under an unchanged `20261216b`, reached
+  the server, byte-verified perfectly and changed nothing in the browser.
+- **`[hidden]` must be forced to hide, in `site.css`, once** (17.11, 2026-12-16). The user agent's
+  `[hidden] { display: none }` is a plain element rule, so any class rule setting `display` beats
+  it — `.btn { display: inline-flex }` left the speed test's "Try again" button on the page at
+  118×55px before the test was taken. **This is §21's 1.6.1 app defect in the other codebase**, and
+  it takes the same general form for the same reason: the next element given `hidden` inherits the
+  fix for free.
 - **§21's byte-identical check holds for text and cannot hold for images on this host** (measured
   2026-12-16). The server re-encodes an uploaded PNG and stamps EXIF into it, so the hosted bytes
   are never the bytes sent — `icon-512.png` came back 204,641 bytes against 186,831 uploaded. The

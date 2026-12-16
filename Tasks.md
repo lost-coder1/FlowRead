@@ -837,7 +837,7 @@ killed `buildPaces()` and with it every pick on the page — a privacy setting t
 calculator into a dead card, which is §1.5's failure arriving through the feature that exists to
 respect privacy. The check failed against the old code and passes against the new.
 
-**`tests/tools/run.js` — 51 checks, plain node, no browser.** Same discipline as
+**`tests/tools/run.js` — 52 checks, plain node, no browser.** Same discipline as
 `tests/download/run.js`: it reads the shipped page, pulls the IIFE out **in memory**, and runs it
 against a DOM stub, asserting every anchor so a renamed id or a moved file fails loudly. Three
 things in here cannot be checked by clicking: the day count is a ceiling over a division and is
@@ -852,12 +852,40 @@ reason that was not in the page, which is its own kind of false negative.
 description become "Three" — a count in copy is a §1.5 liability the moment a third thing ships.
 The sitemap gains the new tool **and `/read/`, which had been missing since 17.8**.
 
-**🟡 Owed before this is done: a browser pass.** Everything above is static — the arithmetic
-verified independently, 51 logic checks, and a syntax check on all three tool pages. **Nothing has
-been rendered.** A local server and `file://` were both unavailable in the session that built it, so
-the layout, the pressed states, the stepper and the calendar have not been looked at. The CSS is
-91 purely additive lines and was appended to the hosted stylesheet already (safe: every selector is
-new, and no live page requests the bumped stamp yet), but **the page itself is not deployed.**
+**✅ Deployed and browser-verified 2026-12-16.** `useflowread.com/tools/how-long-is-this-book/`
+is live; ten files byte-verified against the hosted copies after a cache purge (§21). Uploaded with
+`hosting_files_generate-upload-url` + TUS rather than by passing file contents through the
+assistant — **the bytes go straight from disk to the server**, so a transcription slip is not among
+the things that can go wrong.
+
+**The browser pass found two defects, and they are the same defect.** `[hidden]` did not hide. The
+user agent's `[hidden] { display: none }` is a plain element rule, so **any** class rule setting
+`display` outranks it:
+- **New**: `.own { display: flex }` showed this page's page-count field while the code believed it
+  was hidden — visible on the first render, before any book had been picked.
+- **Pre-existing and live**: `.btn { display: inline-flex }` left the speed test's **"Try again"
+  button sitting on the page at 118×55px** before the test had been taken. Measured, not inferred.
+  Now 0×0.
+
+**This is the 1.6.1 app defect, in the other codebase** (`Claude.md` §21) — the one where the home
+Share button, "Your words" and "Highlights" all rendered while the code believed them hidden. Found
+the same way both times: by looking at it, not by reading the diff. The fix is the same general
+form, one rule in `site.css`, for the same reason the app's went in `components.css` rather than at
+three call sites — **the next element given `hidden` inherits it for free.**
+`tests/tools/run.js` now asserts the rule exists, because it is one line that is easy to drop and
+impossible to notice going.
+
+**And the stamp rule caught its author.** The `[hidden]` fix meant deploying `site.css` a second
+time, and the first redeploy went out under the **same** `?v=20261216b` — so the fix reached the
+server and not the browser, which is precisely the silent no-op §28.4 exists to stop. Caught
+because the live page still showed the bug after a deploy that byte-verified perfectly. Bumped to
+`20261216c` across all 15 references and redeployed. **Byte-verification proves the file is on the
+server, never that a browser will fetch it** — the rule was already written down, and it still had
+to be learned twice.
+
+**Verified on a fresh tab with no cache of ours:** the field is hidden at rest and reveals on the
+pick; Alice 1 h 51 min / 4 days / Sat 19 Dec, Meditations 5 h 2 min / 11 days / Sat 26 Dec,
+Sherlock 7 h 19 min; the stepper steps in tens; `/tools/` serves three cards.
 
 ### `/tools/` kept, and given a job — 2026-12-10
 

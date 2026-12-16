@@ -137,9 +137,17 @@ const raw = fs.readFileSync(PAGE, 'utf8');
 eq('three measured books in the markup', (raw.match(/data-words="/g) || []).length, 3);
 eq('one "book of my own" pick', (raw.match(/data-own="1"/g) || []).length, 1);
 eq('six sitting lengths', (raw.match(/data-mins="/g) || []).length, 6);
-ok('the stylesheet is the bumped stamp', raw.includes('site.css?v=20261216b'));
+ok('the stylesheet is the bumped stamp', raw.includes('site.css?v=20261216c'));
 ok('275 words a page is stated in the copy, not only in the code',
    raw.includes('275 words a page'));
+// The site's own [hidden] defect, which a diff cannot show: a class rule setting
+// `display` outranks the user agent's `[hidden] { display: none }`, so .own and
+// .btn both rendered while the code believed they were hidden. Same bug the app
+// shipped through 1.5.x. Asserted here because it is one line that is easy to
+// drop and impossible to notice going.
+ok('site.css forces [hidden] to actually hide',
+   /\[hidden\]\s*\{\s*display:\s*none\s*!important/.test(
+     fs.readFileSync(path.join(__dirname, '..', '..', 'site', 'css', 'site.css'), 'utf8')));
 ok('the speed test writes the key this page reads',
    fs.readFileSync(SPEED, 'utf8').includes("localStorage.setItem('fr_tool_wpm'"));
 

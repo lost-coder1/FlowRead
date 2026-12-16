@@ -254,6 +254,21 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
   border: 1px solid var(--border); border-left: 3px solid var(--accent-2);
   border-radius: var(--r); background: var(--surface); padding: var(--space-2) var(--space-3);
 }
+/* [hidden] must actually hide, and on this site it did not.
+   The user agent's `[hidden] { display: none }` is a plain element rule, so ANY
+   class rule setting `display` outranks it: `.btn { display: inline-flex }` left
+   the speed test's "Try again" button sitting on the page at 118x55 before the
+   test had been taken, and `.own { display: flex }` showed this page's page-count
+   field while the code believed it was hidden. Both took a tap and did nothing,
+   which is §1.5's failure, and both are invisible to the author because the
+   markup says `hidden` and reads as correct.
+   This is the same defect the app shipped through 1.5.x and fixed in 1.6.1
+   (`Claude.md` §21) — in the other codebase, found the same way, on a device
+   rather than in a diff. The fix is deliberately the general form rather than
+   three call sites: the next element given `hidden` inherits it for free, which
+   is the whole argument. */
+[hidden] { display: none !important; }
+
 .skip { position: absolute; left: -9999px; }
 .skip:focus { left: var(--space-3); top: var(--space-1); background: var(--surface-2); padding: 0.5em 1em; border-radius: var(--r); z-index: 10; }
 
