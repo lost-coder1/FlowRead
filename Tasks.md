@@ -939,6 +939,17 @@ each, the share line on one line, and the fill an 11px sliver that is still visi
 **The stamp moved to `?v=20261217` across all 15 references**, since `site.css` changed — §28.4's
 rule, and the one that has already caught its own author twice.
 
+**✅ Deployed and live 2026-12-17.** Nine files over TUS (the page, `site.css`, `landing.css` and
+the six pages whose stamp moved), cache purged, all nine fetched back **byte-identical** (§21).
+
+**The live pass found one defect, and it is the kind only a browser shows.** `setOwnWords()` wrote
+`state.words` unconditionally, and the typed field's own **blur** handler calls it — so leaving that
+field, which is exactly what picking one of the three measured books does, could rewrite the word
+count to the typed book's. The page would then show *Alice* against 82,500 words, with which answer
+you got depending on nothing more than whether blur or click landed first. Guarded on `state.own`,
+which removes the ordering dependency rather than ordering the handlers; `tests/tools/run.js` is at
+**72 checks** with that sequence covered. Re-uploaded, re-purged, re-verified byte-identical.
+
 
 ### `/tools/` kept, and given a job — 2026-12-10
 
