@@ -408,7 +408,17 @@ function showPaywall(source) {
      unlock it. The owner reversed that gate on 2026-11-24 — either paid tier
      claims a book — so lifetime is once more the right thing to lead with
      here, exactly as §23 asks everywhere else. */
-  const fromDrop = source === 'book-drop';
+  /* §12: the drop copy states a count, so it may only be shown when something
+     can state it. `dropCount()` is the catalogue's own answer; if it is zero
+     the drops lines are omitted entirely and the ordinary paywall is shown,
+     which is §12's other permitted outcome. Unreachable in practice -- this
+     source only fires from a drop card that was rendered from loaded drops --
+     so it is a floor, not a path. */
+  const dropCount = (typeof FreeBooksView !== 'undefined' &&
+                     typeof FreeBooksView.dropCount === 'function')
+    ? FreeBooksView.dropCount() : 0;
+  const fromDrop = source === 'book-drop' && dropCount > 0;
+  const withCount = (key) => t(key).replace('{count}', String(dropCount));
 
   let plans = _planRow('lifetime', t('paywall.plan.lifetime.label'),
                        _prices[PRODUCT_LIFETIME] || '',
@@ -444,7 +454,7 @@ function showPaywall(source) {
   /* §23: name the thing the user is looking at. Arriving from a drop card and
      being sold "DOCX import" answers a different question than the one they
      asked, so the books lead. */
-  const features = (fromDrop ? [t('paywall.drops.feature')] : []).concat([
+  const features = (fromDrop ? [withCount('paywall.drops.feature')] : []).concat([
     t('paywall.unified.feature1'),
     t('paywall.unified.feature2'),
     t('paywall.unified.feature3'),
@@ -452,7 +462,7 @@ function showPaywall(source) {
   ]);
 
   const title = fromDrop ? t('paywall.drops.title') : t('paywall.unified.title');
-  const subtitle = fromDrop ? t('paywall.drops.subtitle') : t('paywall.unified.subtitle');
+  const subtitle = fromDrop ? withCount('paywall.drops.subtitle') : t('paywall.unified.subtitle');
 
   root.innerHTML = `
     <div class="modal-backdrop" id="modal-backdrop">

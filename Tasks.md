@@ -26,9 +26,14 @@ whole Pro/free test matrix — away from the owner's device. Reverted; `Claude.m
   files stay at 824 keys and in sync. It was never *wrong*, only incomplete, which is exactly why it
   survived a release: the welcome screen is the one place a new reader is told what they can import,
   and EPUB had been free beside PDF since §28.6 without it being said there.
-- **`paywall.drops.subtitle` / `.feature` hardcode "Three curated books every month"** in `en.json`.
-  §12 requires that figure be derived from `dropChoices.length` at render time or omitted — a
-  translated number cannot be corrected without a release.
+- ~~**`paywall.drops.subtitle` / `.feature` hardcode "Three curated books every month"**~~ —
+  **fixed 2026-12-16**, in 1.6.1 before upload. It was **three** strings, not two:
+  `freebooks.drops.benefit_free` said it on the shelf as well, where
+  `freebooks.drops.benefit_sub` beside it was already doing it correctly with `{count}`. All three
+  now take the figure, `free-books.js` exposes `dropCount()` so the paywall does not keep a second
+  copy of it, and if the count is ever zero the drops lines are **omitted** and the ordinary paywall
+  shows — §12's other permitted outcome. Cost, accepted: English reads *"3 curated books"* rather
+  than *"Three"*, which is what deriving a number looks like.
 - **Pro-tier paths are unverified on 1.6.1** — OCR, device sync, the URL reader, DOCX/TXT import,
   the drops and the Pro library grid. The rig for it is back on the device.
 
