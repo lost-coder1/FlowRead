@@ -70,7 +70,7 @@ const readWithProgress = sandbox.__FB._readWithProgress;
 /* ── A stream we control the silences in ────────────────────────────── */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function streamOf(script) {
-  /* script: [{ bytes }|{ quiet: ms }] in order, then done */
+  /* script: [{ bytes }|{ quiet: ms }|{ forever: true }] in order, then done */
   let i = 0;
   return {
     headers: { get: () => null },
@@ -78,6 +78,7 @@ function streamOf(script) {
       async read() {
         while (i < script.length) {
           const step = script[i++];
+          if (step.forever) return new Promise(() => {});   /* never resolves */
           if (step.quiet) { await sleep(step.quiet); continue; }
           return { done: false, value: new Uint8Array(step.bytes) };
         }
@@ -128,7 +129,27 @@ const stall = () => el('loading-stall');
     threw && threw.cancelled === true);
   check('  and the notice is torn down', stall()._hidden === true);
 
-  /* 5. An old WebView with no reader still gets its book. */
+  /* 5. Stop on a source that never sends another byte. THE CASE THAT WAS
+        MISSING: the first version checked `cancelled` only after a read
+        resolved, which on a dead source is never — so Stop took the tap and
+        did nothing, on the exact source the notice exists for. The device
+        found it; test 4 could not, because its stream eventually delivered. */
+  els['loading-stall'] = undefined;
+  const dead = streamOf([{ bytes: [1, 2, 3] }, { forever: true }]);
+  const deadRun = readWithProgress(dead, book);
+  await sleep(120);
+  check('a dead source raises the notice', stall()._hidden === false);
+  el('loading-stall-cancel').onclick();
+  let deadThrew = null;
+  const raced = await Promise.race([
+    deadRun.then(() => 'returned', (e) => { deadThrew = e; return 'threw'; }),
+    sleep(1500).then(() => 'HUNG'),
+  ]);
+  check('Stop works when no further byte will EVER arrive', raced === 'threw');
+  check('  and it is marked cancelled, not an error', deadThrew && deadThrew.cancelled === true);
+  check('  and the notice is torn down', stall()._hidden === true);
+
+  /* 6. An old WebView with no reader still gets its book. */
   const noStream = { headers: { get: () => null },
                      arrayBuffer: async () => new Uint8Array([7, 7]).buffer };
   const plain = await readWithProgress(noStream, book);

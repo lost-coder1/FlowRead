@@ -1107,7 +1107,12 @@ classes during playback. **Nudge detection must be battery-conscious** — no ti
 locks outside reading views. **Widget updates are event-driven**, pushed on position-save.
 
 **UX.** Reading position is sacred — every navigation calls `savePosition()`. Never more than one
-modal at a time. Always show a loading state over 200ms. Never show raw exception text. **Nudge
+modal at a time. Always show a loading state over 200ms. Never show raw exception text.
+**A control offered because something went wrong may not wait on that thing to come right** — it
+has to act on its own, immediately. 16.40's Stop button was checked after the next chunk of a
+stalled download arrived, so on the dead source it exists for it took the tap and did nothing; the
+§1.5 failure being fixed, reintroduced inside the fix. Found on a device, not by the tests that
+covered the resumable case. **Nudge
 screens always show the escape hatch (§8.1)** — a product/legal rule, not a style preference; no
 future task overrides it without an explicit logged owner decision.
 

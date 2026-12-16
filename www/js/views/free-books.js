@@ -1070,9 +1070,10 @@ var FreeBooksView = (function() {
     return { promise: promise, cancel: function() { clearTimeout(id); } };
   }
 
-  /* A sentinel rather than a flag, so the race can say which side won without
-     the reader's own {done, value} shape ever being ambiguous. */
+  /* Sentinels rather than flags, so the race can say which side won without the
+     reader's own {done, value} shape ever being ambiguous. */
   var _STALLED = { stalled: true };
+  var _CANCELLED = { cancelled: true };
 
   function _showStall(book, onCancel) {
     var box = document.getElementById('loading-stall');
@@ -1116,7 +1117,30 @@ var FreeBooksView = (function() {
     var stalled = false;
     var cancelled = false;
 
-    function _cancel() { cancelled = true; }
+    /* Stop has to win the race itself, not be read off a flag after the next
+       chunk lands. **Device-found, 2026-12-16:** on a source that goes quiet
+       and never comes back — the case the notice exists for — `reader.read()`
+       never resolves, so a cancel checked only after it is checked never. The
+       button took the tap and did nothing, which is the §1.5 failure this
+       whole task is about, reintroduced inside the fix for it. */
+    var fireCancel = null;
+    var cancelSignal = new Promise(function(resolve) {
+      fireCancel = function() { resolve(_CANCELLED); };
+    });
+
+    function _cancel() { cancelled = true; fireCancel(); }
+
+    var pending = null;
+
+    function _stop() {
+      /* The abandoned read is still in flight and nobody will await it again.
+         Swallow it here or app.js's unhandledrejection boundary shows the user
+         an error card for a download they chose to stop. */
+      if (pending && pending.catch) pending.catch(function() {});
+      var err = new Error('download cancelled');
+      err.cancelled = true;
+      return err;
+    }
 
     try {
       /* `pending` is held across iterations on purpose. A read promise cannot
@@ -1124,17 +1148,19 @@ var FreeBooksView = (function() {
          read has to be awaited again next time round — racing a *fresh*
          reader.read() against the old one would queue a second read on the
          same stream. */
-      var pending = null;
-
       while (true) {
         if (!pending) pending = reader.read();
         var timer = _stallTimer(_STALL_MS);
         var res;
         try {
-          res = await Promise.race([pending, timer.promise]);
+          res = await Promise.race([pending, timer.promise, cancelSignal]);
         } finally {
           timer.cancel();
         }
+
+        /* The partial bytes are dropped whole: half a book parsed as a whole
+           one is the silent failure this task exists to remove. */
+        if (res === _CANCELLED) throw _stop();
 
         if (res === _STALLED) {
           if (!stalled) {
@@ -1146,15 +1172,8 @@ var FreeBooksView = (function() {
 
         pending = null;
 
-        /* Checked after the read resolves rather than before it, because a
-           tap during a 20s silence has nothing to interrupt until then. The
-           partial bytes are dropped whole: half a book parsed as a whole one
-           is the silent failure this task exists to remove. */
-        if (cancelled) {
-          var stop = new Error('download cancelled');
-          stop.cancelled = true;
-          throw stop;
-        }
+        /* A tap that landed while this read was resolving. */
+        if (cancelled) throw _stop();
 
         if (res.done) break;
         chunks.push(res.value);

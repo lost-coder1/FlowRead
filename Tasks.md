@@ -26,8 +26,11 @@ owes only its upload.** `web-reader` is merged to `master` (`e0d77c1`). Also cor
 the debug build had been given a suffixed `applicationId`, which took Play Billing — and so §24's
 whole Pro/free test matrix — away from the owner's device. Reverted; `Claude.md` §24 now binds it.
 
-**In flight:** **16.40 — the stalled download** is built on `download-stall-detection` and owes a
-device run (and a staged slow source, since waiting for a real Gutenberg outage is not a test plan).
+**In flight:** **16.40 — the stalled download** is built and **device-verified** on
+`download-stall-detection`, against a staged trickling server rather than a real outage. The run
+found two defects, one of them the fix undoing itself — Stop was inert on a source that never sends
+another byte, which is the §1.5 failure being fixed, reintroduced inside the fix. Both fixed and
+covered. **It owes only a merge and a versionCode (52).**
 It matters more this week than it did in November: four markets just opened onto a library whose
 **127 of 150 entries point at one host**, and a new reader whose first download hangs has no reason
 to suspect Gutenberg rather than us.
@@ -2362,7 +2365,7 @@ feature is degraded, or find a third mechanism. Decide that before filing, not a
 
 ---
 
-## Task 16.40 — A stalled download is indistinguishable from a broken app — ✅ **built 2026-12-16, branch `download-stall-detection` — device run owed**
+## Task 16.40 — A stalled download is indistinguishable from a broken app — ✅ **built and device-verified 2026-12-16**, branch `download-stall-detection`
 
 **Found by the owner**, testing *The Brothers Karamazov* and *Frankenstein*: both sat at "0.1 MB"
 indefinitely. **Not our bug, but our silent failure.**
@@ -2425,8 +2428,42 @@ every anchor, so a moved file fails loudly rather than testing nothing, and it p
 **It reaches `/read` too**, since the web reader is generated from `www/` and this is shared code
 (§28.5's asymmetry) — though with the samples bundled there is nothing there to stall.
 
-**Owed:** the device run, and it is worth staging rather than waiting for a real outage — point a
-catalogue entry at a deliberately throttled URL, or re-test the next time Gutenberg has a bad day.
+### The device run — 2026-12-16, Galaxy S23 FE (Android 16). **It found two defects, one of them the fix undoing itself.**
+
+Staged rather than waited for: a local HTTP server trickling bytes on a schedule, reached over
+`adb reverse tcp:8099`, with two temporary catalogue entries pointing at it. **The recipe, because
+it will be wanted again and nothing in the repo holds it:** a server that writes a chunk, flushes,
+sleeps 30s, writes again (one route that resumes, one that goes quiet for ten minutes); cleartext
+to `localhost` needs `android/app/src/debug/AndroidManifest.xml` carrying
+`<application android:usesCleartextTraffic="true" />`, which is **debug-only so the release
+manifest and §21's verified permission set cannot change**. Both the debug manifest and the
+catalogue entries were removed afterwards and the rebuilt debug APK re-checked for zero
+`usesCleartextTraffic` occurrences.
+
+**Confirmed working:** at 8s the overlay read *"Downloading… 0.0 MB"* — the original defect exactly
+— and at ~22s the notice appeared and named the source rather than the connection; it cleared the
+moment bytes resumed and reappeared on the second silence; the book then imported and opened, 89
+pages, **paragraph 240 of 240 present and in order**, which is the device proof that the held
+pending read loses nothing across a stall.
+
+**Defect 1 — Stop took the tap and did nothing, on exactly the source it exists for.** The cancel
+was checked *after* `reader.read()` resolved, and on a source that goes quiet and never returns it
+never resolves. The first version's own comment reasoned this through and got it backwards. **The
+unit test could not have caught it** — its cancel case eventually delivered a byte. Fixed by making
+Stop a third party to the race (`cancelSignal`), so it wins immediately; the abandoned read is
+`.catch()`-swallowed or `app.js`'s boundary shows an error card for a download the user chose to
+stop. **`tests/download/run.js` grew a never-resolving stream** and the new checks were confirmed to
+**fail against the old code and pass against the new** — 17 checks. `Claude.md` §20 now carries the
+general rule.
+
+**Defect 2 — the explanation was the hardest thing on screen to read.** `--text-dim` over the
+overlay's 0.85 backdrop, with cards showing through, left the sentence barely legible. Now
+`--text-muted`, matching `#loading-message`: quieter than the progress line is bought with size and
+weight, not with contrast. §22 rule 4's reasoning — a slot whose job is to explain cannot clip the
+explanation — applies to contrast as much as to truncation.
+
+**Also observed, both correct:** §4.2 marked the book read on reaching page 89, and a stale
+catalogue entry whose library row had been removed fell through to re-download rather than failing.
 
 **The larger finding, which is a product decision and not a bug.** **127 of the 150 catalogue
 entries point at `gutenberg.org`** (next: `castefreeindia.com` 18, `mkgandhi.org` 3, `tipitaka.org`
