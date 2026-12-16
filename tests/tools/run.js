@@ -151,7 +151,7 @@ eq('every measured book carries the short name the CTA uses',
    (raw.match(/data-short="/g) || []).length, 3);
 ok('and the page falls back rather than printing a missing one',
    raw.includes("getAttribute('data-short') || 'this book'"));
-ok('the stylesheet is the bumped stamp', raw.includes('site.css?v=20261217b'));
+ok('the stylesheet is the bumped stamp', raw.includes('site.css?v=20261217c'));
 // Nobody knows their own reading speed, so the question offers the test that
 // measures it — beside the question, not only in the small print below it.
 ok('the speed test is offered where the speed is asked for',

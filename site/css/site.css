@@ -335,12 +335,13 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
 
 /* The share of the evening being traded, shown rather than only stated. The
    filled part is what goes to reading; the track is the whole of it. */
-.trade {
-  margin-top: var(--space-3); padding-top: var(--space-3);
-  border-top: 1px solid var(--border);
-}
+/* It sits under the slider that creates it, not in a block of its own below
+   the whole card: the question is "how much of that would I read instead", and
+   the proportion IS the answer to it. Standing apart under four sliders it read
+   as a fifth control and said nothing about how small the slice is. */
+.trade { margin-top: var(--space-2); }
 .trade-bar {
-  display: flex; height: 10px; border-radius: var(--r-sm); overflow: hidden;
+  display: flex; height: 14px; border-radius: var(--r-sm); overflow: hidden;
   background: var(--surface-2); border: 1px solid var(--border);
 }
 .trade-bar i { display: block; height: 100%; transition: width var(--t-view); }
@@ -354,6 +355,83 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
 .trade-key i { width: 9px; height: 9px; border-radius: 2px; flex: none; }
 .trade-key .read i { background: var(--accent); }
 .trade-key .feed i { background: color-mix(in srgb, var(--text-muted) 65%, var(--bg)); }
+
+/* ---------- what the first slider is actually worth ----------
+   Minutes are weightless: everybody has an hour. The same figure as whole days
+   of a year, over a strip of the waking day it comes out of, is the arithmetic
+   nobody has done — so the weight is carried by the figures, not by copy
+   telling the reader how to feel about them. */
+.weigh {
+  margin-top: var(--space-2); padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+/* The feed's own colour, not the reading accent: on this page the filled part
+   of the strip is the scrolling, and tinting it like the reading slice below
+   would say the opposite of what it means. */
+.weigh .daybar-track i { background: var(--accent-2); }
+/* Five blocks, one free hour each — and when the figure runs past all five the
+   fill says so rather than sitting flush at the end, where "full" and "over"
+   would look identical. */
+.weigh .daybar-track {
+  background-image: repeating-linear-gradient(to right,
+    transparent 0, transparent calc(100% / 5 - 1px),
+    var(--border) calc(100% / 5 - 1px), var(--border) calc(100% / 5));
+}
+.weigh .daybar-track i.over {
+  background:
+    repeating-linear-gradient(135deg,
+      color-mix(in srgb, var(--accent-2) 60%, var(--bg)) 0 5px,
+      var(--accent-2) 5px 10px);
+}
+.weigh-figure {
+  display: flex; align-items: baseline; gap: 0.5em; flex-wrap: wrap;
+  margin: var(--space-2) 0 var(--space-1);
+}
+.weigh-figure .big {
+  font-family: var(--font-mono); font-size: var(--step-2); font-weight: 650;
+  color: var(--accent-2); line-height: 1; font-variant-numeric: tabular-nums;
+}
+/* The two middle questions answer themselves per day, and those answers are
+   reading rather than scrolling — so they take the reading accent and a step
+   less weight than the days-a-year figure, which is the page's loudest. */
+.field + .field .weigh-figure .big,
+.field:nth-child(n+2) .weigh-figure .big { color: var(--accent); font-size: var(--step-1); }
+.weigh-figure .unit { font-size: var(--step-0); color: var(--text); }
+.weigh .gauge { margin-bottom: 0; }
+
+/* The book you would read, standing and facing you. The cover never changes;
+   the SPINE is the only thing the slider moves, because the width of a spine is
+   what a page count is. Lying flat it was a stack of rules that read as leading
+   rather than as a book. Drawn to scale against the other settings and never in
+   millimetres, which would be a claim about paper this page cannot make. */
+.thick { display: flex; align-items: flex-end; min-height: 152px; margin: var(--space-2) 0; }
+.book { display: flex; align-items: stretch; height: 144px; }
+.book-spine {
+  display: block; min-width: 4px; border-radius: 2px 0 0 2px;
+  background: linear-gradient(to right,
+    color-mix(in srgb, var(--accent-2) 55%, var(--bg)), var(--accent-2));
+  transition: width var(--t-view);
+}
+.book-face {
+  display: block; position: relative; width: 104px;
+  background: var(--surface-2); border: 1px solid var(--border); border-left: 0;
+  border-radius: 0 3px 3px 0;
+}
+/* The page edges, which is what tells a cover from a card at this size. */
+.book-face::after {
+  content: ''; position: absolute; right: 0; top: 4px; bottom: 4px; width: 6px;
+  background: repeating-linear-gradient(to bottom,
+    color-mix(in srgb, var(--text-muted) 45%, var(--bg)) 0 1px, transparent 1px 3px);
+}
+/* Two rules where a title would be. No text: a drawn book that names a book
+   would be naming one this page did not choose. */
+.book-face i {
+  position: absolute; left: 13px; height: 4px; border-radius: 1px;
+  background: var(--text-dim);
+}
+.book-face i:first-child { top: 30px; width: 60px; }
+.book-face i:last-child  { top: 42px; width: 38px; }
+.muted-note { color: var(--text-dim); }
 
 /* ---------- the answer, as a shelf ----------
    One spine per finished book, drawn from the figure above it — the count is
@@ -377,6 +455,9 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
   display: flex; align-items: flex-end; flex-wrap: wrap;
   gap: 3px; min-height: 76px;
 }
+/* Width is set per spine from the page count (the JS owns it): three doorstops
+   are the same year's reading as thirty paperbacks, and at a fixed width they
+   did not look it. */
 .shelf-books i {
   display: block; width: 13px; border-radius: 1px 1px 0 0;
   background: var(--accent-2); border: 1px solid rgba(0,0,0,0.35); border-bottom: 0;
@@ -579,6 +660,14 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
   display: block; height: 100%; min-width: 3px; background: var(--accent);
   transition: width var(--t-view);
 }
+/* Where the sourced average falls. A bar on its own answers "how full is it",
+   which is not the question a reader has about their own screen time; against a
+   notch it answers "how do I compare", which is. */
+.daybar-track.has-mark { position: relative; }
+.daybar-track .mark {
+  position: absolute; top: -3px; bottom: -3px; width: 2px;
+  background: var(--text); opacity: 0.75;
+}
 .daybar .cal-note { margin-top: var(--space-1); }
 
 /* The typed length, revealed by the last book pick rather than always present:
@@ -635,7 +724,7 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
   border-top: 1px solid var(--border);
   margin-top: var(--space-3); padding-top: var(--space-3);
 }
-.answer-cta p { color: var(--text-2); font-size: var(--step--1); margin-bottom: var(--space-2); max-width: var(--measure); }
+.answer-cta p { color: var(--text-2); font-size: var(--step--1); margin-bottom: var(--space-2); }
 
 /* The three questions inside the one card. Smaller than a section heading,
    because the card is the section: these number the steps, they do not open

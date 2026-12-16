@@ -978,6 +978,97 @@ in one day (§28.4), and the first live read after the deploy came back as the *
 browser's own cache of the HTML, which is exactly what the letter is for.
 
 
+### scroll-to-books, second pass — six owner notes, 2026-12-17 (built, deploy owed)
+
+Branch `tool-scroll-to-books-v2`. The arithmetic is untouched; every change is about whether the
+questions land.
+
+1. **Question 1 had no weight, and its default was a guess.** Minutes are weightless — everybody
+   has an hour. It now carries the same minutes as **whole days of a year** (a 24-hour day) over a
+   **strip of the waking day** they come out of, which is the arithmetic nobody has done: 2 h 40 min
+   is 41 whole days and 973 hours a year. **The weight is in the figures, with no sentence telling
+   the reader how to feel about them** (§1.6 in spirit — this page may not flatter and may not
+   scold). **The default is now sourced**: DataReportal's *Digital 2026* gives **18 h 36 min a
+   week** for social plus video, and 160 min is that divided by seven on the slider's 5-minute step.
+   The source, the division and the two denominators are all named in the assumptions, because a
+   default that looks authoritative had better be. **Verified against the report itself, not
+   recalled** — the first read came back as a model summary and was re-fetched until the sentence
+   was verbatim, which is the same bar `blog/average-reading-speed` set.
+2. **Question 2 now leads with the share, both ways round.** *"19% of the time above, and the other
+   81% is untouched."* The old copy named the share in two bands out of five, so the reader had to
+   work it out exactly where it mattered.
+3. **The speed test is offered beside the speed slider**, as it now is on the third tool. It was
+   only in the assumptions block, which is the last place a reader looks and the one place they are
+   not asking the question.
+4. **A book length is drawn.** The book lies flat and its **thickness is the height**, which is the
+   dimension the question asks about: 150 pages is 9px, 3,000 is 174. Spine-on it drew as a sliver
+   taller than it was wide, which reads as anything but a book. **Relative, never millimetres** —
+   real thickness is a property of paper, which this page cannot know, and it says so twice.
+5. **The trade block was a fifth control.** Standing under all four sliders it read as another
+   input and said nothing about how small the slice is. It now sits **under the slider that creates
+   it** — the proportion *is* the answer to question 2 — taller (14px), and its key names what is
+   **kept** rather than only what is given up.
+6. **A call to action inside the answer card**, as on the third tool, naming the two figures the
+   reader just made: *"32 books a year is 30 min a day, every day."* Play primary, `/read` second
+   (17.21).
+
+**Three more off a look at it — same day.**
+
+- **The book stands up and faces you, and only its spine moves.** Lying flat it was a stack of
+  rules that read as leading, not as a book, and nothing about it said *pages*. Front on, the
+  cover is constant and the **spine width is the page count** — which is what a page count
+  physically is: 150 pages 9px, 300 17px, 900 52px, 3,000 174px. No title text on the drawn cover:
+  a book named there would be one this page did not choose.
+- **A bar alone cannot say whether a figure is a lot.** Six hours is 38% of a waking day, and 38%
+  of a bar reads as *fine, less than half* — the visual was quietly reassuring where the number is
+  not. The strip now carries a **notch at the sourced average**, and the sentence leads with the
+  comparison: *"6 h a day is 2.3× the global average, and 38% of a 16-hour waking day — 2,190
+  hours a year."* Below the average it compares the other way rather than flattering. **No
+  adjective is attached to the multiple** — whether that is a lot is the reader's call, and the
+  page's job is to put it beside something (§1.5). The notch and the sentence come from one
+  constant, so they cannot disagree.
+- **The filled part of this page's strip is the scrolling, so it is `--accent-2`**, not the
+  reading accent the third tool fills it with. Same component, opposite meaning.
+
+**And a fourth round, the same day — the denominator was the problem.**
+
+- **Six hours stopped looking fine, by changing what it is measured against.** Against sixteen
+  waking hours it drew as 38%: a bar a third full, which reads as *fine*. But the hours scrolling
+  comes out of are not the working, commuting and cooking ones — they are the **free** ones, and
+  against those six hours is **more than all of them**. The strip is now **five free hours**
+  (the US time-use survey's 5.07 h of leisure a day, rounded down and cited), one block an hour,
+  and past the fifth the fill goes **hatched rather than merely full**, because *full* and *over*
+  must not look the same. The default now reads *"53% of a typical day's free time"*. **The
+  slider's range was not cut** — a tool that refuses a reader's real six hours is worse than one
+  whose bar overflows, and overflowing is the honest picture.
+  **The third tool keeps the 16-hour waking day on purpose**, and the divergence is deliberate
+  rather than drift: there the question is how small a reading sitting is against a whole day,
+  here it is where the free hours actually go. Each page names its own yardstick.
+- **The two short questions now answer themselves per day**, which is also what closed the dead
+  space beside their tall neighbours — though the figures earn their place rather than balancing a
+  grid. Question 2: **26 pages a day** (7,140 words, "every day, not on a good day"). Question 3:
+  **1 min 9 s a page**, and a ten-page chapter in about twelve minutes. A year of reading is an
+  abstraction; a page is not.
+- **A shelf spine is as wide as its book is thick.** At a fixed 13px, three doorstops looked like
+  a worse year than thirty paperbacks — the same reading, and the shelf was measuring the binding.
+  Width linear in the page count makes the shelf's **total length the words read**, so it no
+  longer moves when the only thing that changed is how those words are bound. Floored at 3px, and
+  the harness asserts the invariant by comparing total width at 300 pages against 600.
+
+**A fifth, small round.** The two captions explaining the drawings came out — *"drawn at the
+thickness you chose"* under the shelf and *"drawn to scale… not life size"* under the book. The
+drawings now say it themselves, which is what a drawing is for, and **the honesty is not lost: it
+moved to one line in the assumptions**, covering the shelf spines as well as the book (§1.5 asks
+for the limit to be stated, not for it to be stated three times). And **`.answer-cta p` loses its
+`--measure` cap** — the reading measure is for prose, and one line above a button row in a
+full-width card wrapped to three ragged rows against an empty half. 990px, two rows. It is shared
+CSS, so the third tool's CTA gains the same.
+
+**`tests/tools/scroll.js` — 49 checks, plain node.** This page had shipped with none, and it has
+three figures that cannot be read off the screen: whole-days-a-year (a 24-hour denominator beside a
+16-hour one), the share, and the drawn thickness with its floor. It also pins the sourced default to
+the quoted weekly figure, so the two cannot drift apart. The stamp is `?v=20261217c`.
+
 ### `/tools/` kept, and given a job — 2026-12-10
 
 **The question was whether a tools index earns a page at all.** At 170 words against the
