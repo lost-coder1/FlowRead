@@ -500,3 +500,94 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
 
 .demo-caveat { margin-top: var(--space-2); }
 @media (max-width: 34rem) { .demo-stage { height: 280px; } }
+
+/* ---------- how-long-is-this-book: picks, stepper and the calendar ----------
+   This tool has no sliders (owner). A slider is right for a quantity the reader
+   is guessing at — minutes in a feed, a book length they half-remember — and
+   wrong for a choice between named things, where it hides the options behind a
+   drag and shows one at a time. Everything here is a real choice, so everything
+   here is a button that says what it is. */
+.picks { display: grid; gap: var(--space-2); margin-bottom: var(--space-3); }
+@media (min-width: 40rem) { .picks { grid-template-columns: repeat(4, 1fr); } }
+
+.pick {
+  display: flex; flex-direction: column; gap: 0.2em; text-align: left;
+  font: inherit; color: var(--text-2); cursor: pointer;
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: var(--space-2);
+  transition: border-color var(--t-hover), color var(--t-hover), background var(--t-hover);
+}
+.pick:hover { border-color: var(--text-dim); color: var(--text); }
+/* The selected state is carried by the border and the figure's colour, never by
+   a fill: a filled pick at --accent puts body-sized text on yellow, which is the
+   one contrast §15 has no token for. */
+.pick[aria-pressed="true"] { border-color: var(--accent); color: var(--text); background: var(--surface); }
+.pick[aria-pressed="true"] .pick-sub { color: var(--accent); }
+.pick-name { font-size: var(--step-0); color: var(--text); font-weight: 600; line-height: 1.25; }
+.pick-by { font-size: var(--step--1); color: var(--text-muted); }
+.pick-sub {
+  font-family: var(--font-mono); font-size: var(--step--1);
+  color: var(--text-muted); font-variant-numeric: tabular-nums;
+  transition: color var(--t-hover);
+}
+
+/* A narrower row for the pace and the sitting: these are one figure each, so a
+   card's worth of height would claim they matter more than the book does. */
+.picks-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-2); }
+.picks-row .pick { flex: 1 1 7.5rem; }
+
+.pick-note { font-size: var(--step--1); color: var(--text-muted); margin: 0 0 var(--space-3); }
+
+/* The typed length, revealed by the last book pick rather than always present:
+   a number field beside four books asks the reader to answer twice. */
+.own { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
+  border-top: 1px solid var(--border); margin-top: var(--space-1); padding-top: var(--space-3); }
+.own label { font-size: var(--step--1); color: var(--text-muted); }
+.stepper { display: flex; align-items: stretch; }
+.stepper button {
+  font: inherit; width: 2.4em; cursor: pointer; color: var(--text);
+  background: var(--surface-2); border: 1px solid var(--border);
+  transition: background var(--t-hover);
+}
+.stepper button:first-child { border-radius: var(--r) 0 0 var(--r); }
+.stepper button:last-child { border-radius: 0 var(--r) var(--r) 0; }
+.stepper button:hover { background: var(--border); }
+.stepper input {
+  font: inherit; font-family: var(--font-mono); width: 5.5em; text-align: center;
+  color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-inline: 0; padding: 0.45em 0;
+  font-variant-numeric: tabular-nums;
+}
+/* The spinners are the browser's own arrows, a second stepper beside ours. */
+.stepper input::-webkit-outer-spin-button,
+.stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper input { -moz-appearance: textfield; appearance: textfield; }
+
+/* ---------- the answer, as days ----------
+   One square a day, seven to a row, so a figure becomes a shape: eleven days
+   reads as a week and a half without anyone counting. The last square is the
+   day the book ends and carries the date beside the grid. */
+.cal { margin-top: var(--space-3); }
+.cal-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 4px; max-width: 21rem;
+}
+.cal-grid i {
+  display: block; aspect-ratio: 1; border-radius: var(--r-sm);
+  background: var(--accent-2); border: 1px solid rgba(0,0,0,0.35);
+}
+/* The closing day, and the part of a day the book actually ends in. Opacity
+   rather than another colour: it is the same day, partly spent. */
+.cal-grid i.last { background: var(--accent); }
+.cal-grid i.part { opacity: 0.45; }
+.cal-note { font-size: var(--step--1); color: var(--text-muted); margin: var(--space-2) 0 0; }
+.cal-note strong { color: var(--text); font-weight: 600; }
+
+/* The three questions inside the one card. Smaller than a section heading,
+   because the card is the section: these number the steps, they do not open
+   new ones. The first loses its top margin, the card's padding being enough. */
+.h-step {
+  font-size: var(--step-0); color: var(--text-muted); font-weight: 600;
+  margin: var(--space-4) 0 var(--space-2); letter-spacing: 0.01em;
+}
+.calc > .h-step:first-child { margin-top: 0; }

@@ -111,9 +111,11 @@ tests/review/      — 17.12's gate harness: two asks in a lifetime cannot be ch
 tests/download/    — 16.40's stall harness: a twenty-second silence from someone else's
                      server cannot be staged by hand. Plain node; it transforms the source in
                      memory and asserts every anchor, so a moved file fails loudly.
+tests/tools/       — 17.11's calculator harness, built the same way, because a ceiling over a
+                     division is wrong by one at exactly the boundaries nobody clicks.
 android/app/src/main/java/com/flowread/app/
   FlowReadIapPlugin.java · FlowReadOcrPlugin.java · FlowReadDeviceSyncPlugin.java
-  MainActivity.java · FlowReadNudgePlugin.java · FlowReadWidgetProvider.java
+  MainActivity.java · FlowReadNudgePlugin.java · NudgeGate.java
   FlowReadReviewPlugin.java                                     — §28.7's ask, Play's own dialog
   FlowReadNudgeService.java · FlowReadNudgeBootReceiver.java   — §8.4's detection backend
 android/variables.gradle   — compileSdk/targetSdk/minSdk live HERE, not in app/build.gradle
@@ -1239,13 +1241,35 @@ is current.**
   screenshots, the Privacy policy URL and the accessibility declaration withdrawn, and 1.6.1 was
   uploaded. **What is not closed is the part that is not paperwork: filing is not storing.** Play
   rounds to its own price points — ₹2,999/₹999/₹149 came back as ₹3,000/₹1,000/₹150 on 2026-11-01 —
-  so what Play stored must be re-read per country, and each base plan's country list diffed against
-  the app's rather than assumed. **`site/index.html` hardcodes `$69.99`, `$29.99` and `$4.99`**, so a
-  rounded US figure makes the landing page false on the first page a stranger sees (§1.5, §28.4).
+  so what Play stored must be re-read per country. **It did round the US, exactly as it rounded
+  India: `$69.99 → $70`, `$29.99 → $30`, `$4.99 → $5`.** `site/index.html` hardcoded all three and
+  was corrected and byte-verified the same day — the app needed nothing, because `purchase.js` holds
+  no price and renders only what Play reports. **The ladder survives the rounding** and that was
+  re-checked rather than assumed (§1.3): annual is 50% of twelve monthly, lifetime 2.33× annual.
+  **Still owed: diff each base plan's country list against the app's**, because a base plan does not
+  inherit it and a market missing from one sells nothing and reports no error (§28.3 rule 1).
 - **Hindi is signed off as of 2026-12-16** (owner) — the ~12 EPUB strings from 1.6.0, 17.8's ~5 web
   strings, `onboarding.ready.body`, and the five drops strings that post-dated the 2026-12-16
   sign-off. Provisional and revisited on user feedback, as before, which §16 makes a copy judgement
   and never a licence to let a key go missing.
+- **1.6.2 / versionCode 52 is uploaded** (2026-12-16, `master`; confirmed by the owner). It carries
+  **16.40's stall notice** — a download that goes quiet now says the book's server is slow rather
+  than the reader's connection, keeps running, and offers to stop — and the drops copy rewrite
+  (§12's *one book a month*, no count named anywhere). **Verified from the artifact, not the
+  config:** versionCode 52, versionName 1.6.2, targetSdk 36, minSdk 24, `apksigner` **Verifies**
+  under the v2 scheme with the FlowRead certificate (SHA-256 `4a5a5e5c…509d0361`), and **no
+  `application-debuggable`**, so §24's Debug section cannot render. **No `usesCleartextTraffic`** —
+  16.40's device rig needed a debug-only manifest and it is confirmed absent here. The permission
+  set is unchanged since 1.6.0 (the manifest's last edit was 17.6), so **no privacy-policy republish
+  and no Data safety change is owed** (§28.3 rule 7). R8 was checked rather than assumed: every
+  native plugin entry point survives under its real name, and 16.40's own code is JavaScript in
+  `assets/public`, which R8 does not touch. Notes in `release-notes-1.6.2.txt`, longest locale 269
+  of Play's 500, measured before writing. **`jarsigner -verify` reports "jar is unsigned" on these
+  builds and that is not a fault** — AGP signs v2 with no v1 JAR signature; `apksigner` is the tool.
+  **The Pro tier is device-verified on this build** (owner, 2026-12-16) — OCR, device sync, the URL
+  reader, DOCX/TXT import, the drops and the Pro library grid — which is the half of §24's matrix
+  that only exists because the debug build keeps the real `applicationId`. **Still owed: a run on a
+  release build**, since everything else here is static verification of the artifact.
 - **Immediate priority is now Phase 17 (§28)** — Tier 1 international, decided 2026-12-10. The
   annual at `$29.99` is the rung below ₹2,999 that this line used to ask for; the recurring
   exclusive for the subscription (§3) is **not** solved by it and stays open, now at a price where
@@ -1778,7 +1802,9 @@ to the world, and **no UK or Ireland**. Two things follow and neither is optiona
 
 ### 28.2 Pricing
 
-**`$4.99/mo · $29.99/yr · $69.99 lifetime` in the US**, scaled per market in notes §28. Annual is
+**`$4.99/mo · $29.99/yr · $69.99 lifetime` in the US** — **filed 2026-12-16 and stored by Play as
+`$5 · $30 · $70`**, which is its own rounding and not a repricing; the ratios below are unchanged by
+it. Scaled per market in notes §28. Annual is
 half of twelve months; lifetime is ~2.3× annual, so **lifetime still looks the better buy** (§1.3).
 The annual undercuts Opal's *yearly* price and sits beside Jomo's lifetime.
 
@@ -1883,6 +1909,11 @@ useflowread.com/            custom landing            — hand-built, §15 palet
   `@import` inside `landing.css`. A deploy that uploads the file and leaves the stamp alone
   byte-verifies perfectly and changes nothing a returning visitor sees — which is how it was found.
   **Byte-verification proves the file is on the server, never that a browser will fetch it.**
+  **A date cannot carry two deploys in one day, so the stamp takes a letter when it has to**
+  (`20261216b`, added by 17.11 the same day 17.21 set the date). The rule is that the stamp must
+  *move*, and on the second change of a day the date has not: anyone who loaded the first version
+  keeps it. The letter is not cosmetic and not optional — without it the second deploy of a day is
+  exactly the silent no-op this bullet exists to stop.
 - **§21's byte-identical check holds for text and cannot hold for images on this host** (measured
   2026-12-16). The server re-encodes an uploaded PNG and stamps EXIF into it, so the hosted bytes
   are never the bytes sent — `icon-512.png` came back 204,641 bytes against 186,831 uploaded. The

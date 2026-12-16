@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How long is this book? — FlowRead</title>
+<meta name="description" content="How many hours a book takes at your reading speed, and the day you would finish it. Three real books measured from the files themselves, or type your own page count.">
+<link rel="canonical" href="https://useflowread.com/tools/how-long-is-this-book/">
+<meta property="og:title" content="How long is this book?">
+<meta property="og:description" content="Pick a book, pick your pace, pick how long you read in a sitting — and see the hours and the finishing date, with the arithmetic shown.">
+<meta name="theme-color" content="#0d0d0d">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/assets/img/icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+<script>document.documentElement.className += ' js';</script>
+<link rel="stylesheet" href="/css/site.css?v=20261216b">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap bar">
+    <a class="brand brand-mark" href="/">
+      <img src="/assets/img/icon.webp" srcset="/assets/img/icon.webp 1x, /assets/img/icon@2x.webp 2x"
+           width="30" height="30" alt="">
+      <span class="wm">Flow<span>Read</span></span>
+    </a>
+    <button class="nav-burger" type="button" aria-label="Menu"
+            aria-expanded="false" aria-controls="site-nav"><i></i><i></i><i></i></button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a href="/#how">How it works</a>
+      <a href="/#reading">Reading</a>
+      <a href="/#pricing">Pricing</a>
+      <a href="/tools/" aria-current="page">Tools</a>
+      <a href="/read/">Web reader</a>
+      <a href="/blog/">Blog</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="https://play.google.com/store/apps/details?id=com.flowread.app">Get the app</a>
+  </div>
+</header>
+
+<main id="main">
+<section class="section">
+  <div class="wrap">
+    <div class="page-head">
+      <p class="eyebrow">Tool</p>
+      <h1>How long is this book?</h1>
+      <p class="lede">In hours, at the speed you actually read, and on the day you would
+        finish it. Pick the three things below — nothing here is guessed for you.</p>
+    </div>
+
+    <div class="calc">
+      <h2 class="h-step">1 · Which book?</h2>
+      <div class="picks" id="books" role="group" aria-label="Which book">
+        <button class="pick" type="button" aria-pressed="true" data-words="26525">
+          <span class="pick-name">Alice’s Adventures in Wonderland</span>
+          <span class="pick-by">Lewis Carroll</span>
+          <span class="pick-sub">26,525 words</span>
+        </button>
+        <button class="pick" type="button" aria-pressed="false" data-words="71957">
+          <span class="pick-name">Meditations</span>
+          <span class="pick-by">Marcus Aurelius</span>
+          <span class="pick-sub">71,957 words</span>
+        </button>
+        <button class="pick" type="button" aria-pressed="false" data-words="104506">
+          <span class="pick-name">The Adventures of Sherlock Holmes</span>
+          <span class="pick-by">Arthur Conan Doyle</span>
+          <span class="pick-sub">104,506 words</span>
+        </button>
+        <button class="pick" type="button" aria-pressed="false" data-own="1">
+          <span class="pick-name">A book of my own</span>
+          <span class="pick-by">Type its page count</span>
+          <span class="pick-sub" id="own-sub">300 pages</span>
+        </button>
+      </div>
+
+      <div class="own" id="own" hidden>
+        <label for="pages">Pages in your book</label>
+        <span class="stepper">
+          <button type="button" id="pages-down" aria-label="Fewer pages">−</button>
+          <input type="number" id="pages" min="1" max="20000" step="10" value="300"
+                 inputmode="numeric" aria-describedby="own-words">
+          <button type="button" id="pages-up" aria-label="More pages">+</button>
+        </span>
+        <span class="pick-sub" id="own-words"></span>
+      </div>
+
+      <h2 class="h-step">2 · How fast do you read?</h2>
+      <div class="picks-row" id="paces" role="group" aria-label="Reading pace"></div>
+      <p class="pick-note" id="pace-note"></p>
+
+      <h2 class="h-step">3 · How long is a sitting?</h2>
+      <div class="picks-row" id="sittings" role="group" aria-label="Length of a sitting">
+        <button class="pick" type="button" aria-pressed="false" data-mins="10"><span class="pick-sub">10 min</span></button>
+        <button class="pick" type="button" aria-pressed="false" data-mins="20"><span class="pick-sub">20 min</span></button>
+        <button class="pick" type="button" aria-pressed="true"  data-mins="30"><span class="pick-sub">30 min</span></button>
+        <button class="pick" type="button" aria-pressed="false" data-mins="45"><span class="pick-sub">45 min</span></button>
+        <button class="pick" type="button" aria-pressed="false" data-mins="60"><span class="pick-sub">1 hour</span></button>
+        <button class="pick" type="button" aria-pressed="false" data-mins="90"><span class="pick-sub">1½ hours</span></button>
+      </div>
+      <p class="pick-note">One sitting a day. If you read on some days and not others, stretch the
+        answer below to match — it is counted in days of reading, not days of the week.</p>
+    </div>
+
+    <div class="answer" aria-live="polite">
+      <p class="answer-figure">
+        <span class="big" id="hours">1 h 51 min</span>
+        <span class="unit" id="hours-label">of reading, end to end</span>
+      </p>
+      <p class="detail" id="detail"></p>
+      <div class="cal">
+        <div class="cal-grid" id="cal" role="img" aria-labelledby="cal-note"></div>
+        <p class="cal-note" id="cal-note"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>How this is worked out</h2>
+      <p class="mono formula" id="formula"></p>
+    </div>
+
+    <div class="workings">
+      <div class="assumptions prose">
+        <p><strong>The three word counts are measured, not estimated.</strong> They are the exact
+          counts of the three books bundled with
+          <a href="/read/">the web reader</a> — the same files, with the Project Gutenberg header
+          and licence text already removed. You can open any of them in the browser and check.
+          <em>Meditations</em> includes its introduction and notes, because the copy on this site
+          does.</p>
+        <p><strong>Your own book is converted at 275 words a page.</strong> Your pace is in words,
+          so a page count has to become words somewhere, and this is where. It is the one figure on
+          this page you cannot change. A densely set page can run past 350 and a large-print one
+          under 200, so a page count is always the rougher of the two inputs — if you know the word
+          count, that answer is the better one.</p>
+        <p><strong>Reading speed.</strong> 238 words a minute is the average for silent reading of
+          non-fiction in English found by a 2019 meta-analysis of 190 studies. The other bands are
+          round numbers either side of it, not findings. The
+          <a href="/tools/reading-speed/">speed test</a> measures your own, and this page picks it
+          up automatically if you have taken it. <strong>Nothing here gets better by putting the
+          number higher than it is</strong> — a faster pace shortens the estimate and tells you
+          nothing about how much you took in.</p>
+        <p><strong>Days are days you read.</strong> The grid counts sittings, one a day, with no
+          days off. Nobody reads a book on consecutive days without missing one, so treat the date
+          as the earliest honest answer rather than a plan.</p>
+        <p><strong>What is not claimed.</strong> This is arithmetic: words, a rate, and the length
+          of a sitting. It says nothing about whether a book is worth the hours, and nothing about
+          reading faster being reading better.</p>
+        <p><strong>Nothing leaves this page.</strong> No account, and no analytics on what you pick.
+          A speed carried over from the test was stored by your own browser and never sent
+          anywhere.</p>
+      </div>
+
+      <div class="trade-media">
+        <h3>The hours are the easy part</h3>
+        <p>Nine hours is three weeks at twenty minutes a day, and most books are abandoned long
+          before the arithmetic runs out. The hard part is opening the book on the evening you had
+          other plans.</p>
+        <div class="device device--sm">
+          <div class="device-screen">
+            <img src="/assets/img/nudge-still.webp" width="540" height="1100" loading="lazy" decoding="async" alt="">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+  <!-- ================= CLOSER ================= -->
+  <section class="section closer">
+    <div class="wrap closer-duo">
+      <div aria-hidden="true">
+        <div class="device device--sm">
+          <div class="device-screen">
+            <img src="/assets/img/page-still.webp" width="540" height="1100" loading="lazy" decoding="async" alt="">
+          </div>
+        </div>
+      </div>
+      <div class="closer-copy">
+        <h2>Knowing the hours does not find them.</h2>
+        <p>FlowRead offers you a few pages at the moment you open the app that usually takes the
+          evening, and lets you carry on with one tap. The reading gets done in the minutes you
+          were already spending.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.flowread.app"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.2 17.3 12 4 21.8z"/></svg>Get it on Google Play</a>
+          <a class="btn" href="/tools/reading-speed/">Measure your real speed</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="grid grid-3">
+      <div>
+        <a class="brand brand-mark" href="/">
+          <img src="/assets/img/icon.webp" width="26" height="26" alt="">
+          <span class="wm">Flow<span>Read</span></span>
+        </a>
+        <p class="small">Build a reading habit without a blocker, an account, or a word of your
+          reading leaving the device.</p>
+      </div>
+      <div>
+        <p class="small"><a href="/#how">How it works</a> · <a href="/#reading">Reading</a> ·
+          <a href="/#pricing">Pricing</a> · <a href="/tools/">Tools</a> · <a href="/blog/">Blog</a> ·
+          <a href="/read/">Web reader</a></p>
+      </div>
+      <div>
+        <p class="small"><a href="https://play.google.com/store/apps/details?id=com.flowread.app">Google Play</a> ·
+          <a href="/privacy/">Privacy policy</a></p>
+        <p class="small muted">Android only. Google Play and the Play logo are trademarks of
+          Google LLC.</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  /* A page is taken as this many words. It is the one assumption the reader
+     cannot move, so it is named in full on the page rather than buried here. */
+  var WORDS_PER_PAGE = 275;
+  /* The average this page cites, and the only figure the pace note is allowed
+     to compare against — it is the one we can actually source. */
+  var AVG_WPM = 238;
+  /* Thirteen weeks of squares. Past a quarter the grid stops being countable
+     and starts being wallpaper, so it is capped and says that it is capped. */
+  var MAX_CELLS = 91;
+  /* Written by /tools/reading-speed/ into this browser and read here. It never
+     leaves the device, which is why the assumptions block can say so plainly. */
+  var WPM_KEY = 'fr_tool_wpm';
+
+  var nf = new Intl.NumberFormat('en-US');
+  var df = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+
+  var el = {
+    books: document.getElementById('books'),
+    paces: document.getElementById('paces'),
+    sittings: document.getElementById('sittings'),
+    own: document.getElementById('own'),
+    ownSub: document.getElementById('own-sub'),
+    ownWords: document.getElementById('own-words'),
+    pages: document.getElementById('pages'),
+    up: document.getElementById('pages-up'),
+    down: document.getElementById('pages-down'),
+    paceNote: document.getElementById('pace-note'),
+    hours: document.getElementById('hours'),
+    hoursLabel: document.getElementById('hours-label'),
+    detail: document.getElementById('detail'),
+    cal: document.getElementById('cal'),
+    calNote: document.getElementById('cal-note'),
+    formula: document.getElementById('formula')
+  };
+
+  var state = { words: 26525, own: false, wpm: AVG_WPM, mins: 30 };
+
+  function hrs(mins) {
+    var m = Math.round(mins);
+    var h = Math.floor(m / 60);
+    m = m % 60;
+    if (h && m) return h + ' h ' + m + ' min';
+    if (h) return h + ' h';
+    return m + ' min';
+  }
+
+  function pressed(group, btn) {
+    var all = group.querySelectorAll('.pick');
+    for (var i = 0; i < all.length; i++) {
+      all[i].setAttribute('aria-pressed', all[i] === btn ? 'true' : 'false');
+    }
+  }
+
+  /* The pace row is built rather than written out, because one of its options
+     only exists for someone who has taken the speed test. A stored result is
+     preselected: it is the reader's own measurement, so it outranks an average
+     taken from strangers. Anything outside the range the test itself can
+     produce is ignored rather than trusted — a figure that cannot be true is
+     worse than no figure (§1.5). */
+  function buildPaces() {
+    var bands = [
+      { wpm: 160, name: 'Unhurried' },
+      { wpm: AVG_WPM, name: 'Average' },
+      { wpm: 300, name: 'Quick' },
+      { wpm: 400, name: 'Very quick' }
+    ];
+    /* Reading storage can THROW, it does not merely return null: Safari in
+       private mode and a browser with site data blocked both raise on access.
+       Unwrapped, that killed this function and with it every pick on the page,
+       so a privacy setting turned the whole calculator into a dead card — the
+       §1.5 failure, caused by the feature that exists to respect privacy. */
+    var mine = 0;
+    try { if (window.localStorage) mine = parseInt(localStorage.getItem(WPM_KEY), 10); }
+    catch (e) { mine = 0; }
+    var hasMine = mine >= 60 && mine <= 1200;
+    if (hasMine) bands.unshift({ wpm: mine, name: 'Your measured speed', mine: true });
+
+    var html = '';
+    for (var i = 0; i < bands.length; i++) {
+      var b = bands[i];
+      var on = hasMine ? !!b.mine : b.wpm === AVG_WPM;
+      html += '<button class="pick" type="button" aria-pressed="' + (on ? 'true' : 'false') +
+              '" data-wpm="' + b.wpm + '">' +
+              '<span class="pick-name">' + b.name + '</span>' +
+              '<span class="pick-sub">' + b.wpm + ' wpm</span></button>';
+      if (on) state.wpm = b.wpm;
+    }
+    el.paces.innerHTML = html;
+    el.paceNote.textContent = hasMine
+      ? 'Carried over from the speed test in this browser. Pick another band to compare.'
+      : 'The speed test measures your own; until then, ' + AVG_WPM + ' wpm is the sourced average.';
+  }
+
+  function drawCal(days, partial) {
+    var shown = Math.min(days, MAX_CELLS);
+    var html = '';
+    for (var i = 0; i < shown; i++) {
+      var last = (i === shown - 1) && (days <= MAX_CELLS);
+      html += '<i class="' + (last ? 'last' + (partial ? ' part' : '') : '') + '"></i>';
+    }
+    el.cal.innerHTML = html;
+
+    var end = new Date();
+    end.setDate(end.getDate() + days - 1);
+    var date = df.format(end);
+
+    if (days > MAX_CELLS) {
+      el.calNote.innerHTML = 'Showing ' + MAX_CELLS + ' of <strong>' + nf.format(days) +
+        ' days</strong> — over a year of reading, so the grid is a sampler and the date is not drawn.';
+    } else if (days === 1) {
+      el.calNote.innerHTML = '<strong>One sitting.</strong> You could finish it today.';
+    } else {
+      el.calNote.innerHTML = 'One square a day · <strong>' + nf.format(days) + ' days</strong>, ' +
+        'finishing <strong>' + date + '</strong> if you start today and miss none.';
+    }
+  }
+
+  function render() {
+    var words = state.words;
+    var pages = Math.round(words / WORDS_PER_PAGE);
+    var totalMins = words / state.wpm;
+    var days = Math.max(1, Math.ceil(totalMins / state.mins));
+    /* Whether the closing day is a full sitting or the tail of one. A day that
+       is spent to the last minute is not drawn as a part day. */
+    var partial = (totalMins % state.mins) !== 0 && days > 1;
+
+    el.hours.textContent = hrs(totalMins);
+    el.hoursLabel.textContent = 'of reading, end to end';
+    el.detail.textContent = nf.format(words) + ' words · ' +
+      (state.own ? nf.format(+el.pages.value) + ' pages' : '≈ ' + nf.format(pages) + ' pages') +
+      ' · ' + state.wpm + ' wpm · ' + state.mins + ' min a day';
+
+    el.formula.textContent = nf.format(words) + ' words ÷ ' + state.wpm + ' words/min = ' +
+      hrs(totalMins) + ' ÷ ' + state.mins + ' min a sitting = ' + nf.format(days) +
+      (days === 1 ? ' day' : ' days');
+
+    drawCal(days, partial);
+  }
+
+  function setOwnWords() {
+    var p = Math.max(1, Math.min(20000, parseInt(el.pages.value, 10) || 1));
+    state.words = p * WORDS_PER_PAGE;
+    el.ownSub.textContent = nf.format(p) + (p === 1 ? ' page' : ' pages');
+    el.ownWords.textContent = '≈ ' + nf.format(state.words) + ' words';
+  }
+
+  el.books.addEventListener('click', function (e) {
+    var btn = e.target.closest('.pick');
+    if (!btn) return;
+    pressed(el.books, btn);
+    state.own = btn.hasAttribute('data-own');
+    el.own.hidden = !state.own;
+    if (state.own) { setOwnWords(); el.pages.focus(); }
+    else state.words = +btn.getAttribute('data-words');
+    render();
+  });
+
+  el.paces.addEventListener('click', function (e) {
+    var btn = e.target.closest('.pick');
+    if (!btn) return;
+    pressed(el.paces, btn);
+    state.wpm = +btn.getAttribute('data-wpm');
+    render();
+  });
+
+  el.sittings.addEventListener('click', function (e) {
+    var btn = e.target.closest('.pick');
+    if (!btn) return;
+    pressed(el.sittings, btn);
+    state.mins = +btn.getAttribute('data-mins');
+    render();
+  });
+
+  /* The steppers move in tens, which is how people think about a page count,
+     and the field itself takes any number. Both land in the same place. */
+  function nudge(by) {
+    el.pages.value = Math.max(1, Math.min(20000, (parseInt(el.pages.value, 10) || 0) + by));
+    setOwnWords();
+    render();
+  }
+  el.up.addEventListener('click', function () { nudge(10); });
+  el.down.addEventListener('click', function () { nudge(-10); });
+  el.pages.addEventListener('input', function () { setOwnWords(); render(); });
+  /* An empty or out-of-range field is corrected when the reader leaves it, not
+     as they type: rewriting a number mid-keystroke fights whoever is typing. */
+  el.pages.addEventListener('blur', function () {
+    el.pages.value = Math.max(1, Math.min(20000, parseInt(el.pages.value, 10) || 1));
+    setOwnWords(); render();
+  });
+
+  buildPaces();
+  render();
+})();
+</script>
+<script src="/js/site.js?v=20261216b" defer></script>
+</body>
+</html>

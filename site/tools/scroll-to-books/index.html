@@ -13,7 +13,7 @@
 <link rel="icon" href="/assets/img/icon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
 <script>document.documentElement.className += ' js';</script>
-<link rel="stylesheet" href="/css/site.css?v=20261216">
+<link rel="stylesheet" href="/css/site.css?v=20261216b">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -350,12 +350,28 @@
     drawShelf(books);
   }
 
+  /* A speed measured on /tools/reading-speed/ and kept in this browser. It
+     outranks the sourced average because it is this reader's own, so it is
+     adopted as the starting position rather than offered. Two guards: a figure
+     outside what the test can physically produce is ignored, and one above the
+     slider's own ceiling RAISES the ceiling instead of being clamped to it —
+     setting .value past .max silently snaps it back, which would show 450 wpm
+     to someone who measured 520 and call it their measurement (§1.5). */
+  try {
+    var mine = parseInt(localStorage.getItem('fr_tool_wpm'), 10);
+    if (mine >= 60 && mine <= 1200) {
+      if (mine > +els.wpm.max) els.wpm.max = mine;
+      if (mine < +els.wpm.min) els.wpm.min = mine;
+      els.wpm.value = mine;
+    }
+  } catch (e) {}
+
   Object.keys(els).forEach(function (k) {
     els[k].addEventListener('input', render);
   });
   render();
 })();
 </script>
-<script src="/js/site.js?v=20261216" defer></script>
+<script src="/js/site.js?v=20261216b" defer></script>
 </body>
 </html>

@@ -527,7 +527,7 @@ globally, India included.
 | 17.21 | **A way into `/read` from the site** — it was linked from the footer and nowhere else | 17.19 | 28.4, 28.5, 21 | ✅ **done 2026-12-16** — owner-reported. Two placements, chosen against §21's bottleneck: `/read` is a funnel to the store, never a second product, so it may never outrank the Play button. **(1) Under the five mode cards in `#reading`** — the visitor has just looked at five static mock-ups, so *"Those are pictures. The reader itself runs in a browser"* turns the section into something they can do, on a **secondary** `.btn`. **(2) `Web reader` in the nav** on every static page and in the WordPress fallback nav, which is the one the live blog renders (no `primary` menu is assigned). `/read` marks its own entry `aria-current`, done in the build since it lifts the nav wholesale. **Rejected:** the hero (its job is the store button), and the *"never touch a server"* statement beat (true, and turning a calm statement into a CTA is a §15 cost for a link that already exists twice above it). **Caught on the way:** the first deploy changed nothing visible — the static pages stamp `?v=` by hand and the stamp had not moved, so every browser kept the cached stylesheet. Now in `Claude.md` §28.4 |
 | 17.9 | Domain, Cloudflare DNS, WordPress in `/blog`, `flowread-tokens.css` | — | 28.4 | ✅ **mostly done 2026-12-10** — see below; **Cloudflare deferred** |
 | 17.10 | Landing page | 17.9 | 28.4 | ✅ **redesigned and live 2026-12-10** (branch `site-landing-redesign`) |
-| 17.11 | The funnel tools (screen-time→books, reading-speed test, how-long-is-this-book) | 17.9 | 28.4 | two of three live 2026-12-10 |
+| 17.11 | The funnel tools (screen-time→books, reading-speed test, how-long-is-this-book) | 17.9 | 28.4 | ✅ **all three built 2026-12-16** — the third on branch `tool-how-long-is-this-book`, deploy owed |
 | 17.12 | In-app review ask, sequenced **behind** §14's share offer | — | 28.7 | ✅ **built 2026-12-15** (branch `nudge-app-icon`) — **device run owed** |
 | 17.13 | Drop curation for Tier 1 readers — curation only, never a regional re-ordering of the shelf | — | 28.1, 12 |
 | 17.14 | WordPress plugins: decide the set, install and activate | 17.9 | 28.4 | **still open** — the installed set is now *known* (below), not yet decided or pruned |
@@ -785,6 +785,80 @@ and this becomes either a link or the lighter top-of-funnel version.
   exercise the real code: the observed rate came out at **97% of the measured formula**, the
   remainder being the first frame's zero delta.
 
+### 17.11's third tool — how long is this book? ✅ **built 2026-12-16, deploy owed**
+
+`site/tools/how-long-is-this-book/`. The remainder of 17.11, written in 17.16's design from the
+start rather than retrofitted, and it makes `/tools/` the three-card index that section was kept
+for.
+
+**No sliders (owner, 2026-12-16), and the reason generalises.** A slider is right for a quantity
+the reader is *guessing at* — minutes lost to a feed, a book length they half-remember — which is
+why both earlier calculators are right to use them. It is wrong for a choice between **named
+things**: it hides the options behind a drag and shows one at a time. Every input here is a real
+choice, so every input is a button that says what it is: four book picks, four pace bands, six
+sitting lengths, all `aria-pressed`. The one genuine quantity — a page count for a book of your
+own — gets a typed field with a stepper, revealed by the pick rather than sitting there asking the
+reader to answer twice.
+
+**The three word counts are measured, which is the whole claim of the page.** 26,525 / 71,957 /
+104,506 are the exact counts of `site/read/samples/{alice,meditations,sherlock}.txt` — the same
+files `/read` serves, with the Gutenberg header and licence already stripped by the build, and with
+provenance recorded in `read-src/samples/PROVENANCE.md` (§12.1). **A visitor can open any of the
+three in the browser and check**, which is a stronger §1.5 position than any sourced estimate: the
+figure is not cited, it is verifiable. `tests/tools/run.js` **re-counts them from the files** and
+asserts each appears on the page, so a changed sample cannot quietly leave a stale number behind.
+*Meditations* includes its introduction and notes, and the page says so, because the copy on this
+site does.
+
+**The two tools now talk to each other, on-device.** `/tools/reading-speed/` writes its result to
+`fr_tool_wpm` in the visitor's own browser; this page offers it as a preselected **"Your measured
+speed"** band ahead of the sourced average, and `scroll-to-books` adopts it as its slider's
+starting position. Nothing leaves the device — there is nowhere for it to go — which is what lets
+all three pages keep saying so. The speed test's verdict line used to point at "the books
+calculator"; it now says both will use the figure, **and that sentence is why `scroll-to-books` was
+wired at the same time** rather than later: shipping the copy ahead of the behaviour would have
+made it false (§1.5).
+
+**Two guards on that stored figure, both because a measurement is unfalsifiable once shown:**
+a value outside what the test can physically produce (60–1200 wpm) is ignored rather than trusted;
+and in `scroll-to-books` a figure above the slider's own ceiling **raises the ceiling** instead of
+being clamped to it — `els.wpm.value = 520` past `max="450"` silently snaps back to 450, which would
+show someone 450 wpm and call it their own measurement.
+
+**The answer is drawn as days, one square a day, seven to a row**, so eleven days reads as a week
+and a half without anyone counting, with the closing square accented and the finishing date beside
+it. Capped at 91 (a quarter): past that the grid says it is a sampler and **claims no date at all**,
+rather than drawing a horizon nobody can act on.
+
+**Found by the harness, not by eye — a real defect, fixed before any deploy.** The stored-speed read
+was unguarded, and `localStorage.getItem` does not merely return null when site data is blocked, it
+**throws**: Safari in private mode and a browser with storage disabled both raise on access. That
+killed `buildPaces()` and with it every pick on the page — a privacy setting turning the whole
+calculator into a dead card, which is §1.5's failure arriving through the feature that exists to
+respect privacy. The check failed against the old code and passes against the new.
+
+**`tests/tools/run.js` — 51 checks, plain node, no browser.** Same discipline as
+`tests/download/run.js`: it reads the shipped page, pulls the IIFE out **in memory**, and runs it
+against a DOM stub, asserting every anchor so a renamed id or a moved file fails loudly. Three
+things in here cannot be checked by clicking: the day count is a ceiling over a division and is
+wrong by one at exactly the boundaries nobody tries; the date is today-plus-days-minus-one, which
+is off by one if reasoned about rather than run; and the carried-over-speed branch only exists for
+someone who has already taken the speed test. **One harness bug worth recording**: the stub kept
+`innerHTML` and `textContent` as separate fields where a real node keeps them in step, so three
+assertions read an empty string off a line the page had in fact written — a test failing for a
+reason that was not in the page, which is its own kind of false negative.
+
+**Also carried:** `/tools/` goes to `grid-3`, and its "Two small calculators" lede and meta
+description become "Three" — a count in copy is a §1.5 liability the moment a third thing ships.
+The sitemap gains the new tool **and `/read/`, which had been missing since 17.8**.
+
+**🟡 Owed before this is done: a browser pass.** Everything above is static — the arithmetic
+verified independently, 51 logic checks, and a syntax check on all three tool pages. **Nothing has
+been rendered.** A local server and `file://` were both unavailable in the session that built it, so
+the layout, the pressed states, the stepper and the calendar have not been looked at. The CSS is
+91 purely additive lines and was appended to the hosted stylesheet already (safe: every selector is
+new, and no live page requests the bumped stamp yet), but **the page itself is not deployed.**
+
 ### `/tools/` kept, and given a job — 2026-12-10
 
 **The question was whether a tools index earns a page at all.** At 170 words against the
@@ -856,8 +930,8 @@ the tool must never disagree.
 wants. Active plugins are Site Kit plus four Hostinger ones.
 
 **What 17.16 leaves behind, now that it is closed:**
-- **The third tool, how-long-is-this-book, is still unbuilt** — that is the remainder of **17.11**,
-  not of 17.16, and it is written in the new design by default.
+- ~~**The third tool, how-long-is-this-book, is still unbuilt**~~ — ✅ **built 2026-12-16** on
+  branch `tool-how-long-is-this-book`. See its own section below.
 - ~~`/blog` still shows the `Hello world!` sample post~~ — **closed by 17.15 the same day.**
 
 **17.16 — bring `/tools/` and both calculators onto the landing page's design. ✅ done
