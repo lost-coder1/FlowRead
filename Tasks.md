@@ -5045,3 +5045,25 @@ It is now the rounded multiple landing on 1, and one phrasing serves both direct
 
 **Not deployed.** Phase B (scroll-to-books) is also still local; the stamp is at
 `20261217c` and the live site is at `b`, so one deploy carries both.
+
+**Second round on the same branch, from the owner's screenshot (2026-12-17).**
+
+- **The centred card broke the one alignment that matters.** Narrowing it was right; centring
+  it left the card out of step with the heading above it. It is narrow and *left* now, so the
+  card's left edge and the h1 share a line (verified at 1440: both at 200px).
+- **"I've finished" appeared to do nothing, and that is why nobody found the demo.** The
+  buttons sit at the *top* of the card and the result renders below the whole passage, so on a
+  normal-length reading the result — and the link to the demo under it — was off screen at the
+  moment of the tap. The page now carries the reader to the result on that tap, and only on
+  that tap; `prefers-reduced-motion` drops the animation, as §25 does in the app.
+- **The assumptions section had no heading and no second column**, so it was a narrow strip of
+  small text against an empty half-page. It takes the shape the other two tools already use:
+  a `section-head` with the formula, then `.workings` — the assumptions on the left and
+  *A speed is not a habit* with the reader screenshot on the right.
+- **The note after the demo card** was capped at the reading measure inside a full-width wrap,
+  so it hugged the left edge of the card it belongs to. It is the card's width now.
+
+**Noted for the deploy:** the stale-stylesheet trap bit locally too — the browser kept the
+cached `site.css?v=20261217c` across reloads and showed the old centred card. §28.4's stamp
+rule is about exactly this; the stamp is already at `c` and still unpublished, so one deploy
+carries Phase B and this.

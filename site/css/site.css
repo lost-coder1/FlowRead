@@ -362,7 +362,10 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
    half of a 1040px card empty beside it. The card itself becomes the column:
    controls, passage and result in one measure, which is what the page is. It
    costs nothing on a phone, where the card is already narrower than the cap. */
-.calc--read { max-width: 44rem; margin-inline: auto; }
+/* Narrow, and LEFT — centring it left the card out of step with the heading
+   above it, which is the one thing on the page it has to line up with. */
+.calc--read { max-width: 44rem; }
+.calc--read .readout { scroll-margin-top: calc(56px + var(--space-3)); }
 .passage { margin-top: var(--space-3); color: var(--text-dim); }
 
 /* A number on its own cannot say whether it is a lot. The notch is the average

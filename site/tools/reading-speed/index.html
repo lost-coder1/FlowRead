@@ -126,7 +126,7 @@
       <p class="small muted demo-caveat" id="demo-blurb"></p>
     </div>
 
-    <p class="note prose" style="margin-top:var(--space-3)">This is a taste, not the app: one fixed
+    <p class="note" style="margin-top:var(--space-3)">This is a taste, not the app: one fixed
       passage, no settings, nothing kept. In FlowRead all five modes run on your own books and share
       one position, so you can switch mid-sentence and carry on where you were.</p>
   </div>
@@ -134,6 +134,12 @@
 
 <section class="section">
   <div class="wrap">
+    <div class="section-head">
+      <h2>What this number is, and is not</h2>
+      <p class="mono formula">wpm = words ÷ (seconds ÷ 60)</p>
+    </div>
+
+    <div class="workings">
     <div class="assumptions prose">
       <p><strong>The passage.</strong> The opening of <em>A Tale of Two Cities</em>, which is in the
         public domain. Word count is taken from the text on this page, not estimated.</p>
@@ -153,6 +159,20 @@
         timing rules the app uses, including the longer pause at a full stop. It does not measure
         anything: RSVP, Chunk and Scroll are played at a speed you set, so timing yourself in them
         would measure the setting, not the reading.</p>
+    </div>
+
+      <div class="trade-media">
+        <h3>A speed is not a habit</h3>
+        <p>Reading faster shortens a book. It does not get the book opened on the evening you had
+          other plans — which is the half of this a number cannot help with. In the app all five
+          modes run on your own files and share one position, so switching mid-sentence costs
+          nothing.</p>
+        <div class="device device--sm">
+          <div class="device-screen">
+            <img src="/assets/img/own-books.webp" width="540" height="1170" loading="lazy" decoding="async" alt="">
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -237,6 +257,16 @@
   var SCALE_MIN = 100, SCALE_MAX = 500;
   // The book the result is quoted against, matching the other two tools.
   var BOOK_PAGES = 300, WORDS_PER_PAGE = 275;
+
+  /* Carried by the reader's own tap, never volunteered: this runs on "I've
+     finished" and nowhere else. Motion is dropped for anyone who asks for it to
+     be, the way §25 honours the same preference in the app. */
+  function revealResult() {
+    if (!result.scrollIntoView) return;
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try { result.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); }
+    catch (e) { result.scrollIntoView(); }
+  }
 
   function hrs(mins) {
     var h = Math.floor(mins / 60), m = Math.round(mins % 60);
@@ -341,6 +371,7 @@
     try { if (window.localStorage) localStorage.setItem('fr_tool_wpm', String(wpm)); } catch (e) {}
     drawScale(wpm);
     drawAfter(wpm, wpm > 700);
+    revealResult();
     Demo.show(wpm);
   });
 
