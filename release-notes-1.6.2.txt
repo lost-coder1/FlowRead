@@ -1,0 +1,15 @@
+<en-US>
+• A book download that goes quiet now says so. If the source stops sending, FlowRead tells you it is the book's server rather than your connection, keeps the download running, and offers to stop it. Before this, a slow source looked exactly like an app that had frozen.
+</en-US>
+<de-DE>
+• Ein Download, der stockt, sagt das jetzt. Sendet die Quelle nichts mehr, zeigt FlowRead, dass es am Server des Buches liegt und nicht an deiner Verbindung, lädt weiter und bietet an, abzubrechen. Vorher sah eine langsame Quelle genau wie eine eingefrorene App aus.
+</de-DE>
+<es-ES>
+• Una descarga que se queda en silencio ahora lo dice. Si la fuente deja de enviar, FlowRead te indica que es el servidor del libro y no tu conexión, mantiene la descarga en marcha y te ofrece detenerla. Antes, una fuente lenta parecía exactamente una app colgada.
+</es-ES>
+<pt-BR>
+• Um download que fica em silêncio agora avisa. Se a fonte parar de enviar, o FlowRead mostra que é o servidor do livro e não a sua conexão, mantém o download em andamento e oferece pará-lo. Antes, uma fonte lenta parecia exatamente um app travado.
+</pt-BR>
+<ja-JP>
+• ダウンロードが止まったように見えるとき、その理由を表示します。配信元からデータが届かない場合、通信環境ではなく本のサーバーが遅いことをお知らせし、ダウンロードは続けたまま中止もできます。これまでは、遅い配信元とアプリの停止を見分けられませんでした。
+</ja-JP>

@@ -26,6 +26,24 @@ owes only its upload.** `web-reader` is merged to `master` (`e0d77c1`). Also cor
 the debug build had been given a suffixed `applicationId`, which took Play Billing — and so §24's
 whole Pro/free test matrix — away from the owner's device. Reverted; `Claude.md` §24 now binds it.
 
+**1.6.2 / versionCode 52 is built and signed, not uploaded** (2026-12-16). It carries **16.40's
+stall notice** and the **drops copy rewrite** (§12's *one book a month*). Verified from the
+artifact: 52 / 1.6.2, targetSdk 36, minSdk 24, `apksigner` **Verifies** (v2, cert SHA-256
+`4a5a5e5c…509d0361`), no `application-debuggable`, no `usesCleartextTraffic`, permission set
+unchanged since 1.6.0 — so no policy republish and no Data safety re-file (§28.3 rule 7). R8
+checked: every native entry point survives, and 16.40 is JavaScript in `assets/public` that R8 never
+sees. `release-notes-1.6.2.txt`, longest locale 269 of 500. **`FlowReadWidgetProvider` is absent
+from the dex and that is correct** — 16.8 is deferred, the class is not declared in the manifest and
+**its source file does not exist at all**; `Claude.md` §2's tree listed it and has been corrected to
+name `NudgeGate.java`, which does.
+
+**Owed on 1.6.2: a run on the release build itself.** Everything above is static verification of the
+artifact; nothing has been *run* with R8 on. The cost is §24's: debug and release share
+`com.flowread.app` with different keys, so the swap needs an uninstall. **Worth recording from
+2026-12-16: the reading history came back** — the device had no app installed, a debug build was
+installed fresh, and Android restored BAWS at 3% from 30 Nov out of `allowBackup`. §24 says the
+history does not survive; on this device, with backup on, it did. One observation, not a rule.
+
 **In flight:** **16.40 — the stalled download** is built and **device-verified** on
 `download-stall-detection`, against a staged trickling server rather than a real outage. The run
 found two defects, one of them the fix undoing itself — Stop was inert on a source that never sends
