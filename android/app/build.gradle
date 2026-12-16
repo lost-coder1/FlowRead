@@ -54,7 +54,16 @@ android {
            tier" arriving for free, and the reason that flag can only ever
            withhold. */
         debug {
-            applicationIdSuffix ".debug"
+            /* The debug build keeps the real applicationId, because that is what
+               Play Billing keys on: with a suffix, refreshEntitlements() finds no
+               purchase and §24's "Simulate the free tier" flag has nothing to
+               simulate against — only the free half of the matrix is reachable.
+               Build with -PsideBySide to install beside a Play copy instead; it
+               costs billing, so it is for checking UI next to a store build, not
+               for entitlement work. */
+            if (project.hasProperty("sideBySide")) {
+                applicationIdSuffix ".debug"
+            }
             versionNameSuffix "-debug"
         }
         release {
