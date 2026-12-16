@@ -1715,4 +1715,42 @@ and an international launch raises its price rather than answering it.
 
 ---
 
+## 29. The contract was cut back to rules (2026-12-17)
+
+`Claude.md` had grown to ~25,000 words and loads into every session, which is a real cost paid on
+every task before any work starts. It was cut to ~11,400 by enforcing the split rule the document
+already stated: **a constraint that binds future work stays; its reasoning belongs here; status
+belongs in `Tasks.md`; a record of an action already taken belongs in `Tasks-archive.md`.**
+
+**What was removed, and where it went:**
+- **Incident narratives and measured evidence** — how a rule was got wrong, the percentages and
+  book-by-book figures that justified a threshold. The rule survives in one line; the account of it
+  is in this file, in the sections of the same number, and in full in the contract as it stood at
+  **commit `6defc25`**.
+- **The old §21 "Project Status"** — every release, versionCode, verification and sign-off. All of
+  it was already in `Tasks.md`, which is checked before any release anyway. What it *taught* was
+  kept and is now **§21 "Release rules"**: never reuse a versionCode, verify from the artifact,
+  Play's 500-character limit, a publish is recorded against the hosted file, a permissions change
+  is a policy change.
+- **The old §18 Phase 16 task table** — scope and status, so `Tasks.md`. **§18 is now reserved and
+  deliberately empty**, because section numbers are referenced from code comments and from this
+  file. **Nothing was renumbered.**
+
+**Two things a future reader must know:**
+1. **Where the two documents disagree, the contract wins.** Several sections here predate decisions
+   the contract carries: **§9.4a still describes the `AccessibilityService`** that §8.4 replaced in
+   1.5.10, **§27 calls highlights "not built"** when §26 shipped them, and **§19 and §22 describe a
+   phase and a status that have both moved on**. They are kept as the record of why a decision was
+   taken at the time, not as a description of the app.
+2. **The cut removed no rule.** It was checked mechanically as well as by reading: every
+   backtick-quoted token in the old file — identifier, key, constant, file path, permission — was
+   diffed against the new one, and each of the 157 that no longer appear was looked at. The ones
+   that were operational rather than narrative were put back (the release permission set,
+   `META-INF/encryption.xml`, the files that carry the cache stamp, `index.html`'s script list as
+   the web build's mechanism, `privacy_policy.html`, `applicationIdSuffix`). The rest were branch
+   names, release-note filenames, morphology examples and measurements — the evidence for rules
+   that are still stated.
+
+---
+
 *This document is the contract. Update it before changing direction, not after.*

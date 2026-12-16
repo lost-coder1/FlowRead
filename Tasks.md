@@ -5120,3 +5120,14 @@ which is that sentence, photographed. It is also not the nudge shot the same pag
 carries in the workings above, so the two sections still say different things.
 `page-still.webp` was removed from the repo; the copy uploaded earlier is orphaned on the
 server, like `own-books.webp`.
+
+**`Claude.md` cut back to rules (owner, 2026-12-17).** It had reached ~25,000 words and loads into
+every session; it is now ~11,400. Nothing was renumbered — section numbers are referenced from code
+comments, from `docs/Design-notes.md` and from this file — and **§18 is reserved and empty**, where
+the Phase 16 task table used to be. The old §21 "Project Status" is gone entirely: every release,
+versionCode and sign-off in it was already recorded here, and what it *taught* became **§21 "Release
+rules"**. Reasoning moved to the notes, which gained **§29** recording the cut, the commit the full
+prior text is in, and a warning that several notes sections (9.4a's accessibility service, 27's
+"highlights not built") predate the contract and lose to it. **No rule was dropped:** every
+backtick-quoted token in the old file was diffed against the new one and the 157 absentees reviewed
+one by one, with six operational ones restored.
