@@ -11,7 +11,7 @@
 <link rel="icon" href="/assets/img/icon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
 <script>document.documentElement.className += ' js';</script>
-<link rel="stylesheet" href="/css/site.css?v=20261216">
+<link rel="stylesheet" href="/css/site.css?v=20261217b">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -235,7 +235,13 @@
     detail.textContent = words + ' words in ' + secs.toFixed(1) + ' s';
     verdict.textContent = wpm > 700
       ? 'Faster than careful reading usually goes — worth a second run to be sure it stuck.'
-      : 'Use this in the books calculator for a figure that is actually yours.';
+      : 'Both calculators will use this instead of the average from now on.';
+    /* Kept in this browser so the calculators can offer the reader's own figure
+       rather than a stranger's average. It never leaves the device — there is
+       nowhere for it to go — which is what lets those pages say so plainly.
+       Wrapped because private-mode Safari throws on write rather than refusing:
+       a measurement the reader can see must not be lost to a storage error. */
+    try { if (window.localStorage) localStorage.setItem('fr_tool_wpm', String(wpm)); } catch (e) {}
     Demo.show(wpm);
   });
 
@@ -442,6 +448,6 @@
   window.__frDemo = Demo;
 })();
 </script>
-<script src="/js/site.js?v=20261216" defer></script>
+<script src="/js/site.js?v=20261217b" defer></script>
 </body>
 </html>

@@ -527,7 +527,7 @@ globally, India included.
 | 17.21 | **A way into `/read` from the site** — it was linked from the footer and nowhere else | 17.19 | 28.4, 28.5, 21 | ✅ **done 2026-12-16** — owner-reported. Two placements, chosen against §21's bottleneck: `/read` is a funnel to the store, never a second product, so it may never outrank the Play button. **(1) Under the five mode cards in `#reading`** — the visitor has just looked at five static mock-ups, so *"Those are pictures. The reader itself runs in a browser"* turns the section into something they can do, on a **secondary** `.btn`. **(2) `Web reader` in the nav** on every static page and in the WordPress fallback nav, which is the one the live blog renders (no `primary` menu is assigned). `/read` marks its own entry `aria-current`, done in the build since it lifts the nav wholesale. **Rejected:** the hero (its job is the store button), and the *"never touch a server"* statement beat (true, and turning a calm statement into a CTA is a §15 cost for a link that already exists twice above it). **Caught on the way:** the first deploy changed nothing visible — the static pages stamp `?v=` by hand and the stamp had not moved, so every browser kept the cached stylesheet. Now in `Claude.md` §28.4 |
 | 17.9 | Domain, Cloudflare DNS, WordPress in `/blog`, `flowread-tokens.css` | — | 28.4 | ✅ **mostly done 2026-12-10** — see below; **Cloudflare deferred** |
 | 17.10 | Landing page | 17.9 | 28.4 | ✅ **redesigned and live 2026-12-10** (branch `site-landing-redesign`) |
-| 17.11 | The funnel tools (screen-time→books, reading-speed test, how-long-is-this-book) | 17.9 | 28.4 | two of three live 2026-12-10 |
+| 17.11 | The funnel tools (screen-time→books, reading-speed test, how-long-is-this-book) | 17.9 | 28.4 | ✅ **all three built 2026-12-16** — the third on branch `tool-how-long-is-this-book`, deploy owed |
 | 17.12 | In-app review ask, sequenced **behind** §14's share offer | — | 28.7 | ✅ **built 2026-12-15** (branch `nudge-app-icon`) — **device run owed** |
 | 17.13 | Drop curation for Tier 1 readers — curation only, never a regional re-ordering of the shelf | — | 28.1, 12 |
 | 17.14 | WordPress plugins: decide the set, install and activate | 17.9 | 28.4 | **still open** — the installed set is now *known* (below), not yet decided or pruned |
@@ -785,6 +785,199 @@ and this becomes either a link or the lighter top-of-funnel version.
   exercise the real code: the observed rate came out at **97% of the measured formula**, the
   remainder being the first frame's zero delta.
 
+### 17.11's third tool — how long is this book? ✅ **built 2026-12-16, deploy owed**
+
+`site/tools/how-long-is-this-book/`. The remainder of 17.11, written in 17.16's design from the
+start rather than retrofitted, and it makes `/tools/` the three-card index that section was kept
+for.
+
+**No sliders (owner, 2026-12-16), and the reason generalises.** A slider is right for a quantity
+the reader is *guessing at* — minutes lost to a feed, a book length they half-remember — which is
+why both earlier calculators are right to use them. It is wrong for a choice between **named
+things**: it hides the options behind a drag and shows one at a time. Every input here is a real
+choice, so every input is a button that says what it is: four book picks, four pace bands, six
+sitting lengths, all `aria-pressed`. The one genuine quantity — a page count for a book of your
+own — gets a typed field with a stepper, revealed by the pick rather than sitting there asking the
+reader to answer twice.
+
+**The three word counts are measured, which is the whole claim of the page.** 26,525 / 71,957 /
+104,506 are the exact counts of `site/read/samples/{alice,meditations,sherlock}.txt` — the same
+files `/read` serves, with the Gutenberg header and licence already stripped by the build, and with
+provenance recorded in `read-src/samples/PROVENANCE.md` (§12.1). **A visitor can open any of the
+three in the browser and check**, which is a stronger §1.5 position than any sourced estimate: the
+figure is not cited, it is verifiable. `tests/tools/run.js` **re-counts them from the files** and
+asserts each appears on the page, so a changed sample cannot quietly leave a stale number behind.
+*Meditations* includes its introduction and notes, and the page says so, because the copy on this
+site does.
+
+**The two tools now talk to each other, on-device.** `/tools/reading-speed/` writes its result to
+`fr_tool_wpm` in the visitor's own browser; this page offers it as a preselected **"Your measured
+speed"** band ahead of the sourced average, and `scroll-to-books` adopts it as its slider's
+starting position. Nothing leaves the device — there is nowhere for it to go — which is what lets
+all three pages keep saying so. The speed test's verdict line used to point at "the books
+calculator"; it now says both will use the figure, **and that sentence is why `scroll-to-books` was
+wired at the same time** rather than later: shipping the copy ahead of the behaviour would have
+made it false (§1.5).
+
+**Two guards on that stored figure, both because a measurement is unfalsifiable once shown:**
+a value outside what the test can physically produce (60–1200 wpm) is ignored rather than trusted;
+and in `scroll-to-books` a figure above the slider's own ceiling **raises the ceiling** instead of
+being clamped to it — `els.wpm.value = 520` past `max="450"` silently snaps back to 450, which would
+show someone 450 wpm and call it their own measurement.
+
+**The answer is drawn as days, one square a day, seven to a row**, so eleven days reads as a week
+and a half without anyone counting, with the closing square accented and the finishing date beside
+it. Capped at 91 (a quarter): past that the grid says it is a sampler and **claims no date at all**,
+rather than drawing a horizon nobody can act on.
+
+**Found by the harness, not by eye — a real defect, fixed before any deploy.** The stored-speed read
+was unguarded, and `localStorage.getItem` does not merely return null when site data is blocked, it
+**throws**: Safari in private mode and a browser with storage disabled both raise on access. That
+killed `buildPaces()` and with it every pick on the page — a privacy setting turning the whole
+calculator into a dead card, which is §1.5's failure arriving through the feature that exists to
+respect privacy. The check failed against the old code and passes against the new.
+
+**`tests/tools/run.js` — 60 checks, plain node, no browser.** Same discipline as
+`tests/download/run.js`: it reads the shipped page, pulls the IIFE out **in memory**, and runs it
+against a DOM stub, asserting every anchor so a renamed id or a moved file fails loudly. Three
+things in here cannot be checked by clicking: the day count is a ceiling over a division and is
+wrong by one at exactly the boundaries nobody tries; the date is today-plus-days-minus-one, which
+is off by one if reasoned about rather than run; and the carried-over-speed branch only exists for
+someone who has already taken the speed test. **One harness bug worth recording**: the stub kept
+`innerHTML` and `textContent` as separate fields where a real node keeps them in step, so three
+assertions read an empty string off a line the page had in fact written — a test failing for a
+reason that was not in the page, which is its own kind of false negative.
+
+**Also carried:** `/tools/` goes to `grid-3`, and its "Two small calculators" lede and meta
+description become "Three" — a count in copy is a §1.5 liability the moment a third thing ships.
+The sitemap gains the new tool **and `/read/`, which had been missing since 17.8**.
+
+**The headline is DAYS, not hours (owner, 2026-12-16) — and the old version was a real design
+error, not a preference.** Hours are a property of the *book*: they do not move when the reader
+changes how long a sitting is, so question 3 appeared to do nothing and the control read as broken.
+Days is the one figure all three questions move, and it is the figure anybody acts on — *"eleven
+days"* is a decision, *"five hours"* is a fact. The hours are kept and demoted to the line beneath,
+because they are still the honest total and the formula needs them. Verified live: 10 min → 12
+days, 90 min → 2 days, Unhurried → 6, Very quick → 3, Sherlock → 15. The ids were renamed with it
+(`hours` → `days`), since an id that names the wrong quantity is how the next person reintroduces
+this.
+
+**A call to action now sits inside the answer card** (owner). Not a section further down: the
+reader has the number in front of them and the ask is about that number. It names the figure they
+just produced — *"30 min a day for 4 days is the hard part, not the arithmetic"* — which is also
+exactly FlowRead's pitch, so the CTA is the product's argument rather than a banner. **The second
+button is a real offer, and that is what makes it honest: three of the four picks are the books
+`/read` actually serves**, the same files these word counts were measured from, so *"Start Alice
+now, free"* is true this second with nothing to install. **Play stays primary** — `/read` is a
+funnel to the store and may never outrank it (17.21), and §21 makes downloads the point.
+A missing `data-short` falls back to *"this book"* rather than printing `Start null now, free`,
+which the harness caught before deploy (§1.5).
+
+**✅ Deployed and browser-verified 2026-12-16.** `useflowread.com/tools/how-long-is-this-book/`
+is live; ten files byte-verified against the hosted copies after a cache purge (§21). Uploaded with
+`hosting_files_generate-upload-url` + TUS rather than by passing file contents through the
+assistant — **the bytes go straight from disk to the server**, so a transcription slip is not among
+the things that can go wrong.
+
+**The browser pass found two defects, and they are the same defect.** `[hidden]` did not hide. The
+user agent's `[hidden] { display: none }` is a plain element rule, so **any** class rule setting
+`display` outranks it:
+- **New**: `.own { display: flex }` showed this page's page-count field while the code believed it
+  was hidden — visible on the first render, before any book had been picked.
+- **Pre-existing and live**: `.btn { display: inline-flex }` left the speed test's **"Try again"
+  button sitting on the page at 118×55px** before the test had been taken. Measured, not inferred.
+  Now 0×0.
+
+**This is the 1.6.1 app defect, in the other codebase** (`Claude.md` §21) — the one where the home
+Share button, "Your words" and "Highlights" all rendered while the code believed them hidden. Found
+the same way both times: by looking at it, not by reading the diff. The fix is the same general
+form, one rule in `site.css`, for the same reason the app's went in `components.css` rather than at
+three call sites — **the next element given `hidden` inherits it for free.**
+`tests/tools/run.js` now asserts the rule exists, because it is one line that is easy to drop and
+impossible to notice going.
+
+**And the stamp rule caught its author.** The `[hidden]` fix meant deploying `site.css` a second
+time, and the first redeploy went out under the **same** `?v=20261216b` — so the fix reached the
+server and not the browser, which is precisely the silent no-op §28.4 exists to stop. Caught
+because the live page still showed the bug after a deploy that byte-verified perfectly. Bumped to
+`20261216c` across all 15 references and redeployed. **Byte-verification proves the file is on the
+server, never that a browser will fetch it** — the rule was already written down, and it still had
+to be learned twice.
+
+**Verified on a fresh tab with no cache of ours:** the field is hidden at rest and reveals on the
+pick; Alice 1 h 51 min / 4 days / Sat 19 Dec, Meditations 5 h 2 min / 11 days / Sat 26 Dec,
+Sherlock 7 h 19 min; the stepper steps in tens; `/tools/` serves three cards.
+
+**Three owner notes on the built page — 2026-12-17, built, not yet deployed.** All three are about
+the questions rather than the arithmetic, which is unchanged.
+
+1. **The speed test is now offered beside question 2, not only in the small print.** Hardly anyone
+   knows their own words per minute, and the figure moves every number on the page, so the one page
+   that measures it belongs where the question is asked. A `.step-cta` line sits under the heading
+   and above the bands — above, because a reader who has already picked a band has stopped asking.
+   The note beneath the bands stopped repeating the offer and now carries only the sourcing.
+2. **A sitting is shown against the size of a day.** Six lengths in a row read as six equal chips,
+   which is exactly what half an hour is not. Each pick now carries the share of a waking day it
+   costs — 1 / 2 / 3 / 5 / 6 / 9% — and a strip under the row divides a 16-hour day into sixteen
+   hour-blocks with the sitting filled in to scale. **The percentages are derived from `data-mins`,
+   never typed into the markup**, which is the same rule as the word counts: a figure written by
+   hand is the one that goes stale when a length changes (§1.5). **The 16-hour waking day is an
+   assumption, so it is named in the assumptions block** — eight hours asleep, a yardstick for the
+   size of a sitting and not a claim about anyone's day. No guilt framing: the strip states a
+   proportion and stops (§1.6).
+3. **The second CTA no longer names the browser.** *"Open your own book in the browser"* described
+   the mechanism; *"Read your own book, free"* describes the offer, and it is parallel with the
+   *"Start Alice now, free"* branch beside it.
+
+`tests/tools/run.js` grew to **70 checks**: the percentages and the strip's unrounded width, the
+editorial label (`1½ hours`, kept rather than derived from 90 minutes), the speed-test offer sitting
+above the bands, and the new CTA string. The stub gained a `style` object and `innerHTML` on the
+sitting picks, because a proportion drawn as a width is invisible to node otherwise. **Verified in a
+browser at desktop width**, and the row measured at a 358px container: two picks per row, 172px
+each, the share line on one line, and the fill an 11px sliver that is still visible.
+
+**The stamp moved to `?v=20261217` across all 15 references**, since `site.css` changed — §28.4's
+rule, and the one that has already caught its own author twice.
+
+**✅ Deployed and live 2026-12-17.** Nine files over TUS (the page, `site.css`, `landing.css` and
+the six pages whose stamp moved), cache purged, all nine fetched back **byte-identical** (§21).
+
+**The live pass found one defect, and it is the kind only a browser shows.** `setOwnWords()` wrote
+`state.words` unconditionally, and the typed field's own **blur** handler calls it — so leaving that
+field, which is exactly what picking one of the three measured books does, could rewrite the word
+count to the typed book's. The page would then show *Alice* against 82,500 words, with which answer
+you got depending on nothing more than whether blur or click landed first. Guarded on `state.own`,
+which removes the ordering dependency rather than ordering the handlers; `tests/tools/run.js` is at
+**72 checks** with that sequence covered. Re-uploaded, re-purged, re-verified byte-identical.
+
+**Three more owner notes off the live page — built, deployed and verified 2026-12-17
+(`?v=20261217b`).**
+
+1. **The question-2 line ran to the reading measure and left half the card empty.** `--measure` is
+   right over prose and wrong here: the line sits above a four-across row of picks, not above a
+   column of text, so it takes the card's width. 544 → 990px of a 1040px card, two lines instead
+   of three.
+2. **A pace band now says what it is worth.** A band on its own is a number nobody has a feel for,
+   so each is quoted against **the same 300-page book, counted in the sitting the reader chose** —
+   *"238 wpm is the sourced average for silent reading of non-fiction. At this pace a 300-page book
+   is about 12 days at 30 min a day."* The line therefore moves with question 3 as well as
+   question 2, which is why it is drawn from `render()` rather than written once when the row is
+   built. **No characterisation of the reader** — *"you are a chill reader"* is a claim about a
+   person made from one number, where the days are arithmetic from figures already on the page
+   (§1.5). The yardstick is the one book here that is not the reader's pick, so it is **named in
+   the assumptions block** with the words it works out to, the same way the 16-hour day is. The
+   measured band keeps its own provenance line even if the figure lands on one of the round
+   numbers beside it.
+3. **The finishing line names the sitting instead of scolding.** *"…if you start today and read
+   30 min every day"* replaces *"…and miss none"*: the same honesty, carried by the reader's own
+   choice rather than by an instruction.
+
+`tests/tools/run.js` is at **78 checks**. Nine files redeployed, purged, all byte-identical.
+**The stamp took a letter** — `20261217` → `20261217b` — because a date cannot carry two deploys
+in one day (§28.4), and the first live read after the deploy came back as the *old* page from the
+browser's own cache of the HTML, which is exactly what the letter is for.
+
+
 ### `/tools/` kept, and given a job — 2026-12-10
 
 **The question was whether a tools index earns a page at all.** At 170 words against the
@@ -856,8 +1049,8 @@ the tool must never disagree.
 wants. Active plugins are Site Kit plus four Hostinger ones.
 
 **What 17.16 leaves behind, now that it is closed:**
-- **The third tool, how-long-is-this-book, is still unbuilt** — that is the remainder of **17.11**,
-  not of 17.16, and it is written in the new design by default.
+- ~~**The third tool, how-long-is-this-book, is still unbuilt**~~ — ✅ **built 2026-12-16** on
+  branch `tool-how-long-is-this-book`. See its own section below.
 - ~~`/blog` still shows the `Hello world!` sample post~~ — **closed by 17.15 the same day.**
 
 **17.16 — bring `/tools/` and both calculators onto the landing page's design. ✅ done

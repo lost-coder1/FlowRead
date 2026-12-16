@@ -254,6 +254,21 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
   border: 1px solid var(--border); border-left: 3px solid var(--accent-2);
   border-radius: var(--r); background: var(--surface); padding: var(--space-2) var(--space-3);
 }
+/* [hidden] must actually hide, and on this site it did not.
+   The user agent's `[hidden] { display: none }` is a plain element rule, so ANY
+   class rule setting `display` outranks it: `.btn { display: inline-flex }` left
+   the speed test's "Try again" button sitting on the page at 118x55 before the
+   test had been taken, and `.own { display: flex }` showed this page's page-count
+   field while the code believed it was hidden. Both took a tap and did nothing,
+   which is §1.5's failure, and both are invisible to the author because the
+   markup says `hidden` and reads as correct.
+   This is the same defect the app shipped through 1.5.x and fixed in 1.6.1
+   (`Claude.md` §21) — in the other codebase, found the same way, on a device
+   rather than in a diff. The fix is deliberately the general form rather than
+   three call sites: the next element given `hidden` inherits it for free, which
+   is the whole argument. */
+[hidden] { display: none !important; }
+
 .skip { position: absolute; left: -9999px; }
 .skip:focus { left: var(--space-3); top: var(--space-1); background: var(--surface-2); padding: 0.5em 1em; border-radius: var(--r); z-index: 10; }
 
@@ -500,3 +515,133 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
 
 .demo-caveat { margin-top: var(--space-2); }
 @media (max-width: 34rem) { .demo-stage { height: 280px; } }
+
+/* ---------- how-long-is-this-book: picks, stepper and the calendar ----------
+   This tool has no sliders (owner). A slider is right for a quantity the reader
+   is guessing at — minutes in a feed, a book length they half-remember — and
+   wrong for a choice between named things, where it hides the options behind a
+   drag and shows one at a time. Everything here is a real choice, so everything
+   here is a button that says what it is. */
+.picks { display: grid; gap: var(--space-2); margin-bottom: var(--space-3); }
+@media (min-width: 40rem) { .picks { grid-template-columns: repeat(4, 1fr); } }
+
+.pick {
+  display: flex; flex-direction: column; gap: 0.2em; text-align: left;
+  font: inherit; color: var(--text-2); cursor: pointer;
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: var(--space-2);
+  transition: border-color var(--t-hover), color var(--t-hover), background var(--t-hover);
+}
+.pick:hover { border-color: var(--text-dim); color: var(--text); }
+/* The selected state is carried by the border and the figure's colour, never by
+   a fill: a filled pick at --accent puts body-sized text on yellow, which is the
+   one contrast §15 has no token for. */
+.pick[aria-pressed="true"] { border-color: var(--accent); color: var(--text); background: var(--surface); }
+.pick[aria-pressed="true"] .pick-sub { color: var(--accent); }
+.pick-name { font-size: var(--step-0); color: var(--text); font-weight: 600; line-height: 1.25; }
+.pick-by { font-size: var(--step--1); color: var(--text-muted); }
+.pick-sub {
+  font-family: var(--font-mono); font-size: var(--step--1);
+  color: var(--text-muted); font-variant-numeric: tabular-nums;
+  transition: color var(--t-hover);
+}
+
+/* A narrower row for the pace and the sitting: these are one figure each, so a
+   card's worth of height would claim they matter more than the book does. */
+.picks-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-2); }
+.picks-row .pick { flex: 1 1 7.5rem; }
+
+.pick-note { font-size: var(--step--1); color: var(--text-muted); margin: 0 0 var(--space-3); }
+
+/* The offer that belongs beside a question rather than in the small print:
+   nobody knows their own reading speed, and the test is two minutes away. It
+   sits under the question it answers, above the bands, because a reader who
+   has already picked a band has stopped asking. */
+.step-cta {
+  font-size: var(--step--1); color: var(--text-2); margin: 0 0 var(--space-2);
+}
+
+/* ---------- a sitting, at the size of a day ----------
+   Six lengths in a row read as six equal chips, which is exactly what half an
+   hour is not: it is about 3% of a waking day. The strip says so in the one
+   way copy cannot — sixteen hour-blocks with the sitting filled in. The fill
+   keeps a minimum width so that 10 minutes is a visible sliver rather than
+   nothing at all; it is drawn to scale above that. */
+.daybar { margin: 0 0 var(--space-3); }
+.daybar-track {
+  height: 14px; border-radius: var(--r-sm); overflow: hidden;
+  background: var(--surface-2); border: 1px solid var(--border);
+  background-image: repeating-linear-gradient(to right,
+    transparent 0, transparent calc(100% / 16 - 1px),
+    var(--border) calc(100% / 16 - 1px), var(--border) calc(100% / 16));
+}
+.daybar-track i {
+  display: block; height: 100%; min-width: 3px; background: var(--accent);
+  transition: width var(--t-view);
+}
+.daybar .cal-note { margin-top: var(--space-1); }
+
+/* The typed length, revealed by the last book pick rather than always present:
+   a number field beside four books asks the reader to answer twice. */
+.own { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;
+  border-top: 1px solid var(--border); margin-top: var(--space-1); padding-top: var(--space-3); }
+.own label { font-size: var(--step--1); color: var(--text-muted); }
+.stepper { display: flex; align-items: stretch; }
+.stepper button {
+  font: inherit; width: 2.4em; cursor: pointer; color: var(--text);
+  background: var(--surface-2); border: 1px solid var(--border);
+  transition: background var(--t-hover);
+}
+.stepper button:first-child { border-radius: var(--r) 0 0 var(--r); }
+.stepper button:last-child { border-radius: 0 var(--r) var(--r) 0; }
+.stepper button:hover { background: var(--border); }
+.stepper input {
+  font: inherit; font-family: var(--font-mono); width: 5.5em; text-align: center;
+  color: var(--text); background: var(--bg);
+  border: 1px solid var(--border); border-inline: 0; padding: 0.45em 0;
+  font-variant-numeric: tabular-nums;
+}
+/* The spinners are the browser's own arrows, a second stepper beside ours. */
+.stepper input::-webkit-outer-spin-button,
+.stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper input { -moz-appearance: textfield; appearance: textfield; }
+
+/* ---------- the answer, as days ----------
+   One square a day, seven to a row, so a figure becomes a shape: eleven days
+   reads as a week and a half without anyone counting. The last square is the
+   day the book ends and carries the date beside the grid. */
+.cal { margin-top: var(--space-3); }
+.cal-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 4px; max-width: 21rem;
+}
+.cal-grid i {
+  display: block; aspect-ratio: 1; border-radius: var(--r-sm);
+  background: var(--accent-2); border: 1px solid rgba(0,0,0,0.35);
+}
+/* The closing day, and the part of a day the book actually ends in. Opacity
+   rather than another colour: it is the same day, partly spent. */
+.cal-grid i.last { background: var(--accent); }
+.cal-grid i.part { opacity: 0.45; }
+.cal-note { font-size: var(--step--1); color: var(--text-muted); margin: var(--space-2) 0 0; }
+.cal-note strong { color: var(--text); font-weight: 600; }
+
+/* What the card asks for once it has answered. Inside the answer card, not a
+   section of its own: the reader has the number in front of them and the ask is
+   about that number, so sending them down the page to find it would lose the
+   moment. Separated by a rule rather than a background, because a second filled
+   panel inside a filled card reads as an advert pasted onto the result. */
+.answer-cta {
+  border-top: 1px solid var(--border);
+  margin-top: var(--space-3); padding-top: var(--space-3);
+}
+.answer-cta p { color: var(--text-2); font-size: var(--step--1); margin-bottom: var(--space-2); max-width: var(--measure); }
+
+/* The three questions inside the one card. Smaller than a section heading,
+   because the card is the section: these number the steps, they do not open
+   new ones. The first loses its top margin, the card's padding being enough. */
+.h-step {
+  font-size: var(--step-0); color: var(--text-muted); font-weight: 600;
+  margin: var(--space-4) 0 var(--space-2); letter-spacing: 0.01em;
+}
+.calc > .h-step:first-child { margin-top: 0; }

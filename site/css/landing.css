@@ -2,7 +2,7 @@
    Layout only — every colour, radius and timing is a token from §15.
    Imports the shared chrome so the nav and footer match the other pages. */
 
-@import url("site.css?v=20261216");
+@import url("site.css?v=20261217b");
 
 /* ---------- hero ---------- */
 .hero { padding-block: clamp(3.5rem, 8vw, 7rem) clamp(3rem, 6vw, 5rem); overflow: hidden; }
