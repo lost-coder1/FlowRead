@@ -598,6 +598,17 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
 .cal-note { font-size: var(--step--1); color: var(--text-muted); margin: var(--space-2) 0 0; }
 .cal-note strong { color: var(--text); font-weight: 600; }
 
+/* What the card asks for once it has answered. Inside the answer card, not a
+   section of its own: the reader has the number in front of them and the ask is
+   about that number, so sending them down the page to find it would lose the
+   moment. Separated by a rule rather than a background, because a second filled
+   panel inside a filled card reads as an advert pasted onto the result. */
+.answer-cta {
+  border-top: 1px solid var(--border);
+  margin-top: var(--space-3); padding-top: var(--space-3);
+}
+.answer-cta p { color: var(--text-2); font-size: var(--step--1); margin-bottom: var(--space-2); max-width: var(--measure); }
+
 /* The three questions inside the one card. Smaller than a section heading,
    because the card is the section: these number the steps, they do not open
    new ones. The first loses its top margin, the card's padding being enough. */

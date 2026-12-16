@@ -66,8 +66,9 @@ function makeDom(store) {
   }
 
   const ids = ['books', 'paces', 'sittings', 'own', 'own-sub', 'own-words',
-               'pages', 'pages-up', 'pages-down', 'pace-note', 'hours',
-               'hours-label', 'detail', 'cal', 'cal-note', 'formula'];
+               'pages', 'pages-up', 'pages-down', 'pace-note', 'days',
+               'days-label', 'detail', 'cal', 'cal-note', 'formula',
+               'cta-line', 'cta-read'];
   ids.forEach(function (i) { node(i); });
   nodes['pages'].value = '300';
   nodes['pages']._attrs = { min: '1', max: '20000' };
@@ -76,8 +77,8 @@ function makeDom(store) {
   // set the page ships and asserts below that it did not drift from it.
   const src = fs.readFileSync(PAGE, 'utf8');
   const books = [];
-  src.replace(/<button class="pick"[^>]*data-words="(\d+)"/g, function (_, w) {
-    const b = { _attrs: { 'aria-pressed': 'false', 'data-words': w },
+  src.replace(/<button class="pick"[^>]*data-words="(\d+)" data-short="([^"]+)"/g, function (_, w, short) {
+    const b = { _attrs: { 'aria-pressed': 'false', 'data-words': w, 'data-short': short },
       setAttribute(k, v) { this._attrs[k] = String(v); },
       getAttribute(k) { return k in this._attrs ? this._attrs[k] : null; },
       hasAttribute(k) { return k in this._attrs; },
@@ -137,7 +138,11 @@ const raw = fs.readFileSync(PAGE, 'utf8');
 eq('three measured books in the markup', (raw.match(/data-words="/g) || []).length, 3);
 eq('one "book of my own" pick', (raw.match(/data-own="1"/g) || []).length, 1);
 eq('six sitting lengths', (raw.match(/data-mins="/g) || []).length, 6);
-ok('the stylesheet is the bumped stamp', raw.includes('site.css?v=20261216c'));
+eq('every measured book carries the short name the CTA uses',
+   (raw.match(/data-short="/g) || []).length, 3);
+ok('and the page falls back rather than printing a missing one',
+   raw.includes("getAttribute('data-short') || 'this book'"));
+ok('the stylesheet is the bumped stamp', raw.includes('site.css?v=20261216d'));
 ok('275 words a page is stated in the copy, not only in the code',
    raw.includes('275 words a page'));
 // The site's own [hidden] defect, which a diff cannot show: a class rule setting
@@ -165,10 +170,20 @@ Object.keys(expect).forEach(function (f) {
 
 console.log('\ndefaults');
 let d = run(null);
-eq('hero matches Alice at 238 wpm', d.nodes['hours'].textContent, '1 h 51 min');
-ok('detail names words, pages, pace and sitting',
-   /26,525 words · ≈ 96 pages · 238 wpm · 30 min a day/.test(d.nodes['detail'].textContent),
+// THE HEADLINE IS DAYS. Hours do not move when the sitting length changes, so a
+// page led by hours made the third question look broken; this asserts that every
+// one of the three questions moves the figure at the top.
+eq('the hero is days, not hours', d.nodes['days'].textContent, '4');
+eq('and it names the sitting it assumes', d.nodes['days-label'].textContent, 'days at 30 min a day');
+ok('the hours survive, demoted to the detail line',
+   /1 h 51 min of reading in all · 26,525 words · ≈ 96 pages · 238 wpm/.test(d.nodes['detail'].textContent),
    d.nodes['detail'].textContent);
+ok('the CTA names the figure the reader just produced',
+   d.nodes['cta-line'].textContent.includes('30 min a day for 4 days'),
+   d.nodes['cta-line'].textContent);
+ok('and offers the picked book, which /read actually serves',
+   d.nodes['cta-read'].textContent === 'Start Alice now, free',
+   d.nodes['cta-read'].textContent);
 ok('the formula shows the division, not just the answer',
    d.nodes['formula'].textContent.includes('26,525 words ÷ 238 words/min'),
    d.nodes['formula'].textContent);
@@ -218,15 +233,21 @@ ok('storage that throws does not break the page', (function () {
 console.log('\npicking a different book and a different sitting');
 d = run(null);
 d.nodes['books'].click(d.books[2]);           // Sherlock
-eq('Sherlock at 238 wpm over 30 min', d.nodes['hours'].textContent, '7 h 19 min');
+eq('Sherlock at 238 wpm over 30 min is 15 days', d.nodes['days'].textContent, '15');
+ok('the hours are still right underneath',
+   d.nodes['detail'].textContent.indexOf('7 h 19 min') === 0, d.nodes['detail'].textContent);
+eq('the CTA follows the book', d.nodes['cta-read'].textContent, 'Start Sherlock Holmes now, free');
 eq('its pick is now the pressed one', d.books[2].getAttribute('aria-pressed'), 'true');
 eq('Alice is no longer pressed', d.books[0].getAttribute('aria-pressed'), 'false');
 eq('the own-pages field stays hidden', d.nodes['own'].hidden, true);
 d.nodes['sittings'].click(d.sittings[0]);     // 10 min
-ok('a shorter sitting stretches the days, not the hours',
-   d.nodes['hours'].textContent === '7 h 19 min' &&
-   d.nodes['cal-note'].textContent.includes('44 days'),
-   d.nodes['cal-note'].textContent);
+// The defect this change fixes: before it, this click moved nothing visible at
+// the top of the card.
+ok('a shorter sitting MOVES THE HERO, and leaves the hours alone',
+   d.nodes['days'].textContent === '44' &&
+   d.nodes['days-label'].textContent === 'days at 10 min a day' &&
+   d.nodes['detail'].textContent.indexOf('7 h 19 min') === 0,
+   d.nodes['days'].textContent + ' / ' + d.nodes['days-label'].textContent);
 
 console.log('\nover a quarter, the grid says it is a sampler');
 d = run(null);
@@ -260,8 +281,10 @@ eq('and so is a number past the ceiling', d.nodes['pages'].value, 20000);
 d.nodes['pages'].value = '';
 d.nodes['pages']._on.blur();
 eq('an emptied field becomes one page, never NaN', d.nodes['pages'].value, 1);
-ok('the hero is a real figure after it', /min|h /.test(d.nodes['hours'].textContent),
-   d.nodes['hours'].textContent);
+ok('the hero is a real figure after it', /^[0-9,]+$/.test(d.nodes['days'].textContent),
+   d.nodes['days'].textContent);
+eq('and the CTA switches to the reader\'s own book',
+   d.nodes['cta-read'].textContent, 'Open your own book in the browser');
 
 console.log('\nthe finishing date');
 d = run(null);

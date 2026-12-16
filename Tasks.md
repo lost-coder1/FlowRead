@@ -837,7 +837,7 @@ killed `buildPaces()` and with it every pick on the page — a privacy setting t
 calculator into a dead card, which is §1.5's failure arriving through the feature that exists to
 respect privacy. The check failed against the old code and passes against the new.
 
-**`tests/tools/run.js` — 52 checks, plain node, no browser.** Same discipline as
+**`tests/tools/run.js` — 60 checks, plain node, no browser.** Same discipline as
 `tests/download/run.js`: it reads the shipped page, pulls the IIFE out **in memory**, and runs it
 against a DOM stub, asserting every anchor so a renamed id or a moved file fails loudly. Three
 things in here cannot be checked by clicking: the day count is a ceiling over a division and is
@@ -851,6 +851,27 @@ reason that was not in the page, which is its own kind of false negative.
 **Also carried:** `/tools/` goes to `grid-3`, and its "Two small calculators" lede and meta
 description become "Three" — a count in copy is a §1.5 liability the moment a third thing ships.
 The sitemap gains the new tool **and `/read/`, which had been missing since 17.8**.
+
+**The headline is DAYS, not hours (owner, 2026-12-16) — and the old version was a real design
+error, not a preference.** Hours are a property of the *book*: they do not move when the reader
+changes how long a sitting is, so question 3 appeared to do nothing and the control read as broken.
+Days is the one figure all three questions move, and it is the figure anybody acts on — *"eleven
+days"* is a decision, *"five hours"* is a fact. The hours are kept and demoted to the line beneath,
+because they are still the honest total and the formula needs them. Verified live: 10 min → 12
+days, 90 min → 2 days, Unhurried → 6, Very quick → 3, Sherlock → 15. The ids were renamed with it
+(`hours` → `days`), since an id that names the wrong quantity is how the next person reintroduces
+this.
+
+**A call to action now sits inside the answer card** (owner). Not a section further down: the
+reader has the number in front of them and the ask is about that number. It names the figure they
+just produced — *"30 min a day for 4 days is the hard part, not the arithmetic"* — which is also
+exactly FlowRead's pitch, so the CTA is the product's argument rather than a banner. **The second
+button is a real offer, and that is what makes it honest: three of the four picks are the books
+`/read` actually serves**, the same files these word counts were measured from, so *"Start Alice
+now, free"* is true this second with nothing to install. **Play stays primary** — `/read` is a
+funnel to the store and may never outrank it (17.21), and §21 makes downloads the point.
+A missing `data-short` falls back to *"this book"* rather than printing `Start null now, free`,
+which the harness caught before deploy (§1.5).
 
 **✅ Deployed and browser-verified 2026-12-16.** `useflowread.com/tools/how-long-is-this-book/`
 is live; ten files byte-verified against the hosted copies after a cache purge (§21). Uploaded with

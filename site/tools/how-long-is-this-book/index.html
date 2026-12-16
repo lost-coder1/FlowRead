@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How long is this book? — FlowRead</title>
-<meta name="description" content="How many hours a book takes at your reading speed, and the day you would finish it. Three real books measured from the files themselves, or type your own page count.">
+<meta name="description" content="How many days a book takes at your reading speed and your daily reading time, and the date you would finish. Three real books measured from the files themselves, or type your own page count.">
 <link rel="canonical" href="https://useflowread.com/tools/how-long-is-this-book/">
 <meta property="og:title" content="How long is this book?">
-<meta property="og:description" content="Pick a book, pick your pace, pick how long you read in a sitting — and see the hours and the finishing date, with the arithmetic shown.">
+<meta property="og:description" content="Pick a book, pick your pace, pick how long you read in a sitting — and see the days and the finishing date, with the arithmetic shown.">
 <meta name="theme-color" content="#0d0d0d">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/assets/img/icon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
 <script>document.documentElement.className += ' js';</script>
-<link rel="stylesheet" href="/css/site.css?v=20261216c">
+<link rel="stylesheet" href="/css/site.css?v=20261216d">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -44,24 +44,24 @@
     <div class="page-head">
       <p class="eyebrow">Tool</p>
       <h1>How long is this book?</h1>
-      <p class="lede">In hours, at the speed you actually read, and on the day you would
-        finish it. Pick the three things below — nothing here is guessed for you.</p>
+      <p class="lede">How many days it takes <em>you</em> — at the speed you actually read, in
+        the time you actually have. Pick the three things below; nothing here is guessed for you.</p>
     </div>
 
     <div class="calc">
       <h2 class="h-step">1 · Which book?</h2>
       <div class="picks" id="books" role="group" aria-label="Which book">
-        <button class="pick" type="button" aria-pressed="true" data-words="26525">
+        <button class="pick" type="button" aria-pressed="true" data-words="26525" data-short="Alice">
           <span class="pick-name">Alice’s Adventures in Wonderland</span>
           <span class="pick-by">Lewis Carroll</span>
           <span class="pick-sub">26,525 words</span>
         </button>
-        <button class="pick" type="button" aria-pressed="false" data-words="71957">
+        <button class="pick" type="button" aria-pressed="false" data-words="71957" data-short="Meditations">
           <span class="pick-name">Meditations</span>
           <span class="pick-by">Marcus Aurelius</span>
           <span class="pick-sub">71,957 words</span>
         </button>
-        <button class="pick" type="button" aria-pressed="false" data-words="104506">
+        <button class="pick" type="button" aria-pressed="false" data-words="104506" data-short="Sherlock Holmes">
           <span class="pick-name">The Adventures of Sherlock Holmes</span>
           <span class="pick-by">Arthur Conan Doyle</span>
           <span class="pick-sub">104,506 words</span>
@@ -103,13 +103,21 @@
 
     <div class="answer" aria-live="polite">
       <p class="answer-figure">
-        <span class="big" id="hours">1 h 51 min</span>
-        <span class="unit" id="hours-label">of reading, end to end</span>
+        <span class="big" id="days">4</span>
+        <span class="unit" id="days-label">days at 30 minutes a day</span>
       </p>
       <p class="detail" id="detail"></p>
       <div class="cal">
         <div class="cal-grid" id="cal" role="img" aria-labelledby="cal-note"></div>
         <p class="cal-note" id="cal-note"></p>
+      </div>
+
+      <div class="answer-cta">
+        <p id="cta-line"></p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.flowread.app"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.2 17.3 12 4 21.8z"/></svg>Get it on Google Play</a>
+          <a class="btn" id="cta-read" href="/read/">Read it in your browser</a>
+        </div>
       </div>
     </div>
   </div>
@@ -247,15 +255,17 @@
     up: document.getElementById('pages-up'),
     down: document.getElementById('pages-down'),
     paceNote: document.getElementById('pace-note'),
-    hours: document.getElementById('hours'),
-    hoursLabel: document.getElementById('hours-label'),
+    days: document.getElementById('days'),
+    daysLabel: document.getElementById('days-label'),
     detail: document.getElementById('detail'),
+    ctaLine: document.getElementById('cta-line'),
+    ctaRead: document.getElementById('cta-read'),
     cal: document.getElementById('cal'),
     calNote: document.getElementById('cal-note'),
     formula: document.getElementById('formula')
   };
 
-  var state = { words: 26525, own: false, wpm: AVG_WPM, mins: 30 };
+  var state = { words: 26525, own: false, wpm: AVG_WPM, mins: 30, title: 'Alice' };
 
   function hrs(mins) {
     var m = Math.round(mins);
@@ -346,17 +356,46 @@
        is spent to the last minute is not drawn as a part day. */
     var partial = (totalMins % state.mins) !== 0 && days > 1;
 
-    el.hours.textContent = hrs(totalMins);
-    el.hoursLabel.textContent = 'of reading, end to end';
-    el.detail.textContent = nf.format(words) + ' words · ' +
+    /* THE HEADLINE IS DAYS, NOT HOURS (owner, 2026-12-16). Hours are a property
+       of the book: they do not move when the reader changes how long a sitting
+       is, so the third question appeared to do nothing and the control read as
+       broken. Days is the figure all three questions move, and it is the one
+       anybody acts on — "eleven days" is a decision, "five hours" is a fact.
+       The hours are kept, demoted to the line below, because they are still the
+       honest total and the formula needs them. */
+    el.days.textContent = nf.format(days);
+    el.daysLabel.textContent = (days === 1 ? 'day' : 'days') + ' at ' +
+      hrs(state.mins) + ' a day';
+    el.detail.textContent = hrs(totalMins) + ' of reading in all · ' +
+      nf.format(words) + ' words · ' +
       (state.own ? nf.format(+el.pages.value) + ' pages' : '≈ ' + nf.format(pages) + ' pages') +
-      ' · ' + state.wpm + ' wpm · ' + state.mins + ' min a day';
+      ' · ' + state.wpm + ' wpm';
+
+    drawCta(days);
 
     el.formula.textContent = nf.format(words) + ' words ÷ ' + state.wpm + ' words/min = ' +
       hrs(totalMins) + ' ÷ ' + state.mins + ' min a sitting = ' + nf.format(days) +
       (days === 1 ? ' day' : ' days');
 
     drawCal(days, partial);
+  }
+
+  /* What the page asks for once it has answered. Two things make this honest
+     rather than an advert: the sentence names the number the reader just
+     produced, and the second button is a real offer, because THREE OF THE FOUR
+     PICKS ARE THE BOOKS /read ACTUALLY SERVES — the same files these word
+     counts were measured from. So "start it now" is true this second, free, in
+     this browser, with nothing to install.
+     The Play button stays primary: /read is a funnel to the store and may never
+     outrank it (17.21), and §21 makes downloads the point of the site. */
+  function drawCta(days) {
+    el.ctaLine.textContent = days === 1
+      ? 'One sitting is the easy part. The hard part is the next book, and the one after that — which is the part FlowRead is for.'
+      : hrs(state.mins) + ' a day for ' + nf.format(days) + ' days is the hard part, not the arithmetic. ' +
+        'FlowRead offers you those minutes inside the app that usually takes your evening, and lets you carry on with one tap.';
+    el.ctaRead.textContent = state.own
+      ? 'Open your own book in the browser'
+      : 'Start ' + state.title + ' now, free';
   }
 
   function setOwnWords() {
@@ -373,7 +412,16 @@
     state.own = btn.hasAttribute('data-own');
     el.own.hidden = !state.own;
     if (state.own) { setOwnWords(); el.pages.focus(); }
-    else state.words = +btn.getAttribute('data-words');
+    else {
+      state.words = +btn.getAttribute('data-words');
+      /* The short name, not the full title: "Start The Adventures of Sherlock
+         Holmes now, free" wraps a button onto three lines on a phone. */
+      /* Falls back rather than printing the attribute's absence. The harness
+         caught this as "Start null now, free" — a confident wrong string is
+         still a confident wrong answer (§1.5), and it would read as a bug in
+         the offer rather than in the markup. */
+      state.title = btn.getAttribute('data-short') || 'this book';
+    }
     render();
   });
 
@@ -414,6 +462,6 @@
   render();
 })();
 </script>
-<script src="/js/site.js?v=20261216c" defer></script>
+<script src="/js/site.js?v=20261216d" defer></script>
 </body>
 </html>
