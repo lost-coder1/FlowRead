@@ -206,13 +206,207 @@ def build_index():
                   "<title>FlowRead — read your own PDF or EPUB in the browser</title>",
                   html, count=1, flags=re.S)
 
-    # No web-only stylesheet, deliberately. §28.5 wants a §15 or §4.1 change to
-    # be "the same file on both" with nothing to port, so styling for a surface
-    # that only renders on the web -- .upload-web-note -- still belongs in
-    # css/components.css beside everything else. An empty web.css here looked
-    # load-bearing and was not.
+    # No web-only stylesheet for the READER, deliberately. §28.5 wants a §15 or
+    # §4.1 change to be "the same file on both" with nothing to port, so styling
+    # for a surface that only renders on the web -- .upload-web-note -- still
+    # belongs in css/components.css beside everything else. An empty web.css
+    # here looked load-bearing and was not.
+    #
+    # site-chrome.css is not an exception to that: it styles the site's header,
+    # which is not part of the reader at all and never renders in the app.
+
+    chrome_css = '  <link rel="stylesheet" href="site-chrome.css">\n'
+    if "</head>" not in html:
+        fail("www/index.html has no </head> to put the chrome stylesheet before")
+    # Last in the head on purpose: it has to outrank base.css's `.view { inset: 0 }`
+    # to make room for the bar, and two rules of equal specificity are settled by
+    # order.
+    html = html.replace("</head>", chrome_css + "</head>", 1)
+
+    body_tag = "<body>"
+    if body_tag not in html:
+        fail("www/index.html has no <body> to put the site header after")
+    html = html.replace(body_tag, body_tag + "\n" + site_chrome_markup(), 1)
 
     return html, kept
+
+
+# ── the site's own header ───────────────────────────────────────────────────
+# §28.4 makes /read a page of useflowread.com, and until now it was the only one
+# with no way off it: a visitor arriving from a search had the reader and
+# nothing else -- no mark, no nav, no route back to the landing page. The site
+# already learned this lesson once, and site.css says so in a comment above the
+# header rules: the tool pages used to carry a different bar from the landing
+# page's, so "arriving on a tool page from a search looked like a different
+# site." /read was simply left out of that fix.
+#
+# THE HEADER IS LIFTED FROM site/index.html, NEVER RETYPED HERE, for the reason
+# the whole of this script exists: a hand-copy of the bar would drift from the
+# real one and the drift would be invisible until someone compared two pages.
+# The markup, the stylesheet rules and the burger script all come from the
+# files the rest of the site uses.
+#
+# WHY THE CSS IS EXTRACTED AND SCOPED RATHER THAN LINKED. site.css also styles
+# body, headings, .btn and .wrap -- generic selectors that would restyle the
+# whole app the moment the file loaded. So the chrome rules are pulled out and
+# every selector is prefixed with `.fr-chrome`, the wrapper around the injected
+# markup. Nothing the app renders is ever inside it, which makes a collision
+# impossible rather than unlikely.
+
+CHROME_CLASSES = (
+    "site-head|bar|wrap|brand|brand-mark|wm|nav|nav-list|nav-burger|nav-cta"
+    "|btn|btn-primary"
+)
+CHROME_SEL = re.compile(r"\.(?:%s)(?![\w-])" % CHROME_CLASSES)
+# A selector whose first compound is an ancestor of the wrapper rather than part
+# of it -- `.js .nav-burger` is keyed off <html>. The prefix goes AFTER it.
+OUTER_FIRST = re.compile(r"^(html|body|:root|\.js)((?:[.:#\[][^\s>+~,]*)*)\s+(.+)$")
+
+
+def _scope(selector_list):
+    out = []
+    for sel in selector_list.split(","):
+        sel = sel.strip()
+        if not sel:
+            continue
+        m = OUTER_FIRST.match(sel)
+        if m:
+            out.append("%s%s .fr-chrome %s" % (m.group(1), m.group(2), m.group(3)))
+        else:
+            out.append(".fr-chrome " + sel)
+    return ", ".join(out)
+
+
+def _rules(css):
+    """Yield (selector, body) pairs, descending into @media. Good enough for a
+       hand-written stylesheet; it is not a CSS parser and does not pretend to
+       be. A construct it cannot read shows up as a missing rule, which the
+       assertion at the end of build_site_chrome() catches."""
+    i, n = 0, len(css)
+    while i < n:
+        brace = css.find("{", i)
+        if brace == -1:
+            return
+        head = css[i:brace].strip()
+        depth, j = 1, brace + 1
+        while j < n and depth:
+            if css[j] == "{":
+                depth += 1
+            elif css[j] == "}":
+                depth -= 1
+            j += 1
+        body = css[brace + 1:j - 1]
+        if head.startswith("@media") or head.startswith("@supports"):
+            for sel, inner, nested in _rules(body):
+                yield sel, inner, head if nested is None else head + " and " + nested
+        elif head and not head.startswith("@"):
+            yield head, body, None
+        i = j
+
+
+def build_site_chrome():
+    site = os.path.join(ROOT, "site")
+    css = _strip_comments(read(os.path.join(site, "css", "site.css")))
+    tokens = _strip_comments(read(os.path.join(site, "flowread-tokens.css")))
+
+    # The tokens the bar's rules reach for -- --step--1, --space-3, --wrap, --r
+    # -- are the site's, not the app's, and the two name different things. They
+    # are declared ON the wrapper rather than :root so they cannot reach a
+    # single app element (§15 is satisfied either way: the palette in both
+    # files is the same palette, declared once in flowread-tokens.css).
+    root = re.search(r":root\s*\{(.*?)\}", tokens, re.S)
+    if not root:
+        fail("site/flowread-tokens.css has no :root block to take tokens from")
+
+    kept = []
+    for sel, body, media in _rules(css):
+        if not CHROME_SEL.search(sel):
+            continue
+        if "site-foot" in sel and not CHROME_SEL.search(sel.replace("site-foot", "")):
+            continue
+        kept.append((_scope(sel), body.strip(), media))
+
+    if len(kept) < 10 or not any(".site-head" in k[0] for k in kept):
+        # The header was restyled or renamed and this extraction went stale. A
+        # bar that silently loses its styling is exactly the §1.5 failure the
+        # rest of this script exists to make loud.
+        fail("extracted only %d chrome rules from site/css/site.css — stale?" % len(kept))
+
+    out = ["/* Generated by scripts/build-web-reader.py — do not edit.",
+           "   The site header, lifted from site/css/site.css and scoped to .fr-chrome",
+           "   so it cannot reach anything the app renders. See that file for the",
+           "   header's own reasoning; this one only moves it. */",
+           "", ".fr-chrome {%s}" % root.group(1).rstrip(), ""]
+    media_open = None
+    for sel, body, media in kept:
+        if media != media_open:
+            if media_open:
+                out.append("}")
+            if media:
+                out.append("%s {" % media)
+            media_open = media
+        out.append("%s { %s }" % (sel, " ".join(body.split())))
+    if media_open:
+        out.append("}")
+
+    out.append("""
+/* ── how the bar and the app share one viewport ──────────────────────────── */
+/* The app owns the whole viewport: html and body are height:100% with overflow
+   hidden, and every .view is position:fixed inset:0. So the bar cannot be laid
+   out above the app — it is fixed over the top and the views start below it.
+   The height is measured rather than assumed, because .site-head .bar wraps on
+   a narrow screen and a hardcoded number would leave a gap or a 1px overlap. */
+.fr-chrome .site-head { position: fixed; top: 0; left: 0; right: 0; z-index: 50; }
+.view { top: var(--fr-chrome-h, 57px); }
+
+/* Reading is the one thing the bar may not take room from: 57px off a phone's
+   reading area, permanently, to show a nav nobody is looking at mid-chapter.
+   The reader has its own chrome and its own way back. :has() is doing the
+   work of a listener here, so there is no second source of truth about which
+   view is open; where it is unsupported the bar simply stays, which is a
+   smaller fault than a bar that vanishes and never returns (§1.5). */
+body:has(#view-reader:not(.hidden)) .fr-chrome,
+body:has(#view-normal:not(.hidden)) .fr-chrome { display: none; }
+body:has(#view-reader:not(.hidden)) .view,
+body:has(#view-normal:not(.hidden)) .view { top: 0; }
+
+/* The app sets user-select:none on body for rapid reading; the bar is ordinary
+   page furniture and opts back in. */
+.fr-chrome { -webkit-user-select: auto; user-select: auto; }""")
+
+    write(os.path.join(OUT, "site-chrome.css"), "\n".join(out) + "\n")
+    return len(kept)
+
+
+def site_chrome_markup():
+    """The header element from site/index.html, with its same-page anchors made
+       absolute — on /read, `#how` means nothing."""
+    page = read(os.path.join(ROOT, "site", "index.html"))
+    m = re.search(r'<header class="site-head">.*?</header>', page, re.S)
+    if not m:
+        fail("site/index.html has no <header class=\"site-head\"> to lift")
+    head = re.sub(r'href="#', 'href="/#', m.group(0))
+    return (
+        '<div class="fr-chrome">\n' + head + '\n</div>\n'
+        '<script src="/js/site.js" defer></script>\n'
+        # Same-origin, never copied: /read is a page of this site and the burger
+        # behaves the same here as on /blog because it IS the same file.
+        '<script>\n'
+        '(function(){var b=document.querySelector(".fr-chrome .site-head");if(!b)return;\n'
+        # Measured only while the menu is closed: an open burger panel makes the
+        # bar several times taller, and following it would push every view down
+        # the screen and back up again as the menu opens and shuts. The panel
+        # overlays the page instead, which is what a dropdown is meant to do.
+        ' var set=function(){if (b.classList.contains("nav-open")) return;\n'
+        '   document.documentElement.style.setProperty(\n'
+        '   "--fr-chrome-h", b.offsetHeight + "px");};\n'
+        ' set();\n'
+        ' if (window.ResizeObserver) new ResizeObserver(set).observe(b);\n'
+        ' else addEventListener("resize", set);\n'
+        '})();\n'
+        '</script>\n'
+    )
+
 
 
 # ── copying ─────────────────────────────────────────────────────────────────
@@ -326,6 +520,7 @@ def main():
             fail("missing overlay file: site/read-src/" + name)
 
     manifest = build_samples()
+    chrome_rules = build_site_chrome()
     check_no_capacitor(kept)
 
     # Last, so every hash is of the bytes actually shipped.
@@ -345,6 +540,7 @@ def main():
     )
     print("built %s" % os.path.relpath(OUT, ROOT))
     print("  scripts kept    %d" % len(kept))
+    print("  chrome rules    %d (from site/css/site.css)" % chrome_rules)
     print("  scripts omitted %d" % len(OMIT_SCRIPTS))
     print("  samples         %d (%s)" % (
         len(manifest), ", ".join(m[1] for m in manifest)))
