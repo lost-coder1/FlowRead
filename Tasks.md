@@ -18,10 +18,14 @@ whole Pro/free test matrix — away from the owner's device. Reverted; `Claude.m
 
 **Still owed and unscheduled, each a small thing that is nobody's task yet:**
 - **~5 new Hindi keys from 17.8** (`upload.card.sample.*`, `settings.web.nudge.*`, `upload.web.note*`)
-  joining the **~12 EPUB strings from 1.6.0** — all unsigned (§16, where a missing key renders raw).
-- **Onboarding's closing copy says "import your own PDFs any time"** and does not name EPUB, which
-  has been free beside PDF since §28.6. It is incomplete rather than wrong, which is why it survived
-  a release.
+  joining the **~12 EPUB strings from 1.6.0**, and now `onboarding.ready.body` as well — all unsigned
+  (§16, where a missing key renders raw).
+- ~~**Onboarding's closing copy says "import your own PDFs any time"**~~ — **fixed 2026-12-16**, in
+  1.6.1 before upload. It now reads *"your own PDFs and EPUBs"*, matching `tip.import`'s phrasing,
+  with the Hindi amended the same way (`अपनी PDF या EPUB`) and PDF/EPUB kept in Roman per §16. Both
+  files stay at 824 keys and in sync. It was never *wrong*, only incomplete, which is exactly why it
+  survived a release: the welcome screen is the one place a new reader is told what they can import,
+  and EPUB had been free beside PDF since §28.6 without it being said there.
 - **`paywall.drops.subtitle` / `.feature` hardcode "Three curated books every month"** in `en.json`.
   §12 requires that figure be derived from `dropChoices.length` at render time or omitted — a
   translated number cannot be corrected without a release.
@@ -1258,7 +1262,9 @@ Also carries the `/read` sample badge overflow (17.8 row above). Both fixes are 
 no `application-debuggable`. **The permission set is byte-for-byte 1.6.0's**, so no privacy-policy
 republish and no Data safety re-file is owed (§28.3 rule 7).
 
-**Release notes:** `release-notes-1.6.1.txt`, the same five locales, longest 208 of Play's 500.
+Also carries **onboarding's closing line naming EPUB** — see the owed list at the top of this file.
+
+**Release notes:** `release-notes-1.6.1.txt`, the same five locales, longest 305 of Play's 500.
 
 **Owed:** the upload itself, and a release-build pass — everything above was checked on a debug
 build, where R8 is off (§24).

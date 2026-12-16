@@ -1,15 +1,20 @@
 <en-US>
 • Fixed: the Share button, your saved words and your highlights could appear on the home screen with nothing behind them, and a tap did nothing. They now stay out of the way until there is something to show.
+• The welcome screen now names EPUB as well — it has been free beside your own PDFs since 1.6.0.
 </en-US>
 <de-DE>
 • Behoben: Teilen-Button, gespeicherte Wörter und Markierungen konnten auf dem Startbildschirm erscheinen, ohne zu reagieren. Sie zeigen sich jetzt erst, wenn es etwas zu zeigen gibt.
+• Der Willkommensbildschirm nennt jetzt auch EPUB — seit 1.6.0 kostenlos wie eigene PDFs.
 </de-DE>
 <es-ES>
 • Corregido: el botón Compartir, tus palabras guardadas y tus subrayados podían aparecer en la pantalla de inicio sin hacer nada al tocarlos. Ahora solo aparecen cuando hay algo que mostrar.
+• La pantalla de bienvenida ya menciona EPUB: gratis junto a tus propios PDF desde la versión 1.6.0.
 </es-ES>
 <pt-BR>
 • Corrigido: o botão Compartilhar, suas palavras salvas e seus destaques podiam aparecer na tela inicial sem responder ao toque. Agora só aparecem quando há algo a mostrar.
+• A tela de boas-vindas agora menciona EPUB: grátis junto com os seus PDFs desde a versão 1.6.0.
 </pt-BR>
 <ja-JP>
 • 修正: ホーム画面で共有ボタン・保存した単語・ハイライトが、中身がないのに表示され、タップしても何も起きないことがありました。表示するものがあるときだけ現れます。
+• ようこそ画面に EPUB も表示されるようになりました。1.6.0 から自分の PDF と同じく無料です。
 </ja-JP>
