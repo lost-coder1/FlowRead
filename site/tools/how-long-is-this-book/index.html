@@ -450,7 +450,14 @@
 
   function setOwnWords() {
     var p = Math.max(1, Math.min(20000, parseInt(el.pages.value, 10) || 1));
-    state.words = p * WORDS_PER_PAGE;
+    /* ONLY while the typed length is the chosen book. The field's own blur
+       handler calls this, and leaving the field is exactly what picking one of
+       the three measured books does — so without the guard, a reader who typed
+       a page count and then chose Alice could be shown Alice's name against
+       their own book's word count, which depends on nothing more than whether
+       blur or click lands first. A figure that right depends on event order is
+       a confident wrong answer (§1.5). */
+    if (state.own) state.words = p * WORDS_PER_PAGE;
     el.ownSub.textContent = nf.format(p) + (p === 1 ? ' page' : ' pages');
     el.ownWords.textContent = '≈ ' + nf.format(state.words) + ' words';
   }

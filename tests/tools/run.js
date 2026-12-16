@@ -304,6 +304,21 @@ eq('and the CTA switches to the reader\'s own book',
 // Six lengths in a row read as six equal chips. The share of a day is what
 // makes them unequal, and it is arithmetic, so it is checked here rather than
 // typed into the markup where it would go stale.
+// The typed field's blur handler fires when the reader leaves it, and leaving
+// it is what picking one of the measured books does. Found live: the page then
+// showed Alice's name against the typed book's word count.
+console.log('\nleaving the typed field for a measured book');
+d = run(null);
+d.nodes['books'].click(d.own);
+d.nodes['pages'].value = '300';
+d.nodes['pages']._on.input();
+d.nodes['books'].click(d.books[0]);           // Alice
+d.nodes['pages']._on.blur();                  // the field losing focus, after
+ok('the book the reader picked keeps its own measured count',
+   d.nodes['detail'].textContent.indexOf('1 h 51 min of reading in all \u00b7 26,525 words') === 0,
+   d.nodes['detail'].textContent);
+eq('and the hero is the book\'s, not the typed length\'s', d.nodes['days'].textContent, '4');
+
 console.log('\na sitting against the size of a day');
 d = run(null);
 eq('ten minutes is 1% of a waking day', d.sittings[0].innerHTML,
