@@ -5109,3 +5109,14 @@ Deployed the same day: `index.html`, the tool page and the new image. Byte-ident
 two text files, decoded-identical on the image (540×1100, pixels the same), and both pages
 re-opened live afterwards with no broken image on either. **`own-books.webp` is now
 unreferenced** and was left on the server rather than deleted.
+
+**And the picture has to argue the same case as the words (owner, 2026-12-17).** The
+Page-mode still put in that frame an hour earlier showed a *highlighted passage*, while the
+copy beside it is the nudge's: a few pages at the moment you open the app, then one tap to
+carry on. A picture that makes a different claim from the sentence next to it is worse than an
+empty frame, because it is read as evidence. It is `unlock-still.webp` now — the unlock modal
+over a page of Gitanjali, *Pages in. Nicely done.* with **Open Instagram** as the one tap —
+which is that sentence, photographed. It is also not the nudge shot the same page already
+carries in the workings above, so the two sections still say different things.
+`page-still.webp` was removed from the repo; the copy uploaded earlier is orphaned on the
+server, like `own-books.webp`.
