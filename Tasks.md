@@ -8,7 +8,17 @@ decision taken. Completed work and resolved device findings live in
 **[Tasks-archive.md](Tasks-archive.md)**. The split rule: anything that would change a future
 decision stays here or in `Claude.md`; a record of an action already taken goes to the archive.
 
-**Last updated:** 2026-12-16 (later) — **17.7 and 17.8 are done, `/read` is live, and the device run
+**Last updated:** 2026-12-16 (latest) — **Tier 1 is filed and 1.6.1 is uploaded.** The owner
+cleared the whole Console critical path in one sitting: **1.6.1 / versionCode 51 uploaded**, **17.3's
+listing entered** (copy, both rebuilt screenshots, the Privacy policy URL, the accessibility
+declaration withdrawn), and **17.1's prices filed** across all four objects — app availability,
+`pro_lifetime`, and both base plans separately. **Hindi is signed off** for everything that was
+outstanding (the ~12 EPUB strings, 17.8's ~5, `onboarding.ready.body`, and the five drops strings
+that post-dated the earlier sign-off). **Two verifications remain owed on 17.1, and they are not
+paperwork** — Play rounds to its own price points, and `site/index.html` hardcodes `$69.99`,
+`$29.99` and `$4.99`, so a rounded US figure makes the landing page false (§1.5). See 17.1 below.
+
+**Previously:** 2026-12-16 — **17.7 and 17.8 are done, `/read` is live, and the device run
 that signed them off found a live defect in 1.6.0.** `[hidden]` did not hide: the home Share button,
 "Your words" and "Highlights" all rendered when the code had hidden them, and all three took taps and
 did nothing. Fixed globally in `components.css`; **1.6.1 / versionCode 51 is built and signed and
@@ -17,9 +27,11 @@ the debug build had been given a suffixed `applicationId`, which took Play Billi
 whole Pro/free test matrix — away from the owner's device. Reverted; `Claude.md` §24 now binds it.
 
 **Still owed and unscheduled, each a small thing that is nobody's task yet:**
-- **~5 new Hindi keys from 17.8** (`upload.card.sample.*`, `settings.web.nudge.*`, `upload.web.note*`)
-  joining the **~12 EPUB strings from 1.6.0**, and now `onboarding.ready.body` as well — all unsigned
-  (§16, where a missing key renders raw).
+- ~~**~5 new Hindi keys from 17.8** (`upload.card.sample.*`, `settings.web.nudge.*`,
+  `upload.web.note*`) joining the **~12 EPUB strings from 1.6.0**, and now `onboarding.ready.body`
+  as well — all unsigned~~ — **signed off 2026-12-16 (owner)**, together with the five drops strings
+  that post-dated the earlier sign-off. Signed off *provisionally, revisit on user feedback*, which
+  §16 makes a copy judgement and never a licence to let a key go missing.
 - ~~**Onboarding's closing copy says "import your own PDFs any time"**~~ — **fixed 2026-12-16**, in
   1.6.1 before upload. It now reads *"your own PDFs and EPUBs"*, matching `tip.import`'s phrasing,
   with the Hindi amended the same way (`अपनी PDF या EPUB`) and PDF/EPUB kept in Roman per §16. Both
@@ -470,9 +482,9 @@ globally, India included.
 
 | Task | What it is | Blocks on | § |
 |---|---|---|---|
-| 17.1 | Tier 1 country availability; per-country prices on `pro_lifetime` and **both base plans** (a base plan does not inherit the app's country list) | ~~17.2~~ unblocked | 28.2, 28.3 | 🟡 **filing sheet ready 2026-12-16** — numbers below; app audited and needs no change |
+| 17.1 | Tier 1 country availability; per-country prices on `pro_lifetime` and **both base plans** (a base plan does not inherit the app's country list) | ~~17.2~~ unblocked | 28.2, 28.3 | ✅ **filed 2026-12-16 (owner)** — all four objects. **Two verifications still owed**: re-read what Play actually stored per country against the table below, and diff each base plan's country list against the app's. Play rounded ₹2,999/₹999/₹149 to ₹3,000/₹1,000/₹150 on 2026-11-01, and `site/index.html` hardcodes the three US figures |
 | 17.2 | **DSA trader status** — decide the address, then declare | owner decision | 28.3 | ✅ **declared non-trader 2026-12-16** — **UK and Ireland out of Tier 1**; EEA/UK must be off every release track |
-| 17.3 | **The one global listing brought up to date** — one listing everywhere, price the only variable; screenshot art re-rendered | — | 28.3, 27 | 🟡 **in progress 2026-12-16** — copy rewritten, art and Console entry owed |
+| 17.3 | **The one global listing brought up to date** — one listing everywhere, price the only variable; screenshot art re-rendered | — | 28.3, 27 | ✅ **done 2026-12-16** — copy rewritten, both stale screenshots rebuilt, and **entered in Console by the owner** along with the Privacy policy URL and the withdrawal of the accessibility declaration |
 | 17.4 | Privacy policy: GDPR / UK-GDPR section, published and verified byte-identical against the **hosted** file | 17.3 | 28.3, 21 | **no longer a launch gate** — 17.2's non-trader decision takes the UK and the EEA out of Tier 1; owed again the day either is added |
 | 17.5 | EPUB parser + vendored `unzip.js`; DRM and fixed-layout refused **by name** | — | 28.6, 5 | ✅ **built 2026-12-14** — branch `epub-support`, device run owed |
 | 17.6 | `application/epub+zip` intents; the catalogue's third format | 17.5 | 28.6, 12 | ✅ **done 2026-12-14**, both halves device-verified |
@@ -1246,7 +1258,7 @@ stray page numbers in the reading text, running heads gone, and the chapter list
 
 ---
 
-## Build 1.6.1 / versionCode 51 — 🟡 **built and signed 2026-12-16, not uploaded**
+## Build 1.6.1 / versionCode 51 — ✅ **uploaded 2026-12-16** (owner)
 
 `master`, after merging `web-reader` (`e0d77c1`). **It carries one correctness fix and nothing
 else**, and that fix is a §1.5 failure that shipped in every build since Phase 3 (2026-05-12,
@@ -1278,8 +1290,12 @@ Also carries **onboarding's closing line naming EPUB** — see the owed list at 
 
 **Release notes:** `release-notes-1.6.1.txt`, the same five locales, longest 305 of Play's 500.
 
-**Owed:** the upload itself, and a release-build pass — everything above was checked on a debug
-build, where R8 is off (§24).
+~~**Owed:** the upload itself~~ — **uploaded 2026-12-16 (owner)**. **Still owed: a release-build
+pass**, because everything above was checked on a debug build, where R8 is off (§24) — and **the Pro
+tier is unverified on this build** (OCR, device sync, the URL reader, DOCX/TXT import, the drops, the
+Pro library grid). The rig for that is back on the device now that the `applicationIdSuffix` is
+reverted. **Next versionCode is 52** — 51 is spent, and §21's rule is that a number is free only when
+Play says so.
 
 ### The debug build's package name — found and fixed the same day
 
@@ -1487,7 +1503,7 @@ public address, with `support@`, `privacy@` and `legal@` as aliases onto it. One
 
 ---
 
-## 17.3 — the one global listing 🟡 **copy rewritten 2026-12-16; art and the Console entry owed**
+## 17.3 — the one global listing ✅ **done 2026-12-16 — copy, art and the Console entry all in**
 
 **Decided 2026-12-16 (owner): one listing for every market, and only the price varies.** There is
 no `en-US` listing and no India listing — the English listing is the listing everywhere, `hi-IN`
@@ -1553,15 +1569,16 @@ time the UI moves, so it must be re-runnable rather than rebuilt by hand.
   **`"strip_bar": false`** for an already-cropped capture; set for `ownbooks` only, since on
   `control` the same crop correctly removes a half-cut heading.
 
-**Still owed on 17.3, and none of it is copy:**
-- **Screenshot 8 is an open question the owner should settle.** The built set has no Hindi shot at
-  all. Play allows per-locale *graphics* even where the copy is identical, and §28.3 rule 5 keeps art
-  per-locale because art is not copy. **Recommendation: localise the art** — `hi-IN` leads with a
-  Hindi shot, the other locales spend the slot on something they can read.
-- **The Privacy policy URL field** may still carry the 404 form. It must read
-  `https://lost-coder1.github.io/flowread-privacy/` — trailing slash, no filename.
-- **The accessibility declaration checklist item is withdrawn, not merely unticked**, and the
-  `specialUse` FGS declaration stands in its place (`docs/fgs-specialuse-declaration.md`).
+**Entered in Console 2026-12-16 (owner)** — the copy, both rebuilt screenshots, **the Privacy
+policy URL** (`https://lost-coder1.github.io/flowread-privacy/`, trailing slash, no filename) and
+**the withdrawal of the accessibility declaration**, with the `specialUse` FGS declaration standing
+in its place (`docs/fgs-specialuse-declaration.md`).
+
+**One thing left open deliberately, and it is art rather than copy:** the built set still has **no
+Hindi screenshot at all**. Play allows per-locale *graphics* even where the copy is identical, and
+§28.3 rule 5 keeps art per-locale precisely because art is not copy. **Recommendation stands:
+localise the art** — `hi-IN` leads with a Hindi shot, the other locales spend the slot on something
+they can read. Not a launch gate; a legibility one.
 
 **Found while mirroring the cost block, not fixed here:** `paywall.drops.subtitle` and
 `paywall.drops.feature` both hardcode *"Three curated books every month"* in `en.json`. §12 says the
@@ -1572,11 +1589,18 @@ translated one cannot be corrected without a release. **The listing was written 
 
 ---
 
-## 17.1 — Tier 1 pricing: the filing sheet 🟡 **ready to file 2026-12-16; Console work owed**
+## 17.1 — Tier 1 pricing ✅ **filed 2026-12-16 (owner); two verifications owed**
 
-**Unblocked by 17.2.** 17.3's copy and art are done, so this is the last thing between the app and
-selling abroad. **None of it is code** — the app was audited on 2026-12-16 and needs no change (see
-the bottom of this section).
+**Filed across all four objects** — app country availability on production, `pro_lifetime`, and
+**both base plans separately**, which is the failure mode this sheet exists to prevent. **None of it
+was code** — the app was audited on 2026-12-16 and needed no change (see the bottom of this section).
+
+**⚠️ Filing is not storing, and this is the live item.** Play rounds to its own price points: on
+2026-11-01 ₹2,999 / ₹999 / ₹149 came back as **₹3,000 / ₹1,000 / ₹150**. The app is safe by
+construction — `purchase.js` holds no price and renders only what Play reports — but
+**`site/index.html` hardcodes `$69.99` (line 520), `$29.99` and `$4.99` (lines 533–534)**, so a
+rounded US figure makes the landing page false the moment it is filed, on the first page a stranger
+sees. The two verifications in *After filing* below are what close this task.
 
 ### Three objects, not one — and the second trap is the expensive one
 
@@ -1617,7 +1641,7 @@ danger is that they read as a plan. Filing a GBP/EUR price is harmless; **tickin
 what makes the non-trader declaration false**, and in Play Console price and availability are the
 same screen. Same for every other EEA country, on **every** track — internal and closed included.
 
-### After filing — two verifications, because filing is not storing
+### After filing — two verifications, because filing is not storing — 🟡 **both still owed**
 
 - **Re-read what Play actually stored, per country, and compare it to the table above.** Play rounds
   to its own price points: on 2026-11-01 ₹2,999 / ₹999 / ₹149 came back as **₹3,000 / ₹1,000 / ₹150**.
@@ -1664,6 +1688,7 @@ not charge:
 
 | Date | Decision | Reasoning |
 |---|---|---|
+| 2026-12-16 | **Tier 1 shipped: 1.6.1 uploaded, the listing entered, the prices filed.** 17.1 across all four objects, 17.3 with both rebuilt screenshots, and Hindi signed off for every outstanding key. | The whole remaining critical path was Console work, and none of it was code — the app was audited on 2026-12-16 and needed no change, because `purchase.js` holds no price and renders only what Play reports. **What is deliberately left open is the half that filing cannot prove:** Play rounds to its own price points (₹2,999 → ₹3,000 on 2026-11-01), and a base plan's country list does not inherit the app's and fails silently when it is missing one. Both have to be read back rather than assumed, and `site/index.html` hardcodes the three US figures, so a rounding makes the landing page false (§1.5). |
 | 2026-12-16 | **One store listing for every market; only the price varies.** No `en-US` listing, no India listing; `hi-IN` is a language, not a market. | The English listing already serves all four Tier 1 markets (§28.1) and no new copy is owed for any of them, so a second listing would be a second place for the same facts to go stale — and §8.4's permissions change had already made the existing copy false once without anything flagging it. One listing means one place to be right, at the cost that a defect is now a defect in four markets at once, which `Claude.md` §28.3 rule 5 now states as a release gate. Prices stay per-market: §28.2's ladder is unaffected, and §28.3 rule 1's base-plan availability still has to be set per country. |
 | 2026-12-16 | **The catalogue count comes out of the listing** ("150 complete books" → "a library of complete books"). | Owner's note on the site redesign was that catalogue counts were written for India and the chosen market does not care; with one global listing that reaches the listing. It is also §12's drop-count rule applied in the one place a wrong number cannot be corrected without a resubmit — the remote catalogue only ever *adds*, so the number goes stale toward understatement, which the 2026-12-16 FAQ incident proved §1.5 also covers. Reversible: it returns as a measured number if it earns its place. |
 | 2026-09-16 | **API 36 via full Capacitor 6 → 8 upgrade**, not a hand-bump of AGP/Gradle on Capacitor 6. | compileSdk 36 needs AGP ≥8.9 + Gradle ≥8.11; Capacitor 6.2.1 ships AGP 8.2.1. The hand-bump is a smaller diff but an unsupported combination we'd own the breakage for, and it has to be redone at the next Capacitor upgrade anyway. The deadline blocks *all* releases, so we take the supported path once. |
