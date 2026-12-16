@@ -106,8 +106,9 @@ ok('the sourced weekly figure is quoted in the copy',
    raw.includes('18 hours and 36 minutes a week'));
 eq('and the default is that figure a day, on the slider\'s 5-minute step',
    Math.round((18 * 60 + 36) / 7 / 5) * 5, 160);
-ok('the drawing says it is relative, where it is drawn',
-   raw.includes('not life\n            size') || raw.includes('not life size'));
+ok('the drawings say they are relative, once, in the assumptions',
+   raw.includes('The drawn book, and the spines on the shelf, are relative.') &&
+   raw.includes('claim no millimetres'));
 
 // ---------------------------------------------------------------- defaults
 console.log('\ndefaults');

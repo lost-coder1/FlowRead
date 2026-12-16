@@ -1055,6 +1055,15 @@ questions land.
   longer moves when the only thing that changed is how those words are bound. Floored at 3px, and
   the harness asserts the invariant by comparing total width at 300 pages against 600.
 
+**A fifth, small round.** The two captions explaining the drawings came out — *"drawn at the
+thickness you chose"* under the shelf and *"drawn to scale… not life size"* under the book. The
+drawings now say it themselves, which is what a drawing is for, and **the honesty is not lost: it
+moved to one line in the assumptions**, covering the shelf spines as well as the book (§1.5 asks
+for the limit to be stated, not for it to be stated three times). And **`.answer-cta p` loses its
+`--measure` cap** — the reading measure is for prose, and one line above a button row in a
+full-width card wrapped to three ragged rows against an empty half. 990px, two rows. It is shared
+CSS, so the third tool's CTA gains the same.
+
 **`tests/tools/scroll.js` — 49 checks, plain node.** This page had shipped with none, and it has
 three figures that cannot be read off the screen: whole-days-a-year (a 24-hour denominator beside a
 16-hour one), the share, and the drawn thickness with its floor. It also pins the sourced default to

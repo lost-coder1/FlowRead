@@ -117,8 +117,6 @@
             </div>
           </div>
           <p class="gauge" id="pages-gauge"></p>
-          <p class="gauge muted-note">Thickness drawn to scale against the other lengths, not life
-            size.</p>
         </div>
       </div>
 
@@ -176,10 +174,10 @@
         <p><strong>Book length.</strong> 300 pages is ordinary for general non-fiction — about 82,500
           words at the rate above. The slider goes to 3,000 for the long Victorian novels and the
           collected editions, where one book really is a year's reading.</p>
-        <p><strong>The drawn book is relative, not life size.</strong> Its width tracks the page
-          count and nothing else. A real book's thickness depends on its paper, which is not
-          something this page could know — so the drawing compares one setting with another and
-          claims no millimetres.</p>
+        <p><strong>The drawn book, and the spines on the shelf, are relative.</strong> A spine's
+          width tracks the page count and nothing else. A real book's thickness depends on its
+          paper, which is not something this page could know — so the drawings compare one setting
+          with another and claim no millimetres.</p>
         <p><strong>Every day.</strong> The figure assumes the reading happens on all 365 days. It
           will not. Halve it for a realistic year and the trade still holds.</p>
         <p><strong>What is not claimed.</strong> Nothing here says reading faster means
@@ -479,7 +477,7 @@
       note = partial ? 'Not quite a book in the year — but the first one gets started.'
                      : 'Less than a fifth of a book a year at this setting.';
     } else {
-      note = 'One spine a finished book, drawn at the thickness you chose' +
+      note = 'One spine a finished book' +
         (partial ? ', the faded one part-read when the year ends' : '') + '.';
     }
     out.shelfNote.textContent = note;

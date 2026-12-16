@@ -724,7 +724,7 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
   border-top: 1px solid var(--border);
   margin-top: var(--space-3); padding-top: var(--space-3);
 }
-.answer-cta p { color: var(--text-2); font-size: var(--step--1); margin-bottom: var(--space-2); max-width: var(--measure); }
+.answer-cta p { color: var(--text-2); font-size: var(--step--1); margin-bottom: var(--space-2); }
 
 /* The three questions inside the one card. Smaller than a section heading,
    because the card is the section: these number the steps, they do not open
