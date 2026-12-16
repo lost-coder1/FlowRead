@@ -26,6 +26,12 @@ owes only its upload.** `web-reader` is merged to `master` (`e0d77c1`). Also cor
 the debug build had been given a suffixed `applicationId`, which took Play Billing — and so §24's
 whole Pro/free test matrix — away from the owner's device. Reverted; `Claude.md` §24 now binds it.
 
+**In flight:** **16.40 — the stalled download** is built on `download-stall-detection` and owes a
+device run (and a staged slow source, since waiting for a real Gutenberg outage is not a test plan).
+It matters more this week than it did in November: four markets just opened onto a library whose
+**127 of 150 entries point at one host**, and a new reader whose first download hangs has no reason
+to suspect Gutenberg rather than us.
+
 **Still owed and unscheduled, each a small thing that is nobody's task yet:**
 - ~~**~5 new Hindi keys from 17.8** (`upload.card.sample.*`, `settings.web.nudge.*`,
   `upload.web.note*`) joining the **~12 EPUB strings from 1.6.0**, and now `onboarding.ready.body`
@@ -2356,7 +2362,7 @@ feature is degraded, or find a third mechanism. Decide that before filing, not a
 
 ---
 
-## Task 16.40 — A stalled download is indistinguishable from a broken app — **open, owner 2026-11-30**
+## Task 16.40 — A stalled download is indistinguishable from a broken app — ✅ **built 2026-12-16, branch `download-stall-detection` — device run owed**
 
 **Found by the owner**, testing *The Brothers Karamazov* and *Frankenstein*: both sat at "0.1 MB"
 indefinitely. **Not our bug, but our silent failure.**
@@ -2373,9 +2379,54 @@ which Android blocks by default at targetSdk 36; `gutenberg.readingroo.ms` was d
 once the stream opens it reports bytes and nothing else, so a source trickling at 1.6 KB/s looks
 exactly like an app that has hung. The error taxonomy already distinguishes `network` from `server`
 (§1.5, and the reason `_fetchBook` carries `reason` at all) — it simply is not consulted after the
-first byte arrives. **Owed:** a stall timeout in `_readWithProgress` — no bytes for ~20s says the
-source is slow or unavailable and offers to cancel — plus two i18n keys. Small, contained, and it
-would have turned an evening's confusion into one honest sentence.
+first byte arrives. ~~**Owed:** a stall timeout in `_readWithProgress`~~ — **built
+2026-12-16, see below.** It turns an evening's confusion into one honest sentence.
+
+### What was built — 2026-12-16
+
+**It warns; it never aborts, and that is the decision inside this fix.** A hard timeout has to be
+short enough to catch a 1.6 KB/s trickle, and at that length it also kills a legitimately slow
+download on a weak connection — the primary market's ordinary case, and a worse wrong than a long
+wait. So after **20s with no bytes** the overlay states what is true (the book's server is slow,
+*not* your connection — the same §1.5 distinction `freebooks.error.download_server` already draws),
+leaves the download running, and offers **Stop the download**. If bytes resume the notice clears and
+the progress figure comes back, because a warning that outlives its condition is the next confident
+wrong answer.
+
+- **Not a toast**, for §26.3's reason: `showToast()` carries no action, and an offer to stop that
+  nobody can press is not one. It goes on the overlay the download already owns, as a quieter
+  sibling of 16.32's `.loading-prefix` — no accent border and **not `--error`**, since nothing has
+  failed yet.
+- **Stopping says nothing afterwards.** The error carries `cancelled` and `_handleCardTap` returns
+  before the toast: the user stopped it on purpose, from a notice that told them why, and reporting
+  that back as a failure is the app arguing with a decision it just asked for. The card returns to
+  Download, which is the whole answer.
+- **The partial bytes are dropped whole**, and `reader.cancel()` runs on every exit — otherwise a
+  stopped download keeps draining the mirror's bandwidth, which is the thing that was overloaded to
+  begin with.
+- **The subtle part is the held read promise.** A `reader.read()` cannot be withdrawn once started,
+  so when the timer wins the race the *same* pending read is awaited again next time round. Racing
+  a fresh `read()` would queue a second read on one stream and lose bytes — which presents as a
+  corrupt book, not as a bug in a timeout.
+- **No stall detection on the `arrayBuffer()` fallback**, deliberately. That path is one opaque
+  await with nothing to measure, and the old WebViews that land there are the least likely to be on
+  a fast link — but inventing a timeout around an unobservable wait is a guess, and §1.5 forbids a
+  confident guess more than it forbids a gap.
+
+**`tests/download/run.js` — 13 checks, plain node**, because a twenty-second silence from someone
+else's server cannot be staged by hand; that it could not be is what made the original evening
+confusing. It reaches a private function by transforming the source **in memory** and asserting
+every anchor, so a moved file fails loudly rather than testing nothing, and it pins `_STALL_MS` at
+20000 in the shipped file while running the logic at 40ms.
+
+**Two new keys, `freebooks.stall.body` and `freebooks.stall.stop`**, both files at 826 and in sync.
+**The Hindi is mine and post-dates the 2026-12-16 sign-off** — two lines, needs a look (§16).
+
+**It reaches `/read` too**, since the web reader is generated from `www/` and this is shared code
+(§28.5's asymmetry) — though with the samples bundled there is nothing there to stall.
+
+**Owed:** the device run, and it is worth staging rather than waiting for a real outage — point a
+catalogue entry at a deliberately throttled URL, or re-test the next time Gutenberg has a bad day.
 
 **The larger finding, which is a product decision and not a bug.** **127 of the 150 catalogue
 entries point at `gutenberg.org`** (next: `castefreeindia.com` 18, `mkgandhi.org` 3, `tipitaka.org`

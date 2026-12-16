@@ -1027,11 +1027,69 @@ var FreeBooksView = (function() {
          §12.1 should keep a DRM-protected or fixed-layout book out of the
          catalogue entirely, so this is the case that means *we* shipped a bad
          entry: "download failed" would send the reader to retry it forever. */
+      /* A cancelled download says nothing at all. The user stopped it on
+         purpose, from a notice that told them why — reporting it back to them
+         as a failure would be the app arguing with a decision it just asked
+         for (Tasks 16.40). The card returns to its Download state, which is
+         the whole answer. */
+      if (e && e.cancelled) return;
       var named = _epubRefusalMessage(e);
       showToast(named || t(e && e.reason === 'server'
         ? 'freebooks.error.download_server'
         : 'freebooks.error.download_failed', { title: book.title }));
     }
+  }
+
+  /* ── A download that has gone quiet (Tasks 16.40) ──────────────────
+     The defect this fixes is honesty, not speed. On 2026-11-30 gutenberg.org
+     returned a site-wide 503 and _fetchBook() failed over correctly, but the
+     mirror was being hammered by every other client doing the same: 65 KB in
+     40s, then 0 bytes in 25s. The fetch layer already tells `network` from
+     `server` and says so (§1.5) — it simply is not consulted once the first
+     byte has arrived, so from the reader's side a source trickling at
+     1.6 KB/s and an app that has hung are the same frozen "0.1 MB".
+
+     **It warns; it never aborts.** A hard timeout would have to be short
+     enough to catch this and would then kill a legitimately slow download on
+     a weak connection — which is the primary market's ordinary case, and a
+     worse wrong than a long wait. So the stall notice states what is true,
+     leaves the download running, and hands the user the decision. If bytes
+     resume the notice goes away and the progress figure comes back, because a
+     warning that outlives its condition is the next confident wrong answer.
+
+     Deliberately not a toast: showToast() carries no action, and an offer to
+     stop that nobody can press is not one (§26.3's reasoning for the Undo
+     bar). It goes on the overlay the download already owns. */
+  var _STALL_MS = 20000;
+
+  function _stallTimer(ms) {
+    var id = null;
+    var promise = new Promise(function(resolve) {
+      id = setTimeout(function() { resolve(_STALLED); }, ms);
+    });
+    return { promise: promise, cancel: function() { clearTimeout(id); } };
+  }
+
+  /* A sentinel rather than a flag, so the race can say which side won without
+     the reader's own {done, value} shape ever being ambiguous. */
+  var _STALLED = { stalled: true };
+
+  function _showStall(book, onCancel) {
+    var box = document.getElementById('loading-stall');
+    var msg = document.getElementById('loading-stall-message');
+    var btn = document.getElementById('loading-stall-cancel');
+    if (!box || !msg || !btn) return;
+    msg.textContent = t('freebooks.stall.body', { title: book.title });
+    btn.textContent = t('freebooks.stall.stop');
+    btn.onclick = onCancel;
+    box.classList.remove('hidden');
+  }
+
+  function _hideStall() {
+    var box = document.getElementById('loading-stall');
+    var btn = document.getElementById('loading-stall-cancel');
+    if (btn) btn.onclick = null;
+    if (box) box.classList.add('hidden');
   }
 
   /* Stream response body, updating loading message with download progress.
@@ -1041,6 +1099,12 @@ var FreeBooksView = (function() {
     var lenHeader = response.headers.get('Content-Length');
     var total = lenHeader ? parseInt(lenHeader, 10) : 0;
 
+    /* No reader means no stall detection either: arrayBuffer() is one opaque
+       await with nothing to measure. The old WebViews that land here are the
+       ones least likely to be on a fast link, which is worth knowing rather
+       than papering over — but inventing a timeout around an unobservable
+       wait would be guessing, and §1.5 forbids a confident guess more than it
+       forbids a gap. */
     if (!response.body || !response.body.getReader) {
       return await response.arrayBuffer();
     }
@@ -1049,24 +1113,76 @@ var FreeBooksView = (function() {
     var chunks = [];
     var received = 0;
     var lastUpdate = 0;
+    var stalled = false;
+    var cancelled = false;
 
-    while (true) {
-      var res = await reader.read();
-      if (res.done) break;
-      chunks.push(res.value);
-      received += res.value.length;
+    function _cancel() { cancelled = true; }
 
-      var now = Date.now();
-      if (msg && now - lastUpdate > 100) {
-        lastUpdate = now;
-        if (total > 0) {
-          var pct = Math.min(99, Math.floor((received / total) * 100));
-          msg.textContent = t('freebooks.loading.downloading_pct', { title: book.title, pct: pct });
-        } else {
-          var mb = (received / (1024 * 1024)).toFixed(1);
-          msg.textContent = t('freebooks.loading.downloading_mb', { title: book.title, mb: mb });
+    try {
+      /* `pending` is held across iterations on purpose. A read promise cannot
+         be withdrawn once started, so when the timer wins the race the same
+         read has to be awaited again next time round — racing a *fresh*
+         reader.read() against the old one would queue a second read on the
+         same stream. */
+      var pending = null;
+
+      while (true) {
+        if (!pending) pending = reader.read();
+        var timer = _stallTimer(_STALL_MS);
+        var res;
+        try {
+          res = await Promise.race([pending, timer.promise]);
+        } finally {
+          timer.cancel();
+        }
+
+        if (res === _STALLED) {
+          if (!stalled) {
+            stalled = true;
+            _showStall(book, _cancel);
+          }
+          continue;                      /* same `pending`, still in flight */
+        }
+
+        pending = null;
+
+        /* Checked after the read resolves rather than before it, because a
+           tap during a 20s silence has nothing to interrupt until then. The
+           partial bytes are dropped whole: half a book parsed as a whole one
+           is the silent failure this task exists to remove. */
+        if (cancelled) {
+          var stop = new Error('download cancelled');
+          stop.cancelled = true;
+          throw stop;
+        }
+
+        if (res.done) break;
+        chunks.push(res.value);
+        received += res.value.length;
+
+        if (stalled) {
+          stalled = false;
+          _hideStall();
+        }
+
+        var now = Date.now();
+        if (msg && now - lastUpdate > 100) {
+          lastUpdate = now;
+          if (total > 0) {
+            var pct = Math.min(99, Math.floor((received / total) * 100));
+            msg.textContent = t('freebooks.loading.downloading_pct', { title: book.title, pct: pct });
+          } else {
+            var mb = (received / (1024 * 1024)).toFixed(1);
+            msg.textContent = t('freebooks.loading.downloading_mb', { title: book.title, mb: mb });
+          }
         }
       }
+    } finally {
+      _hideStall();
+      /* Let go of the socket on every exit. Without it a cancelled download
+         keeps draining the mirror's bandwidth in the background — the thing
+         that was overloaded in the first place. */
+      if (cancelled) { try { await reader.cancel(); } catch (_) {} }
     }
 
     var buffer = new Uint8Array(received);

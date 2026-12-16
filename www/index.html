@@ -76,6 +76,15 @@
          behind the reader (Claude.md 16.32). Appears only once enough pages
          exist; an ordinary import never shows it. -->
     <button id="loading-prefix" class="loading-prefix hidden"></button>
+    <!-- A download that has gone quiet (Claude.md 1.5, Tasks 16.40). A source
+         trickling at 1.6 KB/s is indistinguishable from a hung app, so after a
+         stretch with no bytes this says so and offers a way out. It never
+         aborts on its own: a slow link is not a broken one, and killing a
+         working download would be a worse wrong than a long wait. -->
+    <div id="loading-stall" class="loading-stall hidden">
+      <p id="loading-stall-message"></p>
+      <button id="loading-stall-cancel" class="loading-stall-cancel" type="button"></button>
+    </div>
     <!-- Rotating tips for the one long wait in the app (Claude.md 22). Inert
          text: a tap here would abandon the import it is waiting on. -->
     <p id="loading-tip" class="hidden"></p>
