@@ -553,6 +553,35 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
 
 .pick-note { font-size: var(--step--1); color: var(--text-muted); margin: 0 0 var(--space-3); }
 
+/* The offer that belongs beside a question rather than in the small print:
+   nobody knows their own reading speed, and the test is two minutes away. It
+   sits under the question it answers, above the bands, because a reader who
+   has already picked a band has stopped asking. */
+.step-cta {
+  font-size: var(--step--1); color: var(--text-2);
+  max-width: var(--measure); margin: 0 0 var(--space-2);
+}
+
+/* ---------- a sitting, at the size of a day ----------
+   Six lengths in a row read as six equal chips, which is exactly what half an
+   hour is not: it is about 3% of a waking day. The strip says so in the one
+   way copy cannot — sixteen hour-blocks with the sitting filled in. The fill
+   keeps a minimum width so that 10 minutes is a visible sliver rather than
+   nothing at all; it is drawn to scale above that. */
+.daybar { margin: 0 0 var(--space-3); }
+.daybar-track {
+  height: 14px; border-radius: var(--r-sm); overflow: hidden;
+  background: var(--surface-2); border: 1px solid var(--border);
+  background-image: repeating-linear-gradient(to right,
+    transparent 0, transparent calc(100% / 16 - 1px),
+    var(--border) calc(100% / 16 - 1px), var(--border) calc(100% / 16));
+}
+.daybar-track i {
+  display: block; height: 100%; min-width: 3px; background: var(--accent);
+  transition: width var(--t-view);
+}
+.daybar .cal-note { margin-top: var(--space-1); }
+
 /* The typed length, revealed by the last book pick rather than always present:
    a number field beside four books asks the reader to answer twice. */
 .own { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap;

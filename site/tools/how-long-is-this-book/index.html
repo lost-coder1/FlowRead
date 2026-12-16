@@ -13,7 +13,7 @@
 <link rel="icon" href="/assets/img/icon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
 <script>document.documentElement.className += ' js';</script>
-<link rel="stylesheet" href="/css/site.css?v=20261216d">
+<link rel="stylesheet" href="/css/site.css?v=20261217">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -85,17 +85,24 @@
       </div>
 
       <h2 class="h-step">2 · How fast do you read?</h2>
+      <p class="step-cta">Hardly anyone knows, and a guess here moves every number below.
+        <a href="/tools/reading-speed/">Measure your words&nbsp;per&nbsp;minute</a> — two minutes
+        on a real passage, nothing to install, and this page picks the figure up on its own.</p>
       <div class="picks-row" id="paces" role="group" aria-label="Reading pace"></div>
       <p class="pick-note" id="pace-note"></p>
 
       <h2 class="h-step">3 · How long is a sitting?</h2>
-      <div class="picks-row" id="sittings" role="group" aria-label="Length of a sitting">
-        <button class="pick" type="button" aria-pressed="false" data-mins="10"><span class="pick-sub">10 min</span></button>
-        <button class="pick" type="button" aria-pressed="false" data-mins="20"><span class="pick-sub">20 min</span></button>
-        <button class="pick" type="button" aria-pressed="true"  data-mins="30"><span class="pick-sub">30 min</span></button>
-        <button class="pick" type="button" aria-pressed="false" data-mins="45"><span class="pick-sub">45 min</span></button>
-        <button class="pick" type="button" aria-pressed="false" data-mins="60"><span class="pick-sub">1 hour</span></button>
-        <button class="pick" type="button" aria-pressed="false" data-mins="90"><span class="pick-sub">1½ hours</span></button>
+      <div class="picks-row sits" id="sittings" role="group" aria-label="Length of a sitting">
+        <button class="pick" type="button" aria-pressed="false" data-mins="10" data-label="10 min"><span class="pick-sub">10 min</span></button>
+        <button class="pick" type="button" aria-pressed="false" data-mins="20" data-label="20 min"><span class="pick-sub">20 min</span></button>
+        <button class="pick" type="button" aria-pressed="true"  data-mins="30" data-label="30 min"><span class="pick-sub">30 min</span></button>
+        <button class="pick" type="button" aria-pressed="false" data-mins="45" data-label="45 min"><span class="pick-sub">45 min</span></button>
+        <button class="pick" type="button" aria-pressed="false" data-mins="60" data-label="1 hour"><span class="pick-sub">1 hour</span></button>
+        <button class="pick" type="button" aria-pressed="false" data-mins="90" data-label="1½ hours"><span class="pick-sub">1½ hours</span></button>
+      </div>
+      <div class="daybar">
+        <div class="daybar-track" aria-hidden="true"><i id="day-fill"></i></div>
+        <p class="cal-note" id="day-note"></p>
       </div>
       <p class="pick-note">One sitting a day. If you read on some days and not others, stretch the
         answer below to match — it is counted in days of reading, not days of the week.</p>
@@ -150,6 +157,10 @@
           up automatically if you have taken it. <strong>Nothing here gets better by putting the
           number higher than it is</strong> — a faster pace shortens the estimate and tells you
           nothing about how much you took in.</p>
+        <p><strong>A day is sixteen waking hours.</strong> That is what the strip under the
+          sitting lengths divides into sixteen blocks, and it is why half an hour comes out at
+          about 3%. Eight hours are assumed asleep. It is a yardstick for the size of a sitting,
+          not a claim about how your own day is spent.</p>
         <p><strong>Days are days you read.</strong> The grid counts sittings, one a day, with no
           days off. Nobody reads a book on consecutive days without missing one, so treat the date
           as the earliest honest answer rather than a plan.</p>
@@ -237,6 +248,11 @@
   /* Thirteen weeks of squares. Past a quarter the grid stops being countable
      and starts being wallpaper, so it is capped and says that it is capped. */
   var MAX_CELLS = 91;
+  /* A waking day, in minutes: sixteen hours, eight assumed asleep. It is the
+     yardstick the sitting lengths are shown against, so that half an hour reads
+     as the sliver of a day it is rather than as one of six equal chips. Named
+     on the page in the assumptions block, because it is an assumption (§1.5). */
+  var WAKING_MINS = 16 * 60;
   /* Written by /tools/reading-speed/ into this browser and read here. It never
      leaves the device, which is why the assumptions block can say so plainly. */
   var WPM_KEY = 'fr_tool_wpm';
@@ -255,6 +271,8 @@
     up: document.getElementById('pages-up'),
     down: document.getElementById('pages-down'),
     paceNote: document.getElementById('pace-note'),
+    dayFill: document.getElementById('day-fill'),
+    dayNote: document.getElementById('day-note'),
     days: document.getElementById('days'),
     daysLabel: document.getElementById('days-label'),
     detail: document.getElementById('detail'),
@@ -265,7 +283,12 @@
     formula: document.getElementById('formula')
   };
 
-  var state = { words: 26525, own: false, wpm: AVG_WPM, mins: 30, title: 'Alice' };
+  var state = { words: 26525, own: false, wpm: AVG_WPM, mins: 30, title: 'Alice',
+                sitting: '30 min' };
+
+  /* What share of a waking day a sitting is. Rounded for display only; the
+     bar uses the unrounded figure, so 10 minutes draws as the 1% it is. */
+  function dayPct(mins) { return Math.round(mins / WAKING_MINS * 100); }
 
   function hrs(mins) {
     var m = Math.round(mins);
@@ -320,7 +343,33 @@
     el.paces.innerHTML = html;
     el.paceNote.textContent = hasMine
       ? 'Carried over from the speed test in this browser. Pick another band to compare.'
-      : 'The speed test measures your own; until then, ' + AVG_WPM + ' wpm is the sourced average.';
+      : 'Until then, ' + AVG_WPM + ' wpm is the sourced average — the offer above measures yours.';
+  }
+
+  /* Each sitting carries the share of a day it costs, derived from its own
+     data-mins rather than typed into the markup: a percentage written by hand
+     is the number that goes stale when a length changes (§1.5). It is what
+     stops six equal-looking chips from reading as six equal choices — 1% and
+     9% are plainly not the same offer, where "10 min" and "1½ hours" alone
+     leave the reader to do that sum themselves. */
+  function labelSittings() {
+    var all = el.sittings.querySelectorAll('.pick');
+    for (var i = 0; i < all.length; i++) {
+      var mins = +all[i].getAttribute('data-mins');
+      all[i].innerHTML = '<span class="pick-sub">' +
+        (all[i].getAttribute('data-label') || mins + ' min') + '</span>' +
+        '<span class="pick-by">' + dayPct(mins) + '% of the day</span>';
+    }
+  }
+
+  /* The same figure, once, at the size of a day: sixteen hour-blocks with the
+     sitting filled in. The point of the strip is the proportion, which no
+     amount of copy lands as quickly — and it answers the objection the number
+     raises, since the time has to come out of the other blocks. */
+  function drawDay() {
+    el.dayFill.style.width = (state.mins / WAKING_MINS * 100) + '%';
+    el.dayNote.innerHTML = '<strong>' + state.sitting + '</strong> is about ' +
+      dayPct(state.mins) + '% of a 16-hour waking day. Each block is one hour.';
   }
 
   function drawCal(days, partial) {
@@ -377,6 +426,7 @@
       hrs(totalMins) + ' ÷ ' + state.mins + ' min a sitting = ' + nf.format(days) +
       (days === 1 ? ' day' : ' days');
 
+    drawDay();
     drawCal(days, partial);
   }
 
@@ -394,7 +444,7 @@
       : hrs(state.mins) + ' a day for ' + nf.format(days) + ' days is the hard part, not the arithmetic. ' +
         'FlowRead offers you those minutes inside the app that usually takes your evening, and lets you carry on with one tap.';
     el.ctaRead.textContent = state.own
-      ? 'Open your own book in the browser'
+      ? 'Read your own book, free'
       : 'Start ' + state.title + ' now, free';
   }
 
@@ -438,6 +488,7 @@
     if (!btn) return;
     pressed(el.sittings, btn);
     state.mins = +btn.getAttribute('data-mins');
+    state.sitting = btn.getAttribute('data-label') || hrs(state.mins);
     render();
   });
 
@@ -459,9 +510,10 @@
   });
 
   buildPaces();
+  labelSittings();
   render();
 })();
 </script>
-<script src="/js/site.js?v=20261216d" defer></script>
+<script src="/js/site.js?v=20261217" defer></script>
 </body>
 </html>

@@ -43,6 +43,10 @@ function makeDom(store) {
       id: id,
       _attrs: Object.assign({}, attrs),
       _html: '', _text: '',
+      /* The day strip is drawn by setting a width, so the stub has to hold one.
+         A real node would; asserting against it is how the proportion is
+         checked at all, since nothing about it is visible to node. */
+      style: {},
       hidden: false, value: '',
       children: [],
       /* A real node keeps these two in step: writing innerHTML changes what
@@ -68,7 +72,7 @@ function makeDom(store) {
   const ids = ['books', 'paces', 'sittings', 'own', 'own-sub', 'own-words',
                'pages', 'pages-up', 'pages-down', 'pace-note', 'days',
                'days-label', 'detail', 'cal', 'cal-note', 'formula',
-               'cta-line', 'cta-read'];
+               'cta-line', 'cta-read', 'day-fill', 'day-note'];
   ids.forEach(function (i) { node(i); });
   nodes['pages'].value = '300';
   nodes['pages']._attrs = { min: '1', max: '20000' };
@@ -94,8 +98,12 @@ function makeDom(store) {
   nodes['books'].children = books;
 
   const sittings = [];
-  src.replace(/data-mins="(\d+)"/g, function (_, m) {
-    const b = { _attrs: { 'aria-pressed': m === '30' ? 'true' : 'false', 'data-mins': m },
+  src.replace(/data-mins="(\d+)" data-label="([^"]+)"/g, function (_, m, label) {
+    const b = { _attrs: { 'aria-pressed': m === '30' ? 'true' : 'false',
+                          'data-mins': m, 'data-label': label },
+      _html: '',
+      set innerHTML(v) { this._html = String(v); },
+      get innerHTML() { return this._html; },
       setAttribute(k, v) { this._attrs[k] = String(v); },
       getAttribute(k) { return k in this._attrs ? this._attrs[k] : null; },
       hasAttribute(k) { return k in this._attrs; },
@@ -138,11 +146,18 @@ const raw = fs.readFileSync(PAGE, 'utf8');
 eq('three measured books in the markup', (raw.match(/data-words="/g) || []).length, 3);
 eq('one "book of my own" pick', (raw.match(/data-own="1"/g) || []).length, 1);
 eq('six sitting lengths', (raw.match(/data-mins="/g) || []).length, 6);
+eq('each with the label the day strip quotes back', (raw.match(/data-label="/g) || []).length, 6);
 eq('every measured book carries the short name the CTA uses',
    (raw.match(/data-short="/g) || []).length, 3);
 ok('and the page falls back rather than printing a missing one',
    raw.includes("getAttribute('data-short') || 'this book'"));
-ok('the stylesheet is the bumped stamp', raw.includes('site.css?v=20261216d'));
+ok('the stylesheet is the bumped stamp', raw.includes('site.css?v=20261217'));
+// Nobody knows their own reading speed, so the question offers the test that
+// measures it — beside the question, not only in the small print below it.
+ok('the speed test is offered where the speed is asked for',
+   /<p class="step-cta">[\s\S]*?href="\/tools\/reading-speed\/"[\s\S]*?<\/p>\s*<div class="picks-row" id="paces"/.test(raw));
+ok('and the waking day is named as the assumption it is',
+   raw.includes('A day is sixteen waking hours'));
 ok('275 words a page is stated in the copy, not only in the code',
    raw.includes('275 words a page'));
 // The site's own [hidden] defect, which a diff cannot show: a class rule setting
@@ -284,7 +299,30 @@ eq('an emptied field becomes one page, never NaN', d.nodes['pages'].value, 1);
 ok('the hero is a real figure after it', /^[0-9,]+$/.test(d.nodes['days'].textContent),
    d.nodes['days'].textContent);
 eq('and the CTA switches to the reader\'s own book',
-   d.nodes['cta-read'].textContent, 'Open your own book in the browser');
+   d.nodes['cta-read'].textContent, 'Read your own book, free');
+
+// Six lengths in a row read as six equal chips. The share of a day is what
+// makes them unequal, and it is arithmetic, so it is checked here rather than
+// typed into the markup where it would go stale.
+console.log('\na sitting against the size of a day');
+d = run(null);
+eq('ten minutes is 1% of a waking day', d.sittings[0].innerHTML,
+   '<span class="pick-sub">10 min</span><span class="pick-by">1% of the day</span>');
+eq('and an hour and a half is 9%', d.sittings[5].innerHTML,
+   '<span class="pick-sub">1½ hours</span><span class="pick-by">9% of the day</span>');
+ok('the editorial label is kept, not derived from the minutes',
+   d.sittings[4].innerHTML.includes('>1 hour<'), d.sittings[4].innerHTML);
+eq('the strip is drawn to scale, unrounded', d.nodes['day-fill'].style.width,
+   (30 / 960 * 100) + '%');
+ok('and says what it is a share of',
+   /<strong>30 min<\/strong> is about 3% of a 16-hour waking day/.test(d.nodes['day-note'].innerHTML),
+   d.nodes['day-note'].innerHTML);
+d.nodes['sittings'].click(d.sittings[5]);
+eq('picking a longer sitting moves the strip', d.nodes['day-fill'].style.width,
+   (90 / 960 * 100) + '%');
+ok('and the note follows the label, not the raw minutes',
+   d.nodes['day-note'].innerHTML.includes('<strong>1½ hours</strong> is about 9%'),
+   d.nodes['day-note'].innerHTML);
 
 console.log('\nthe finishing date');
 d = run(null);

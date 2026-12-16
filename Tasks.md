@@ -908,6 +908,38 @@ to be learned twice.
 pick; Alice 1 h 51 min / 4 days / Sat 19 Dec, Meditations 5 h 2 min / 11 days / Sat 26 Dec,
 Sherlock 7 h 19 min; the stepper steps in tens; `/tools/` serves three cards.
 
+**Three owner notes on the built page — 2026-12-17, built, not yet deployed.** All three are about
+the questions rather than the arithmetic, which is unchanged.
+
+1. **The speed test is now offered beside question 2, not only in the small print.** Hardly anyone
+   knows their own words per minute, and the figure moves every number on the page, so the one page
+   that measures it belongs where the question is asked. A `.step-cta` line sits under the heading
+   and above the bands — above, because a reader who has already picked a band has stopped asking.
+   The note beneath the bands stopped repeating the offer and now carries only the sourcing.
+2. **A sitting is shown against the size of a day.** Six lengths in a row read as six equal chips,
+   which is exactly what half an hour is not. Each pick now carries the share of a waking day it
+   costs — 1 / 2 / 3 / 5 / 6 / 9% — and a strip under the row divides a 16-hour day into sixteen
+   hour-blocks with the sitting filled in to scale. **The percentages are derived from `data-mins`,
+   never typed into the markup**, which is the same rule as the word counts: a figure written by
+   hand is the one that goes stale when a length changes (§1.5). **The 16-hour waking day is an
+   assumption, so it is named in the assumptions block** — eight hours asleep, a yardstick for the
+   size of a sitting and not a claim about anyone's day. No guilt framing: the strip states a
+   proportion and stops (§1.6).
+3. **The second CTA no longer names the browser.** *"Open your own book in the browser"* described
+   the mechanism; *"Read your own book, free"* describes the offer, and it is parallel with the
+   *"Start Alice now, free"* branch beside it.
+
+`tests/tools/run.js` grew to **70 checks**: the percentages and the strip's unrounded width, the
+editorial label (`1½ hours`, kept rather than derived from 90 minutes), the speed-test offer sitting
+above the bands, and the new CTA string. The stub gained a `style` object and `innerHTML` on the
+sitting picks, because a proportion drawn as a width is invisible to node otherwise. **Verified in a
+browser at desktop width**, and the row measured at a 358px container: two picks per row, 172px
+each, the share line on one line, and the fill an 11px sliver that is still visible.
+
+**The stamp moved to `?v=20261217` across all 15 references**, since `site.css` changed — §28.4's
+rule, and the one that has already caught its own author twice.
+
+
 ### `/tools/` kept, and given a job — 2026-12-10
 
 **The question was whether a tools index earns a page at all.** At 170 words against the
