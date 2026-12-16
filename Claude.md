@@ -1187,6 +1187,25 @@ is current.**
   R8 was checked rather than assumed: `FlowReadReviewPlugin`, `requestReview` and `getAppIcons`
   survive under their real names, since a stripped plugin would make the ask fail silently forever.
   **Carries ~12 Hindi EPUB strings that are not signed off** (§16).
+- **1.6.1 / versionCode 51 is built and signed, not uploaded** (2026-12-16, `master`). It carries
+  **one correctness fix and nothing else**, and that fix is a §1.5 failure that has been shipping
+  since Phase 3: `[hidden]` did not hide. `.btn { display: inline-flex }` outranks the user agent's
+  `[hidden] { display: none }`, so the home Share button, the "Your words" row and the "Highlights"
+  row all rendered while the code believed it had hidden them, and all three took taps and did
+  nothing — on the first screen onboarding delivers a new reader to. One global
+  `[hidden] { display: none !important }` in `components.css` fixed all three, which is why the rule
+  belongs there and not at three call sites; `.share-editor[hidden]` further down that file is the
+  same fix applied locally once before, and that near-miss is what makes the general form the right
+  one. Also carries the `/read` sample card's badge overflowing its border on a phone-width screen.
+  **Verified from the artifact, not the config:** versionCode 51, versionName 1.6.1, targetSdk 36,
+  minSdk 24, **no `application-debuggable`**, permission set byte-for-byte 1.6.0's — so no
+  privacy-policy republish and no Data safety change is owed (§28.3 rule 7). Notes in
+  `release-notes-1.6.1.txt`, longest locale 208 of Play's 500 characters.
+- **17.7 and 17.8 are done and `/read` is live** (2026-12-16) — `platform.js` seams the app from the
+  browser, and `useflowread.com/read/` is generated from `www/` at every deploy, never hand-copied
+  (§28.5). Deployed byte-verified against the hosted files after a cache purge (§21). The device run
+  that signed off 17.7 is what found the `[hidden]` defect above, which is the argument for §28.5's
+  rule that the seam commit is device-verified on its own.
 - **The listing's art is uploaded** (16.10): 8 screenshots and the 1024×500 feature graphic, built
   by `scripts/store-art/build.py`. The promo video is four cuts, English and Hindi in both
   orientations (§27).
@@ -1363,6 +1382,18 @@ short-circuits before `hasSubscription()`.
 so anything verified this way still needs a pass on a release build. Debug and release share
 `applicationId com.flowread.app` with different keys, so swapping requires an uninstall, which wipes
 the library, positions and streak. The purchase comes back; the reading history does not.
+
+**The debug build must keep the real `applicationId`, and that is this section's precondition
+rather than a build detail** (2026-12-16). `applicationIdSuffix ".debug"` was added so a test build
+could sit beside a Play install without the uninstall above — and it silently removed the half of
+the matrix this whole section exists for. A suffixed package is a *different app* to Play Billing:
+`refreshEntitlements()` finds no purchase, every gate answers free whatever the flag says, and
+"Simulate the free tier" has nothing to simulate against. **The flag can only ever withhold, so the
+Pro half has to come from a real purchase against the real package name.** Verified on the owner's
+device on 2026-12-16: at `com.flowread.app`, debug-signed, Play resolves `pro_lifetime` and
+`isDebugBuild()` is true, so both tiers are reachable on one install. The suffix survives behind
+`-PsideBySide` for the narrow case it was right for — comparing UI against a store build — and the
+cost is written beside it in `android/app/build.gradle`.
 
 ---
 

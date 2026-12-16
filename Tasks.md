@@ -8,7 +8,27 @@ decision taken. Completed work and resolved device findings live in
 **[Tasks-archive.md](Tasks-archive.md)**. The split rule: anything that would change a future
 decision stays here or in `Claude.md`; a record of an action already taken goes to the archive.
 
-**Last updated:** 2026-12-16 — **three confirmations from the owner, and one of them changes
+**Last updated:** 2026-12-16 (later) — **17.7 and 17.8 are done, `/read` is live, and the device run
+that signed them off found a live defect in 1.6.0.** `[hidden]` did not hide: the home Share button,
+"Your words" and "Highlights" all rendered when the code had hidden them, and all three took taps and
+did nothing. Fixed globally in `components.css`; **1.6.1 / versionCode 51 is built and signed and
+owes only its upload.** `web-reader` is merged to `master` (`e0d77c1`). Also corrected the same day:
+the debug build had been given a suffixed `applicationId`, which took Play Billing — and so §24's
+whole Pro/free test matrix — away from the owner's device. Reverted; `Claude.md` §24 now binds it.
+
+**Still owed and unscheduled, each a small thing that is nobody's task yet:**
+- **~5 new Hindi keys from 17.8** (`upload.card.sample.*`, `settings.web.nudge.*`, `upload.web.note*`)
+  joining the **~12 EPUB strings from 1.6.0** — all unsigned (§16, where a missing key renders raw).
+- **Onboarding's closing copy says "import your own PDFs any time"** and does not name EPUB, which
+  has been free beside PDF since §28.6. It is incomplete rather than wrong, which is why it survived
+  a release.
+- **`paywall.drops.subtitle` / `.feature` hardcode "Three curated books every month"** in `en.json`.
+  §12 requires that figure be derived from `dropChoices.length` at render time or omitted — a
+  translated number cannot be corrected without a release.
+- **Pro-tier paths are unverified on 1.6.1** — OCR, device sync, the URL reader, DOCX/TXT import,
+  the drops and the Pro library grid. The rig for it is back on the device.
+
+**Previously:** 2026-12-16 — **three confirmations from the owner, and one of them changes
 direction.** 1.6.0 / versionCode 50 **is uploaded**; FlowRead is **not** available in any EEA
 country or the UK, so 17.2's non-trader declaration is consistent with the country lists; and
 **there is one store listing for every market — only the price varies.** `Claude.md` §28.3 rule 5
@@ -443,7 +463,7 @@ globally, India included.
 | 17.4 | Privacy policy: GDPR / UK-GDPR section, published and verified byte-identical against the **hosted** file | 17.3 | 28.3, 21 | **no longer a launch gate** — 17.2's non-trader decision takes the UK and the EEA out of Tier 1; owed again the day either is added |
 | 17.5 | EPUB parser + vendored `unzip.js`; DRM and fixed-layout refused **by name** | — | 28.6, 5 | ✅ **built 2026-12-14** — branch `epub-support`, device run owed |
 | 17.6 | `application/epub+zip` intents; the catalogue's third format | 17.5 | 28.6, 12 | ✅ **done 2026-12-14**, both halves device-verified |
-| 17.7 | `platform.js` — the Capacitor/browser seam | — | 28.5 | ✅ **built 2026-12-16** — branch `web-reader`; behaviour-preserving by construction (native returns the identical plugin objects), `tests/platform/run.js` 14 checks. ✅ **device-verified 2026-12-16** (Galaxy S23 FE, Android 16): catalogue download, Filesystem write, cover cache, hardware back, Settings unchanged on native. Verified from a debug build installed BESIDE the Play copy via `applicationIdSuffix`, so no reading history was destroyed |
+| 17.7 | `platform.js` — the Capacitor/browser seam | — | 28.5 | ✅ **built 2026-12-16** — branch `web-reader`; behaviour-preserving by construction (native returns the identical plugin objects), `tests/platform/run.js` 14 checks. ✅ **device-verified 2026-12-16** (Galaxy S23 FE, Android 16): catalogue download, Filesystem write, cover cache, hardware back, Settings unchanged on native. Verified from a debug build installed BESIDE the Play copy via `applicationIdSuffix`, so no reading history was destroyed — **and that was the wrong default, reverted 2026-12-16** (see the build section below): a suffixed package is a different app to Play Billing, so it took the Pro half of §24's test matrix away. The suffix now lives behind `-PsideBySide` |
 | 17.8 | `/read` on that seam, stating plainly that the nudge is Android-only | 17.7, 17.5 | 28.5 | ✅ **built 2026-12-16** — generated from `www/` by `scripts/build-web-reader.py`; PDF, EPUB, all five engines, three sample books, no dead controls. ✅ **deployed 2026-12-16** to `useflowread.com/read/`, 53 files verified byte-identical against the hosted copy after a cache purge (§21). Device-verified the same day on a Galaxy S23 FE (Android 16). **Owner-reported 2026-12-16:** on a phone-width screen the `Sample` badge sat outside the card's right border. Measured at a 348px grid: the badge's right edge was 24–30px past the border on all three cards, including the one-word *Meditations*, because a flex item will not shrink below its longest word unless told to. Fixed in shared `components.css` (`min-width: 0` + `overflow-wrap: break-word` on the title, `flex-wrap` on the head row) and the sample cards take the 20px step `.import-card-featured` already defines (§15). Re-deployed and re-verified byte-identical; re-measured at 107px inside the border |
 | 17.9 | Domain, Cloudflare DNS, WordPress in `/blog`, `flowread-tokens.css` | — | 28.4 | ✅ **mostly done 2026-12-10** — see below; **Cloudflare deferred** |
 | 17.10 | Landing page | 17.9 | 28.4 | ✅ **redesigned and live 2026-12-10** (branch `site-landing-redesign`) |
@@ -1207,6 +1227,53 @@ created.**
 
 **Device run owed on a real scan**, and the specific thing to look at is the first ten pages: no
 stray page numbers in the reading text, running heads gone, and the chapter list still sane.
+
+---
+
+## Build 1.6.1 / versionCode 51 — 🟡 **built and signed 2026-12-16, not uploaded**
+
+`master`, after merging `web-reader` (`e0d77c1`). **It carries one correctness fix and nothing
+else**, and that fix is a §1.5 failure that shipped in every build since Phase 3 (2026-05-12,
+confirmed with `git log -L`, so it is not a regression from this phase's work).
+
+**What was wrong: `[hidden]` did not hide.** `components.css:8` sets `.btn { display: inline-flex }`,
+which outranks the user agent's `[hidden] { display: none }`. So the home Share button, the
+"Your words" row and the "Highlights" row — all three of which the code hides when there is nothing
+behind them (§26.1, §26.3) — rendered anyway, took taps, and did nothing. **On the home screen,
+which is where §9's onboarding leaves a brand-new reader**, so the users most likely to meet it are
+the ones with nothing saved yet.
+
+**Fixed once, globally:** `[hidden] { display: none !important }` ahead of `.btn`. Three dead
+controls died with one rule, which is the argument for putting it there rather than at three call
+sites — and `.share-editor[hidden]` further down the same file is this exact fix applied locally
+once before, a near-miss that shows the hole was general.
+
+**Found by the 17.7 device run**, not by a test and not by review, which is §28.5's reason for
+requiring that commit be device-verified on its own.
+
+Also carries the `/read` sample badge overflow (17.8 row above). Both fixes are in shared
+`www/css/`, so one file served the app and the web reader — §28.5's asymmetry working as written.
+
+**Verified from the artifact** (§21): versionCode 51, versionName 1.6.1, targetSdk 36, minSdk 24,
+no `application-debuggable`. **The permission set is byte-for-byte 1.6.0's**, so no privacy-policy
+republish and no Data safety re-file is owed (§28.3 rule 7).
+
+**Release notes:** `release-notes-1.6.1.txt`, the same five locales, longest 208 of Play's 500.
+
+**Owed:** the upload itself, and a release-build pass — everything above was checked on a debug
+build, where R8 is off (§24).
+
+### The debug build's package name — found and fixed the same day
+
+`applicationIdSuffix ".debug"` was added on 2026-12-16 so a test build could sit beside the Play
+install without §24's uninstall. **It silently removed half of §24's test matrix**, which the owner
+reported: a suffixed package is a different app to Play Billing, so `refreshEntitlements()` finds no
+purchase, every gate answers free regardless of the flag, and *"Simulate the free tier"* has nothing
+to simulate against — the flag can only ever withhold, so the Pro half has to come from a real
+purchase against the real package name. Reverted the same day; the suffix survives behind
+`-PsideBySide` with its cost written beside it. **Verified on the device**: `com.flowread.app`,
+`1.6.1-debug`, `AppState.isPro` true and `isDebugBuild()` true on one install. §24 now states the
+constraint so it cannot be re-introduced as a convenience.
 
 ---
 
