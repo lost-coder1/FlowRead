@@ -2423,7 +2423,18 @@ every anchor, so a moved file fails loudly rather than testing nothing, and it p
 20000 in the shipped file while running the logic at 40ms.
 
 **Two new keys, `freebooks.stall.body` and `freebooks.stall.stop`**, both files at 826 and in sync.
-**The Hindi is mine and post-dates the 2026-12-16 sign-off** — two lines, needs a look (§16).
+**Hindi signed off 2026-12-16 (owner)**, with the rest of that day's outstanding strings.
+
+**Blast radius, checked rather than assumed before merging:** `_readWithProgress` has exactly one
+caller and no other download path goes through it · the `cancelled` marker is only ever set and read
+here (`page.js`'s `_swipeState.cancelled` is an unrelated local object that is never thrown) · the
+overlay gained new ids and classes only — no existing selector, element or `showLoading`/
+`hideLoading` behaviour changed, and a `display: none` child creates no flex gap, so OCR's own
+overlay furniture is untouched · **two concurrent downloads cannot contend for the single
+`#loading-stall`**, because `#loading-overlay` is `position: fixed; inset: 0` with no
+`pointer-events` override and so swallows the tap that would start a second · and **`free-books.js`
+is one of the 19 scripts the web build omits**, so none of this code runs on `/read` (the markup and
+CSS ship there inert, which costs nothing).
 
 **It reaches `/read` too**, since the web reader is generated from `www/` and this is shared code
 (§28.5's asymmetry) — though with the samples bundled there is nothing there to stall.
