@@ -1845,6 +1845,12 @@ useflowread.com/            custom landing            — hand-built, §15 palet
   from now.
 - **Hostinger for three years is accepted** (owner), with the renewal price understood to be higher
   than the term price and DNS delegated to Cloudflare.
+- **§21's byte-identical check holds for text and cannot hold for images on this host** (measured
+  2026-12-16). The server re-encodes an uploaded PNG and stamps EXIF into it, so the hosted bytes
+  are never the bytes sent — `icon-512.png` came back 204,641 bytes against 186,831 uploaded. The
+  rule is not waived, it is **restated for binaries: verify the decoded image** — same dimensions,
+  same pixels — which is the property that actually matters and which was confirmed for all four
+  icons. A size difference alone is not evidence of a failed upload here; a pixel difference is.
 
 ### 28.5 The web reader
 

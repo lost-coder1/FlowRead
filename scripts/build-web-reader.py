@@ -215,7 +215,18 @@ def build_index():
     # site-chrome.css is not an exception to that: it styles the site's header,
     # which is not part of the reader at all and never renders in the app.
 
-    chrome_css = '  <link rel="stylesheet" href="site-chrome.css">\n'
+    # The tab icon, lifted from site/index.html for the same reason the header
+    # is: there is one set of icon links on this site and /read is not a second
+    # one. Without them this page was the only one on the domain with a blank
+    # tab -- the app's own index.html declares none, because an installed
+    # Android app has no tab to put one in.
+    icons = re.findall(
+        r'^[ \t]*<(?:link[^>]*rel="(?:icon|apple-touch-icon)"|meta[^>]*name="theme-color")[^>]*>$',
+        read(os.path.join(ROOT, "site", "index.html")), re.M)
+    if not icons:
+        fail("site/index.html declares no icon links to lift for /read")
+    chrome_css = "".join("  %s\n" % i.strip() for i in icons)
+    chrome_css += '  <link rel="stylesheet" href="site-chrome.css">\n'
     if "</head>" not in html:
         fail("www/index.html has no </head> to put the chrome stylesheet before")
     # Last in the head on purpose: it has to outrank base.css's `.view { inset: 0 }`
@@ -372,10 +383,82 @@ body:has(#view-normal:not(.hidden)) .view { top: 0; }
 
 /* The app sets user-select:none on body for rapid reading; the bar is ordinary
    page furniture and opts back in. */
-.fr-chrome { -webkit-user-select: auto; user-select: auto; }""")
+.fr-chrome { -webkit-user-select: auto; user-select: auto; }
 
+/* ── what the app's own .btn still reaches in with ───────────────────────── */
+/* Scoping stops site.css touching the app. It does not stop the app's
+   stylesheet touching the bar: `.btn` in components.css matches the Get-the-app
+   button too, and every property the SITE's .btn does not also declare simply
+   lands. `min-height: 44px` is the one that showed — a 44px touch target around
+   35px of content, with display:block unable to centre it, so the label sat at
+   the top of the button (owner-reported). These are the declarations the app
+   adds and the site does not, and build_site_chrome() FAILS if that set ever
+   grows past this list. */
+.fr-chrome .btn {
+  display: inline-block;
+  min-height: 0;
+  min-width: 0;
+  gap: normal;
+  touch-action: auto;
+}""")
+
+    _check_btn_leak(css)
     write(os.path.join(OUT, "site-chrome.css"), "\n".join(out) + "\n")
     return len(kept)
+
+
+# The properties the tail above neutralises. Keep in step with it.
+BTN_NEUTRALISED = {"display", "min-height", "min-width", "gap", "touch-action",
+                   "-webkit-tap-highlight-color", "align-items", "justify-content"}
+
+
+# A shorthand answers every longhand under it, so `font: inherit` on the site's
+# button is a complete answer to the app's `font-family`. Without this the check
+# reports a leak that the cascade has already settled.
+SHORTHANDS = {
+    "font":       {"font-family", "font-size", "font-weight", "font-style",
+                   "font-variant", "line-height"},
+    "background": {"background-color", "background-image", "background-position",
+                   "background-size", "background-repeat"},
+    "border":     {"border-width", "border-style", "border-color"},
+    "padding":    {"padding-top", "padding-right", "padding-bottom", "padding-left"},
+    "margin":     {"margin-top", "margin-right", "margin-bottom", "margin-left"},
+}
+
+
+def _props(css, selector):
+    """The property names one rule declares, each shorthand expanded to the
+       longhands it settles. Returns an empty set if the rule is not there,
+       which the caller treats as a failure rather than a pass."""
+    m = re.search(r"(?:^|\})\s*%s\s*\{(.*?)\}" % re.escape(selector), css, re.S)
+    if not m:
+        return set()
+    names = {d.split(":", 1)[0].strip() for d in m.group(1).split(";") if ":" in d}
+    for short, longs in SHORTHANDS.items():
+        if short in names:
+            names |= longs
+    return names
+
+
+def _check_btn_leak(site_css):
+    """The app's .btn matches the bar's button too, and every property the site
+       does not re-declare lands on it. That is how the Get-the-app button got a
+       44px touch target it could not centre inside. This makes the next one
+       loud: if components.css grows a declaration that the site's own button
+       rules do not answer and the tail above does not neutralise, the build
+       stops rather than shipping a bar that is subtly wrong."""
+    app = _props(_strip_comments(read(os.path.join(WWW, "css", "components.css"))), ".btn")
+    if not app:
+        fail("components.css has no .btn rule to check the site header against")
+        return
+    site = set()
+    for sel in (".btn", ".btn-primary", ".site-head .btn", ".nav-cta"):
+        site |= _props(site_css, sel)
+    leak = app - site - BTN_NEUTRALISED
+    if leak:
+        fail("the app's .btn would reach into the site header with %s — "
+             "answer it in site/css/site.css or neutralise it in this script's "
+             "chrome tail" % ", ".join(sorted(leak)))
 
 
 def site_chrome_markup():
