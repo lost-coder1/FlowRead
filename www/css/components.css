@@ -256,6 +256,11 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-sm);
+  /* The badge never shrinks (below), so on a narrow column the row can only
+     stay inside the card if the title is allowed to give way. Wrapping is what
+     happens when even a broken title cannot sit beside the badge: the badge
+     drops to its own line rather than out through the card's right edge. */
+  flex-wrap: wrap;
 }
 
 .import-card strong {
@@ -263,6 +268,20 @@
   font-size: 24px;
   font-weight: 700;
   color: rgba(232, 228, 220, 0.88);
+  /* A flex item will not shrink below its longest word unless told to. At 24px
+     in a half-width column on a 360px phone, "Adventures" is wider than the
+     card, so the head row overflowed and carried the badge outside the border
+     with it (§1.5 — the card looked broken, not tight). `break-word` only ever
+     breaks a word that cannot fit on a line of its own. */
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+/* Book titles are several words where every other card's is one, so they take
+   the 20px step `.import-card-featured` already defines rather than a new one
+   (§15). At 24px a three-word title filled the card before the body line. */
+.import-card-sample strong {
+  font-size: 20px;
 }
 
 .import-card-body {

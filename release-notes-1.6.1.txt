@@ -1,0 +1,15 @@
+<en-US>
+• Fixed: the Share button, your saved words and your highlights could appear on the home screen with nothing behind them, and a tap did nothing. They now stay out of the way until there is something to show.
+</en-US>
+<de-DE>
+• Behoben: Teilen-Button, gespeicherte Wörter und Markierungen konnten auf dem Startbildschirm erscheinen, ohne zu reagieren. Sie zeigen sich jetzt erst, wenn es etwas zu zeigen gibt.
+</de-DE>
+<es-ES>
+• Corregido: el botón Compartir, tus palabras guardadas y tus subrayados podían aparecer en la pantalla de inicio sin hacer nada al tocarlos. Ahora solo aparecen cuando hay algo que mostrar.
+</es-ES>
+<pt-BR>
+• Corrigido: o botão Compartilhar, suas palavras salvas e seus destaques podiam aparecer na tela inicial sem responder ao toque. Agora só aparecem quando há algo a mostrar.
+</pt-BR>
+<ja-JP>
+• 修正: ホーム画面で共有ボタン・保存した単語・ハイライトが、中身がないのに表示され、タップしても何も起きないことがありました。表示するものがあるときだけ現れます。
+</ja-JP>

@@ -1497,7 +1497,7 @@ function _sampleCards() {
   if (typeof WEB_SAMPLES === 'undefined' || !WEB_SAMPLES.length) return '';
   return WEB_SAMPLES.map(function(book, i) {
     return '' +
-      '<button class="import-card" type="button" data-sample="' + i + '">' +
+      '<button class="import-card import-card-sample" type="button" data-sample="' + i + '">' +
         '<span class="import-card-head">' +
           '<strong>' + escapeHtml(book.title) + '</strong>' +
           '<span class="import-badge">' + t('upload.card.sample.badge') + '</span>' +
