@@ -950,6 +950,33 @@ you got depending on nothing more than whether blur or click landed first. Guard
 which removes the ordering dependency rather than ordering the handlers; `tests/tools/run.js` is at
 **72 checks** with that sequence covered. Re-uploaded, re-purged, re-verified byte-identical.
 
+**Three more owner notes off the live page — built, deployed and verified 2026-12-17
+(`?v=20261217b`).**
+
+1. **The question-2 line ran to the reading measure and left half the card empty.** `--measure` is
+   right over prose and wrong here: the line sits above a four-across row of picks, not above a
+   column of text, so it takes the card's width. 544 → 990px of a 1040px card, two lines instead
+   of three.
+2. **A pace band now says what it is worth.** A band on its own is a number nobody has a feel for,
+   so each is quoted against **the same 300-page book, counted in the sitting the reader chose** —
+   *"238 wpm is the sourced average for silent reading of non-fiction. At this pace a 300-page book
+   is about 12 days at 30 min a day."* The line therefore moves with question 3 as well as
+   question 2, which is why it is drawn from `render()` rather than written once when the row is
+   built. **No characterisation of the reader** — *"you are a chill reader"* is a claim about a
+   person made from one number, where the days are arithmetic from figures already on the page
+   (§1.5). The yardstick is the one book here that is not the reader's pick, so it is **named in
+   the assumptions block** with the words it works out to, the same way the 16-hour day is. The
+   measured band keeps its own provenance line even if the figure lands on one of the round
+   numbers beside it.
+3. **The finishing line names the sitting instead of scolding.** *"…if you start today and read
+   30 min every day"* replaces *"…and miss none"*: the same honesty, carried by the reader's own
+   choice rather than by an instruction.
+
+`tests/tools/run.js` is at **78 checks**. Nine files redeployed, purged, all byte-identical.
+**The stamp took a letter** — `20261217` → `20261217b` — because a date cannot carry two deploys
+in one day (§28.4), and the first live read after the deploy came back as the *old* page from the
+browser's own cache of the HTML, which is exactly what the letter is for.
+
 
 ### `/tools/` kept, and given a job — 2026-12-10
 

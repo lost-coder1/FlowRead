@@ -13,7 +13,7 @@
 <link rel="icon" href="/assets/img/icon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
 <script>document.documentElement.className += ' js';</script>
-<link rel="stylesheet" href="/css/site.css?v=20261217">
+<link rel="stylesheet" href="/css/site.css?v=20261217b">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -154,7 +154,9 @@
           non-fiction in English found by a 2019 meta-analysis of 190 studies. The other bands are
           round numbers either side of it, not findings. The
           <a href="/tools/reading-speed/">speed test</a> measures your own, and this page picks it
-          up automatically if you have taken it. <strong>Nothing here gets better by putting the
+          up automatically if you have taken it. The book quoted beside the bands is a 300-page one
+          — 82,500 words at the rate above — so that the four paces can be compared against
+          something, and it is not the book you picked. <strong>Nothing here gets better by putting the
           number higher than it is</strong> — a faster pace shortens the estimate and tells you
           nothing about how much you took in.</p>
         <p><strong>A day is sixteen waking hours.</strong> That is what the strip under the
@@ -248,6 +250,12 @@
   /* Thirteen weeks of squares. Past a quarter the grid stops being countable
      and starts being wallpaper, so it is capped and says that it is capped. */
   var MAX_CELLS = 91;
+  /* The book a pace band is quoted against. A band on its own is a number
+     nobody has a feel for; the same 300 pages under every band is what makes
+     160 and 400 wpm different offers rather than different digits. It is the
+     one book on the page that is not the reader's pick, so it is named in the
+     assumptions block with the words it works out to. */
+  var YARDSTICK_PAGES = 300;
   /* A waking day, in minutes: sixteen hours, eight assumed asleep. It is the
      yardstick the sitting lengths are shown against, so that half an hour reads
      as the sliver of a day it is rather than as one of six equal chips. Named
@@ -283,6 +291,8 @@
     formula: document.getElementById('formula')
   };
 
+  var paceNotes = {}, minePace = 0;
+
   var state = { words: 26525, own: false, wpm: AVG_WPM, mins: 30, title: 'Alice',
                 sitting: '30 min' };
 
@@ -314,10 +324,15 @@
      worse than no figure (§1.5). */
   function buildPaces() {
     var bands = [
-      { wpm: 160, name: 'Unhurried' },
-      { wpm: AVG_WPM, name: 'Average' },
-      { wpm: 300, name: 'Quick' },
-      { wpm: 400, name: 'Very quick' }
+      { wpm: 160, name: 'Unhurried',
+        note: 'A round number below the average, not a finding.' },
+      { wpm: AVG_WPM, name: 'Average',
+        note: AVG_WPM + ' wpm is the sourced average for silent reading of non-fiction.' },
+      { wpm: 300, name: 'Quick',
+        note: 'A round number above the average, not a finding.' },
+      { wpm: 400, name: 'Very quick',
+        note: 'A round number above the average, not a finding — and a higher pace says ' +
+              'nothing about how much you took in.' }
     ];
     /* Reading storage can THROW, it does not merely return null: Safari in
        private mode and a browser with site data blocked both raise on access.
@@ -328,7 +343,11 @@
     try { if (window.localStorage) mine = parseInt(localStorage.getItem(WPM_KEY), 10); }
     catch (e) { mine = 0; }
     var hasMine = mine >= 60 && mine <= 1200;
-    if (hasMine) bands.unshift({ wpm: mine, name: 'Your measured speed', mine: true });
+    if (hasMine) bands.unshift({ wpm: mine, name: 'Your measured speed', mine: true,
+      note: 'Carried over from the speed test in this browser. Pick another band to compare.' });
+    /* Kept so the measured band keeps its own line even if the figure happens
+       to land on one of the round numbers beside it. */
+    minePace = hasMine ? mine : 0;
 
     var html = '';
     for (var i = 0; i < bands.length; i++) {
@@ -338,12 +357,25 @@
               '" data-wpm="' + b.wpm + '">' +
               '<span class="pick-name">' + b.name + '</span>' +
               '<span class="pick-sub">' + b.wpm + ' wpm</span></button>';
+      paceNotes[b.wpm] = b.note;
       if (on) state.wpm = b.wpm;
     }
     el.paces.innerHTML = html;
-    el.paceNote.textContent = hasMine
+  }
+
+  /* The band's own line, and then what it is worth: the same 300-page book
+     under every pace, counted in the sitting the reader has chosen. Both
+     halves move — the provenance with the band, the days with the band AND the
+     sitting — which is why this is drawn from render() rather than written
+     once when the row is built. */
+  function drawPaceNote() {
+    var d = Math.max(1, Math.ceil((YARDSTICK_PAGES * WORDS_PER_PAGE / state.wpm) / state.mins));
+    var note = (minePace && state.wpm === minePace)
       ? 'Carried over from the speed test in this browser. Pick another band to compare.'
-      : 'Until then, ' + AVG_WPM + ' wpm is the sourced average — the offer above measures yours.';
+      : (paceNotes[state.wpm] || '');
+    el.paceNote.textContent = note + ' At this pace a ' + YARDSTICK_PAGES +
+      '-page book is about ' + nf.format(d) + (d === 1 ? ' day' : ' days') +
+      ' at ' + hrs(state.mins) + ' a day.';
   }
 
   /* Each sitting carries the share of a day it costs, derived from its own
@@ -392,7 +424,8 @@
       el.calNote.innerHTML = '<strong>One sitting.</strong> You could finish it today.';
     } else {
       el.calNote.innerHTML = 'One square a day · <strong>' + nf.format(days) + ' days</strong>, ' +
-        'finishing <strong>' + date + '</strong> if you start today and miss none.';
+        'finishing <strong>' + date + '</strong> if you start today and read ' +
+        state.sitting + ' every day.';
     }
   }
 
@@ -426,6 +459,7 @@
       hrs(totalMins) + ' ÷ ' + state.mins + ' min a sitting = ' + nf.format(days) +
       (days === 1 ? ' day' : ' days');
 
+    drawPaceNote();
     drawDay();
     drawCal(days, partial);
   }
@@ -521,6 +555,6 @@
   render();
 })();
 </script>
-<script src="/js/site.js?v=20261217" defer></script>
+<script src="/js/site.js?v=20261217b" defer></script>
 </body>
 </html>

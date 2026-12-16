@@ -558,8 +558,7 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
    sits under the question it answers, above the bands, because a reader who
    has already picked a band has stopped asking. */
 .step-cta {
-  font-size: var(--step--1); color: var(--text-2);
-  max-width: var(--measure); margin: 0 0 var(--space-2);
+  font-size: var(--step--1); color: var(--text-2); margin: 0 0 var(--space-2);
 }
 
 /* ---------- a sitting, at the size of a day ----------

@@ -151,7 +151,7 @@ eq('every measured book carries the short name the CTA uses',
    (raw.match(/data-short="/g) || []).length, 3);
 ok('and the page falls back rather than printing a missing one',
    raw.includes("getAttribute('data-short') || 'this book'"));
-ok('the stylesheet is the bumped stamp', raw.includes('site.css?v=20261217'));
+ok('the stylesheet is the bumped stamp', raw.includes('site.css?v=20261217b'));
 // Nobody knows their own reading speed, so the question offers the test that
 // measures it — beside the question, not only in the small print below it.
 ok('the speed test is offered where the speed is asked for',
@@ -307,6 +307,29 @@ eq('and the CTA switches to the reader\'s own book',
 // The typed field's blur handler fires when the reader leaves it, and leaving
 // it is what picking one of the measured books does. Found live: the page then
 // showed Alice's name against the typed book's word count.
+// A band on its own is a number nobody has a feel for, so each one is quoted
+// against the same 300-page book — in the sitting the reader chose, which means
+// the line has to move with question 3 as well as question 2.
+console.log('\nwhat a pace band is worth');
+d = run(null);
+ok('the average band keeps its sourcing',
+   d.nodes['pace-note'].textContent.indexOf('238 wpm is the sourced average') === 0,
+   d.nodes['pace-note'].textContent);
+ok('and says what it is worth on a 300-page book',
+   d.nodes['pace-note'].textContent.includes('a 300-page book is about 12 days at 30 min a day'),
+   d.nodes['pace-note'].textContent);
+d.nodes['sittings'].click(d.sittings[5]);     // 1½ hours
+ok('the worth follows the sitting, not only the band',
+   d.nodes['pace-note'].textContent.includes('about 4 days at 1 h 30 min a day'),
+   d.nodes['pace-note'].textContent);
+d = run({ getItem: function (k) { return k === 'fr_tool_wpm' ? '312' : null; } });
+ok('a measured speed keeps its own line and takes the same yardstick',
+   d.nodes['pace-note'].textContent.indexOf('Carried over from the speed test') === 0 &&
+   d.nodes['pace-note'].textContent.includes('a 300-page book is about 9 days'),
+   d.nodes['pace-note'].textContent);
+ok('and the yardstick is named in the assumptions, not left to be inferred',
+   raw.includes('82,500 words at the rate above'));
+
 console.log('\nleaving the typed field for a measured book');
 d = run(null);
 d.nodes['books'].click(d.own);
@@ -344,6 +367,9 @@ d = run(null);
 // Alice at 238/30 is four days, so the date drawn must be today plus three.
 const want = new Date(); want.setDate(want.getDate() + 3);
 const wanted = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(want);
+ok('the finishing line names the sitting the reader chose',
+   d.nodes['cal-note'].textContent.includes('read 30 min every day'),
+   d.nodes['cal-note'].textContent);
 ok('is today plus (days - 1), not today plus days',
    d.nodes['cal-note'].textContent.includes(wanted),
    d.nodes['cal-note'].textContent + '  (wanted ' + wanted + ')');
