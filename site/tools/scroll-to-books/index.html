@@ -82,12 +82,26 @@
             </p>
           </div>
           <p class="gauge" id="read-gauge"></p>
+          <div class="weigh">
+            <p class="weigh-figure">
+              <span class="big" id="read-pages">26</span>
+              <span class="unit" id="read-pages-label">pages a day</span>
+            </p>
+            <p class="gauge" id="read-pages-note"></p>
+          </div>
         </div>
         <div class="field">
           <label for="wpm">Reading speed — a rough answer is fine
             <span class="val" id="wpm-val">238 wpm</span></label>
           <input type="range" id="wpm" min="120" max="450" step="2" value="238">
           <p class="gauge" id="wpm-gauge"></p>
+          <div class="weigh">
+            <p class="weigh-figure">
+              <span class="big" id="wpm-page">1 min 9 s</span>
+              <span class="unit">a page</span>
+            </p>
+            <p class="gauge" id="wpm-page-note"></p>
+          </div>
           <p class="gauge">Don't know yours?
             <a href="/tools/reading-speed/">Measure it in two minutes</a> — the test runs in this
             browser, and this slider starts from your figure once you have one.</p>
@@ -257,7 +271,17 @@
   var H = [40, 46, 43, 36, 45, 41, 47, 38, 44, 42, 37, 46];
   // A waking day, in minutes — the same yardstick /tools/how-long-is-this-book/
   // uses, so the two pages do not quote one reader two different days.
-  var WAKING_MINS = 16 * 60;
+  /* THE YARDSTICK IS FREE TIME, NOT THE WAKING DAY, and the change is the whole
+     point of this block. Against 16 waking hours, six hours of scrolling drew
+     as 38% — a bar a third full, which reads as "fine". But the hours it comes
+     out of are not the working, commuting, cooking ones: they are the free
+     ones, and against those six hours is MORE THAN ALL OF THEM. Same figure,
+     honest denominator, and now the bar overflows instead of reassuring.
+     5 hours is the US time-use survey's 5.07 h of "leisure and sports" a day,
+     rounded down and cited in the assumptions. The third tool keeps the waking
+     day deliberately: there the question is how small a reading sitting is in a
+     whole day, here it is where the free hours actually go. */
+  var FREE_MINS = 5 * 60;
   // The sourced average this page starts from: DataReportal's Digital 2026 puts
   // social and video at 18 h 36 min a week, which is this a day. It is the
   // notch on the strip and the only thing a reader's own figure is compared to.
@@ -266,6 +290,9 @@
   // page says so: a real book's thickness depends on its paper, which is not
   // something this page could know (§1.5).
   var PX_PER_PAGE = 0.058;
+  // The same idea at shelf scale: a spine is as wide as its book is thick, so
+  // a year of long books occupies the shelf a year of short ones does.
+  var SHELF_PX_PER_PAGE = 0.022;
 
   var els = {
     mins: document.getElementById('mins'),
@@ -296,6 +323,11 @@
     feedDays: document.getElementById('feed-days'),
     feedDaysLabel: document.getElementById('feed-days-label'),
     feedNote: document.getElementById('feed-note'),
+    readPages: document.getElementById('read-pages'),
+    readPagesLabel: document.getElementById('read-pages-label'),
+    readPagesNote: document.getElementById('read-pages-note'),
+    wpmPage: document.getElementById('wpm-page'),
+    wpmPageNote: document.getElementById('wpm-page-note'),
     thick: document.getElementById('thick'),
     ctaLine: document.getElementById('cta-line')
   };
@@ -355,7 +387,9 @@
     var hoursYear = mins * 365 / 60;
     var days = mins * 365 / 1440;
     var shown = days >= 10 ? Math.round(days) : Math.round(days * 10) / 10;
-    out.feedFill.style.width = Math.min(100, mins / WAKING_MINS * 100) + '%';
+    var share = mins / FREE_MINS;
+    out.feedFill.style.width = Math.min(100, share * 100) + '%';
+    out.feedFill.className = share >= 1 ? 'over' : '';
     out.feedDays.textContent = nf.format(shown);
     out.feedDaysLabel.textContent = (shown === 1 ? 'whole day a year' : 'whole days a year');
 
@@ -372,9 +406,13 @@
       ? 'about the global average'
       : (times > 1 ? (Math.round(times * 10) / 10) + '× the global average'
                    : (Math.round((1 / times) * 10) / 10) + '× less than the global average');
-    out.feedNote.textContent = hrs(mins) + ' a day is ' + against + ', and ' +
-      Math.round(mins / WAKING_MINS * 100) + '% of a 16-hour waking day — ' +
-      nf.format(Math.round(hoursYear)) + ' hours a year. The notch is the average.';
+    var ofFree = share >= 1
+      ? (share >= 1.1 ? 'more than the whole of a typical day\u2019s free time'
+                      : 'the whole of a typical day\u2019s free time')
+      : Math.round(share * 100) + '% of a typical day\u2019s free time';
+    out.feedNote.textContent = hrs(mins) + ' a day is ' + against + ', and ' + ofFree +
+      ' — ' + nf.format(Math.round(hoursYear)) +
+      ' hours a year. The strip is five free hours, one block an hour; the notch is the average.';
   }
 
   /* A page count is a number; a book is a thing you can see is heavy. The book
@@ -386,18 +424,52 @@
     out.thick.style.width = Math.max(4, Math.round(pages * PX_PER_PAGE)) + 'px';
   }
 
-  function drawShelf(books) {
+  /* What each of the two middle questions is worth PER DAY, which is the scale
+     the year figure below cannot give: a year of reading is an abstraction, a
+     page is not. It also fills the space these two short fields left beside
+     their tall neighbours — but the figures earn their place, they are not
+     there to balance a grid. Both are arithmetic from the sliders and the
+     stated 275 words a page. */
+  function drawPerDay(read, wpm) {
+    var pagesDay = read * wpm / WORDS_PER_PAGE;
+    var shown = pagesDay >= 10 ? Math.round(pagesDay) : Math.round(pagesDay * 10) / 10;
+    out.readPages.textContent = nf.format(shown);
+    out.readPagesLabel.textContent = (shown === 1 ? 'page a day' : 'pages a day');
+    out.readPagesNote.textContent = 'At ' + wpm + ' wpm that is ' +
+      nf.format(Math.round(read * wpm)) + ' words — every day, not on a good day.';
+
+    var secs = WORDS_PER_PAGE / wpm * 60;
+    out.wpmPage.textContent = secs >= 60
+      ? Math.floor(secs / 60) + ' min ' + Math.round(secs % 60) + ' s'
+      : Math.round(secs) + ' s';
+    out.wpmPageNote.textContent = 'So a ten-page chapter takes about ' +
+      Math.round(secs * 10 / 60) + ' minutes at this speed.';
+  }
+
+  /* A SPINE IS AS WIDE AS THE BOOK IS THICK. Drawn at a fixed width, three
+     doorstops looked like a worse year than thirty paperbacks, when they are
+     the same reading — the shelf was measuring the wrong thing. Width linear in
+     the page count makes the shelf's total length the words read, so it no
+     longer moves when the only thing that changed is how those words are bound.
+     Floored at 3px, below which a spine is not a book but a hairline. */
+  function spineWidth(pages) {
+    return Math.max(3, Math.round(pages * SHELF_PX_PER_PAGE));
+  }
+
+  function drawShelf(books, pages) {
+    var w = spineWidth(pages);
     var whole = Math.floor(books);
     var part = books - whole;
     var shown = Math.min(whole, MAX_SPINES);
     var html = '';
     for (var i = 0; i < shown; i++) {
-      html += '<i style="height:' + H[i % H.length] + 'px"></i>';
+      html += '<i style="height:' + H[i % H.length] + 'px;width:' + w + 'px"></i>';
     }
     // The book you would be part-way through when the year ends. Below a fifth
     // of a book there is nothing honest to draw, so nothing is drawn.
     var partial = whole < MAX_SPINES && part >= 0.2;
-    if (partial) html += '<i class="part" style="height:' + H[shown % H.length] + 'px"></i>';
+    if (partial) html += '<i class="part" style="height:' + H[shown % H.length] +
+      'px;width:' + w + 'px"></i>';
     out.shelf.innerHTML = html;
 
     var note;
@@ -407,7 +479,8 @@
       note = partial ? 'Not quite a book in the year — but the first one gets started.'
                      : 'Less than a fifth of a book a year at this setting.';
     } else {
-      note = 'One spine a finished book' + (partial ? ', the faded one part-read when the year ends' : '') + '.';
+      note = 'One spine a finished book, drawn at the thickness you chose' +
+        (partial ? ', the faded one part-read when the year ends' : '') + '.';
     }
     out.shelfNote.textContent = note;
   }
@@ -416,7 +489,7 @@
     var mins = +els.mins.value;
     /* Drawn once, from the same constant the default comes from, so the notch
        and the sentence can never disagree about where the average is. */
-    out.feedMark.style.left = (AVG_MINS / WAKING_MINS * 100) + '%';
+    out.feedMark.style.left = (AVG_MINS / FREE_MINS * 100) + '%';
 
     // Reading time is drawn out of the time above it, so it can never exceed
     // it: a page claiming you read 40 minutes out of 20 is a confident wrong
@@ -439,6 +512,7 @@
 
     drawFeed(mins);
     drawThickness(pages);
+    drawPerDay(read, wpm);
     out.readGauge.textContent = readNote(read, mins);
     out.wpmGauge.textContent = wpmNote(wpm);
     out.pagesGauge.textContent = pagesNote(pages);
@@ -459,7 +533,7 @@
       + nf.format(pages) + ' pages × ' + WORDS_PER_PAGE + ' words) = '
       + (books < 10 ? books.toFixed(1) : nf.format(Math.round(books))) + ' books';
 
-    drawShelf(books);
+    drawShelf(books, pages);
 
     /* The ask, where the answer is. It names the two figures the reader just
        made — the books and the minutes — because the claim is that the minutes

@@ -1030,7 +1030,32 @@ questions land.
 - **The filled part of this page's strip is the scrolling, so it is `--accent-2`**, not the
   reading accent the third tool fills it with. Same component, opposite meaning.
 
-**`tests/tools/scroll.js` — 40 checks, plain node.** This page had shipped with none, and it has
+**And a fourth round, the same day — the denominator was the problem.**
+
+- **Six hours stopped looking fine, by changing what it is measured against.** Against sixteen
+  waking hours it drew as 38%: a bar a third full, which reads as *fine*. But the hours scrolling
+  comes out of are not the working, commuting and cooking ones — they are the **free** ones, and
+  against those six hours is **more than all of them**. The strip is now **five free hours**
+  (the US time-use survey's 5.07 h of leisure a day, rounded down and cited), one block an hour,
+  and past the fifth the fill goes **hatched rather than merely full**, because *full* and *over*
+  must not look the same. The default now reads *"53% of a typical day's free time"*. **The
+  slider's range was not cut** — a tool that refuses a reader's real six hours is worse than one
+  whose bar overflows, and overflowing is the honest picture.
+  **The third tool keeps the 16-hour waking day on purpose**, and the divergence is deliberate
+  rather than drift: there the question is how small a reading sitting is against a whole day,
+  here it is where the free hours actually go. Each page names its own yardstick.
+- **The two short questions now answer themselves per day**, which is also what closed the dead
+  space beside their tall neighbours — though the figures earn their place rather than balancing a
+  grid. Question 2: **26 pages a day** (7,140 words, "every day, not on a good day"). Question 3:
+  **1 min 9 s a page**, and a ten-page chapter in about twelve minutes. A year of reading is an
+  abstraction; a page is not.
+- **A shelf spine is as wide as its book is thick.** At a fixed 13px, three doorstops looked like
+  a worse year than thirty paperbacks — the same reading, and the shelf was measuring the binding.
+  Width linear in the page count makes the shelf's **total length the words read**, so it no
+  longer moves when the only thing that changed is how those words are bound. Floored at 3px, and
+  the harness asserts the invariant by comparing total width at 300 pages against 600.
+
+**`tests/tools/scroll.js` — 49 checks, plain node.** This page had shipped with none, and it has
 three figures that cannot be read off the screen: whole-days-a-year (a 24-hour denominator beside a
 16-hour one), the share, and the drawn thickness with its floor. It also pins the sourced default to
 the quoted weekly figure, so the two cannot drift apart. The stamp is `?v=20261217c`.
