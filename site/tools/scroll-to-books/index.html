@@ -55,7 +55,9 @@
             <span class="val" id="mins-val">2 h 40 min</span></label>
           <input type="range" id="mins" min="10" max="360" step="5" value="160">
           <div class="weigh">
-            <div class="daybar-track" aria-hidden="true"><i id="feed-fill"></i></div>
+            <div class="daybar-track has-mark" aria-hidden="true">
+              <i id="feed-fill"></i><b class="mark" id="feed-mark"></b>
+            </div>
             <p class="weigh-figure">
               <span class="big" id="feed-days">41</span>
               <span class="unit" id="feed-days-label">whole days a year</span>
@@ -95,7 +97,10 @@
             <span class="val" id="pages-val">300 pages</span></label>
           <input type="range" id="pages" min="150" max="3000" step="10" value="300">
           <div class="thick" aria-hidden="true">
-            <div class="thick-book" id="thick"></div>
+            <div class="book">
+              <span class="book-spine" id="thick"></span>
+              <span class="book-face"><i></i><i></i></span>
+            </div>
           </div>
           <p class="gauge" id="pages-gauge"></p>
           <p class="gauge muted-note">Thickness drawn to scale against the other lengths, not life
@@ -253,6 +258,10 @@
   // A waking day, in minutes — the same yardstick /tools/how-long-is-this-book/
   // uses, so the two pages do not quote one reader two different days.
   var WAKING_MINS = 16 * 60;
+  // The sourced average this page starts from: DataReportal's Digital 2026 puts
+  // social and video at 18 h 36 min a week, which is this a day. It is the
+  // notch on the strip and the only thing a reader's own figure is compared to.
+  var AVG_MINS = 160;
   // Pixels per page for the drawn thickness. It is a RELATIVE drawing and the
   // page says so: a real book's thickness depends on its paper, which is not
   // something this page could know (§1.5).
@@ -283,6 +292,7 @@
     shelf: document.getElementById('shelf'),
     shelfNote: document.getElementById('shelf-note'),
     feedFill: document.getElementById('feed-fill'),
+    feedMark: document.getElementById('feed-mark'),
     feedDays: document.getElementById('feed-days'),
     feedDaysLabel: document.getElementById('feed-days-label'),
     feedNote: document.getElementById('feed-note'),
@@ -348,18 +358,32 @@
     out.feedFill.style.width = Math.min(100, mins / WAKING_MINS * 100) + '%';
     out.feedDays.textContent = nf.format(shown);
     out.feedDaysLabel.textContent = (shown === 1 ? 'whole day a year' : 'whole days a year');
-    out.feedNote.textContent = hrs(mins) + ' a day is ' +
+
+    /* A BAR ALONE SAYS NOTHING ABOUT WHETHER A FIGURE IS A LOT. Six hours is
+       38% of a waking day, and 38% of a bar reads as "fine, less than half" —
+       the visual was quietly reassuring where the number is not. What answers
+       it is a comparison the reader did not supply: the notch is the sourced
+       average, so the fill is read against everyone else rather than against an
+       empty bar. Stated in the sentence too, because a notch is not legible on
+       a phone. No adjective is attached to the multiple; a figure is a lot or
+       it is not, and that is the reader's call to make (§1.5). */
+    var times = mins / AVG_MINS;
+    var against = Math.abs(times - 1) < 0.1
+      ? 'about the global average'
+      : (times > 1 ? (Math.round(times * 10) / 10) + '× the global average'
+                   : (Math.round((1 / times) * 10) / 10) + '× less than the global average');
+    out.feedNote.textContent = hrs(mins) + ' a day is ' + against + ', and ' +
       Math.round(mins / WAKING_MINS * 100) + '% of a 16-hour waking day — ' +
-      nf.format(Math.round(hoursYear)) + ' hours a year, drawn above as one block an hour.';
+      nf.format(Math.round(hoursYear)) + ' hours a year. The notch is the average.';
   }
 
   /* A page count is a number; a book is a thing you can see is heavy. The book
-     lies flat and its THICKNESS is the height, which is the dimension the
-     question asks about — spine-on, 300 pages drew as a sliver taller than it
-     was wide, which reads as anything but a book. Linear in pages with a floor,
-     so the thinnest setting is still a book and not a line. */
+     STANDS, front on, and the only thing that moves is the width of its spine —
+     which is what a page count is. Lying flat it was a stack of lines that read
+     as leading, not as a book, and nothing about it said "pages". Linear in
+     pages with a floor, so the thinnest setting still has a spine. */
   function drawThickness(pages) {
-    out.thick.style.height = Math.max(7, Math.round(pages * PX_PER_PAGE)) + 'px';
+    out.thick.style.width = Math.max(4, Math.round(pages * PX_PER_PAGE)) + 'px';
   }
 
   function drawShelf(books) {
@@ -390,6 +414,9 @@
 
   function render(changed) {
     var mins = +els.mins.value;
+    /* Drawn once, from the same constant the default comes from, so the notch
+       and the sentence can never disagree about where the average is. */
+    out.feedMark.style.left = (AVG_MINS / WAKING_MINS * 100) + '%';
 
     // Reading time is drawn out of the time above it, so it can never exceed
     // it: a page claiming you read 40 minutes out of 20 is a confident wrong

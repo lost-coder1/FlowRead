@@ -365,6 +365,10 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
   margin-top: var(--space-2); padding-top: var(--space-2);
   border-top: 1px solid var(--border);
 }
+/* The feed's own colour, not the reading accent: on this page the filled part
+   of the strip is the scrolling, and tinting it like the reading slice below
+   would say the opposite of what it means. */
+.weigh .daybar-track i { background: var(--accent-2); }
 .weigh-figure {
   display: flex; align-items: baseline; gap: 0.5em; flex-wrap: wrap;
   margin: var(--space-2) 0 var(--space-1);
@@ -376,21 +380,38 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
 .weigh-figure .unit { font-size: var(--step-0); color: var(--text); }
 .weigh .gauge { margin-bottom: 0; }
 
-/* The book you would read, as a thing with a width. Seen spine-on: two covers
-   and the paper between them, the whole drawn to scale against the other
-   settings and never in millimetres, which would be a claim about paper this
-   page cannot make. */
-.thick { display: flex; align-items: flex-end; min-height: 72px; margin: var(--space-2) 0; }
-.thick-book {
-  width: 160px; min-height: 7px; border-radius: 1px;
-  background:
-    repeating-linear-gradient(to bottom,
-      color-mix(in srgb, var(--text-muted) 40%, var(--bg)) 0 1px,
-      transparent 1px 3px),
-    color-mix(in srgb, var(--text-muted) 22%, var(--bg));
-  border-block: 3px solid var(--accent-2);
-  transition: height var(--t-view);
+/* The book you would read, standing and facing you. The cover never changes;
+   the SPINE is the only thing the slider moves, because the width of a spine is
+   what a page count is. Lying flat it was a stack of rules that read as leading
+   rather than as a book. Drawn to scale against the other settings and never in
+   millimetres, which would be a claim about paper this page cannot make. */
+.thick { display: flex; align-items: flex-end; min-height: 152px; margin: var(--space-2) 0; }
+.book { display: flex; align-items: stretch; height: 144px; }
+.book-spine {
+  display: block; min-width: 4px; border-radius: 2px 0 0 2px;
+  background: linear-gradient(to right,
+    color-mix(in srgb, var(--accent-2) 55%, var(--bg)), var(--accent-2));
+  transition: width var(--t-view);
 }
+.book-face {
+  display: block; position: relative; width: 104px;
+  background: var(--surface-2); border: 1px solid var(--border); border-left: 0;
+  border-radius: 0 3px 3px 0;
+}
+/* The page edges, which is what tells a cover from a card at this size. */
+.book-face::after {
+  content: ''; position: absolute; right: 0; top: 4px; bottom: 4px; width: 6px;
+  background: repeating-linear-gradient(to bottom,
+    color-mix(in srgb, var(--text-muted) 45%, var(--bg)) 0 1px, transparent 1px 3px);
+}
+/* Two rules where a title would be. No text: a drawn book that names a book
+   would be naming one this page did not choose. */
+.book-face i {
+  position: absolute; left: 13px; height: 4px; border-radius: 1px;
+  background: var(--text-dim);
+}
+.book-face i:first-child { top: 30px; width: 60px; }
+.book-face i:last-child  { top: 42px; width: 38px; }
 .muted-note { color: var(--text-dim); }
 
 /* ---------- the answer, as a shelf ----------
@@ -616,6 +637,14 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
 .daybar-track i {
   display: block; height: 100%; min-width: 3px; background: var(--accent);
   transition: width var(--t-view);
+}
+/* Where the sourced average falls. A bar on its own answers "how full is it",
+   which is not the question a reader has about their own screen time; against a
+   notch it answers "how do I compare", which is. */
+.daybar-track.has-mark { position: relative; }
+.daybar-track .mark {
+  position: absolute; top: -3px; bottom: -3px; width: 2px;
+  background: var(--text); opacity: 0.75;
 }
 .daybar .cal-note { margin-top: var(--space-1); }
 

@@ -50,7 +50,7 @@ function makeDom(store) {
   ['mins', 'read', 'wpm', 'pages', 'mins-val', 'read-val', 'wpm-val', 'pages-val',
    'read-gauge', 'wpm-gauge', 'pages-gauge', 'books', 'books-label', 'detail',
    'formula', 'bar-read', 'bar-feed', 'key-read', 'key-feed', 'shelf', 'shelf-note',
-   'feed-fill', 'feed-days', 'feed-days-label', 'feed-note', 'thick', 'cta-line'
+   'feed-fill', 'feed-mark', 'feed-days', 'feed-days-label', 'feed-note', 'thick', 'cta-line'
   ].forEach(node);
 
   // The sliders start where the markup starts them, so a changed default shows
@@ -114,10 +114,14 @@ let d = run(null);
 eq('the feed slider starts at the sourced average', d.nodes['mins-val'].textContent, '2 h 40 min');
 eq('whole days a year, which is a 24-hour day', d.nodes['feed-days'].textContent, '41');
 eq('and it is plural', d.nodes['feed-days-label'].textContent, 'whole days a year');
-ok('the note gives the waking-day share and the hours',
-   d.nodes['feed-note'].textContent === '2 h 40 min a day is 17% of a 16-hour waking day — ' +
-     '973 hours a year, drawn above as one block an hour.',
+ok('the note compares the figure before it measures it',
+   d.nodes['feed-note'].textContent === '2 h 40 min a day is about the global average, and ' +
+     '17% of a 16-hour waking day — 973 hours a year. The notch is the average.',
    d.nodes['feed-note'].textContent);
+// A bar alone answers "how full is it", which is not the question. The notch
+// and the multiple have to come from the same constant or they can disagree.
+eq('the notch sits on the sourced average', d.nodes['feed-mark'].style.left,
+   (160 / 960 * 100) + '%');
 eq('the strip fills by the waking day, not by the slider\'s own range',
    d.nodes['feed-fill'].style.width, (160 / 960 * 100) + '%');
 ok('the reading gauge leads with the share, both ways round',
@@ -125,7 +129,7 @@ ok('the reading gauge leads with the share, both ways round',
    d.nodes['read-gauge'].textContent);
 eq('the key names what is kept, not only what is given up',
    d.nodes['key-feed'].textContent, '2 h 10 min still scrolling');
-eq('the drawn book is linear in pages', d.nodes['thick'].style.height, '17px');
+eq('the spine is linear in pages', d.nodes['thick'].style.width, '17px');
 eq('the hero', d.nodes['books'].textContent, '32');
 ok('the CTA names the two figures the reader just made',
    d.nodes['cta-line'].textContent.indexOf('32 books a year is 30 min a day, every day.') === 0,
@@ -149,11 +153,19 @@ d = run(null);
 set(d, 'mins', 360);
 eq('six hours a day is 91 whole days a year', d.nodes['feed-days'].textContent, '91');
 ok('and 38% of a waking day', d.nodes['feed-note'].textContent.includes('38% of a 16-hour waking day'));
+ok('but it is READ against the average, which is what 38% of a bar does not say',
+   d.nodes['feed-note'].textContent.indexOf('6 h a day is 2.3× the global average') === 0,
+   d.nodes['feed-note'].textContent);
+d = run(null);
+set(d, 'mins', 30);
+ok('and a figure below it is compared the other way, not flattered',
+   d.nodes['feed-note'].textContent.indexOf('30 min a day is 5.3× less than the global average') === 0,
+   d.nodes['feed-note'].textContent);
 d = run(null);
 set(d, 'pages', 150);
-eq('the thinnest book is still a book, not a line', d.nodes['thick'].style.height, '9px');
+eq('the thinnest book still has a spine', d.nodes['thick'].style.width, '9px');
 set(d, 'pages', 3000);
-eq('and the doorstop is drawn to the same scale', d.nodes['thick'].style.height, '174px');
+eq('and the doorstop is drawn to the same scale', d.nodes['thick'].style.width, '174px');
 set(d, 'read', 5);                            // a doorstop at five minutes a day
 ok('under one book a year the CTA does not say "0 books"',
    d.nodes['cta-line'].textContent.indexOf('Even at this setting') === 0,

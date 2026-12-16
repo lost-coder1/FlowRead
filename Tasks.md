@@ -1012,7 +1012,25 @@ questions land.
    reader just made: *"32 books a year is 30 min a day, every day."* Play primary, `/read` second
    (17.21).
 
-**`tests/tools/scroll.js` — 37 checks, plain node.** This page had shipped with none, and it has
+**Three more off a look at it — same day.**
+
+- **The book stands up and faces you, and only its spine moves.** Lying flat it was a stack of
+  rules that read as leading, not as a book, and nothing about it said *pages*. Front on, the
+  cover is constant and the **spine width is the page count** — which is what a page count
+  physically is: 150 pages 9px, 300 17px, 900 52px, 3,000 174px. No title text on the drawn cover:
+  a book named there would be one this page did not choose.
+- **A bar alone cannot say whether a figure is a lot.** Six hours is 38% of a waking day, and 38%
+  of a bar reads as *fine, less than half* — the visual was quietly reassuring where the number is
+  not. The strip now carries a **notch at the sourced average**, and the sentence leads with the
+  comparison: *"6 h a day is 2.3× the global average, and 38% of a 16-hour waking day — 2,190
+  hours a year."* Below the average it compares the other way rather than flattering. **No
+  adjective is attached to the multiple** — whether that is a lot is the reader's call, and the
+  page's job is to put it beside something (§1.5). The notch and the sentence come from one
+  constant, so they cannot disagree.
+- **The filled part of this page's strip is the scrolling, so it is `--accent-2`**, not the
+  reading accent the third tool fills it with. Same component, opposite meaning.
+
+**`tests/tools/scroll.js` — 40 checks, plain node.** This page had shipped with none, and it has
 three figures that cannot be read off the screen: whole-days-a-year (a 24-hour denominator beside a
 16-hour one), the share, and the drawn thickness with its floor. It also pins the sourced default to
 the quoted weekly figure, so the two cannot drift apart. The stamp is `?v=20261217c`.
