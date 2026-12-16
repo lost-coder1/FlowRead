@@ -4995,3 +4995,53 @@ Kept as the procedure to reuse for 16.1's billing device run.
 *Full history in [Tasks-archive.md](Tasks-archive.md).*
 
 ---
+
+### 17.11 — the speed test, second pass (2026-12-17, branch `tool-reading-speed-v2`)
+
+Four defects raised in review, plus the owner's three questions about the page.
+
+1. **The result card had no call to action.** The number landed and the page asked for
+   nothing at the one moment the reader is most interested. It now carries Play first and
+   "How long is a book at this speed?" second, with a line that quotes the figure as a book:
+   *At 446 wpm a 300-page book is 3 h 5 min of reading.*
+2. **A bare wpm figure says nothing.** Added the scale the other two tools now use — a
+   100–500 track with a notch at the average and a marker for the reader. Past either end the
+   marker stops and the key says so rather than drawing someone off the track.
+3. **The passage is fiction and the benchmark was non-fiction.** The same 2019 meta-analysis
+   gives 260 wpm for fiction and 238 for non-fiction; the page measured on a novel and printed
+   the non-fiction figure beside it. The scale's notch is now 260, both figures are named with
+   the reason, and the assumptions say a non-fiction reading would usually come out lower.
+4. **`how-long-is-this-book` was not linked from here**, though the verdict already promised
+   "both calculators". Linked from the result CTA and the assumptions.
+
+**A figure the page has just doubted is no longer built on.** Above 700 wpm the verdict tells
+the reader to run it again; quoting a book estimate in the same card contradicted it. The ask
+stays, the estimate goes (§1.5).
+
+**The empty space was the passage column, and the fix is the opposite of widening it.** The
+passage is set to the reading measure, as any passage must be — this page measures reading —
+which left the right half of a 1040px card bare. The card itself is now the column
+(`.calc--read`, 44rem, centred), so controls, passage and result read as one task. Nothing
+below 44rem is affected, so the phone layout is unchanged by it.
+
+**The mode demo stays, and is now offered rather than left below the fold.** It is the only
+place in the project where the engines run at the reader's own measured number — the landing
+page's demos are generic — so it earns its place; what it did not have was a way to be found.
+The result card now carries *See the same passage played at 446 wpm*, a link rather than a
+button so the Play button stays the only primary. The demo section's top padding was cut as
+well: a full section's worth of air above it read as the end of the page, which was the other
+half of why nobody scrolled.
+
+**`tests/tools/speed.js`** (25 checks) covers the arithmetic, the under-four-seconds guard
+clearing all three new blocks, the scale's clamp at both ends, the doubted-figure branch, and
+the stored measurement. The page's two IIFEs share one `<script>`, so the harness cuts the
+mode demo in memory at its own banner and stubs the two methods the test calls — a DOM deep
+enough to satisfy the demo would be a second renderer in a test file. The cut is asserted, so
+a moved banner fails loudly.
+
+**Found by the harness, not by a reader:** the "about average" band was a 0.05 tolerance,
+which puts 0.95× exactly on the boundary — neither branch, depending on the floating point.
+It is now the rounded multiple landing on 1, and one phrasing serves both directions.
+
+**Not deployed.** Phase B (scroll-to-books) is also still local; the stamp is at
+`20261217c` and the live site is at `b`, so one deploy carries both.

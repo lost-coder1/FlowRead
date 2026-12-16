@@ -356,6 +356,43 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
 .trade-key .read i { background: var(--accent); }
 .trade-key .feed i { background: color-mix(in srgb, var(--text-muted) 65%, var(--bg)); }
 
+/* ---------- the speed test: a reading task, laid out as one ----------
+   The passage is set to the reading measure, as any passage must be — long
+   lines are read worse, and this page measures reading. That left the right
+   half of a 1040px card empty beside it. The card itself becomes the column:
+   controls, passage and result in one measure, which is what the page is. It
+   costs nothing on a phone, where the card is already narrower than the cap. */
+.calc--read { max-width: 44rem; margin-inline: auto; }
+.passage { margin-top: var(--space-3); color: var(--text-dim); }
+
+/* A number on its own cannot say whether it is a lot. The notch is the average
+   for the kind of text the reader just read; the marker is them. No adjective
+   is attached to the comparison — that is the reader's to make (§1.5). */
+.scale { margin: var(--space-3) 0 var(--space-2); }
+.scale-track {
+  position: relative; height: 14px; border-radius: var(--r-sm);
+  background: var(--surface-2); border: 1px solid var(--border);
+  background-image: repeating-linear-gradient(to right,
+    transparent 0, transparent calc(100% / 8 - 1px),
+    var(--border) calc(100% / 8 - 1px), var(--border) calc(100% / 8));
+}
+.scale-avg {
+  position: absolute; top: -3px; bottom: -3px; width: 2px;
+  background: var(--text); opacity: 0.75;
+}
+.scale-you {
+  position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 0 3px var(--surface);
+}
+.scale-key { color: var(--text-muted); margin: var(--space-2) 0 0; }
+
+/* The one thing on this page that is below the fold at the moment it becomes
+   worth seeing. A link, not a button: the button row below it is the ask, and
+   this is a pointer to the rest of the page. */
+.demo-jump { margin-top: var(--space-2); }
+#demo-section { scroll-margin-top: 5rem; padding-top: var(--space-4); }
+
 /* ---------- what the first slider is actually worth ----------
    Minutes are weightless: everybody has an hour. The same figure as whole days
    of a year, over a strip of the waking day it comes out of, is the arithmetic
