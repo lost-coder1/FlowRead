@@ -335,12 +335,13 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
 
 /* The share of the evening being traded, shown rather than only stated. The
    filled part is what goes to reading; the track is the whole of it. */
-.trade {
-  margin-top: var(--space-3); padding-top: var(--space-3);
-  border-top: 1px solid var(--border);
-}
+/* It sits under the slider that creates it, not in a block of its own below
+   the whole card: the question is "how much of that would I read instead", and
+   the proportion IS the answer to it. Standing apart under four sliders it read
+   as a fifth control and said nothing about how small the slice is. */
+.trade { margin-top: var(--space-2); }
 .trade-bar {
-  display: flex; height: 10px; border-radius: var(--r-sm); overflow: hidden;
+  display: flex; height: 14px; border-radius: var(--r-sm); overflow: hidden;
   background: var(--surface-2); border: 1px solid var(--border);
 }
 .trade-bar i { display: block; height: 100%; transition: width var(--t-view); }
@@ -354,6 +355,43 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
 .trade-key i { width: 9px; height: 9px; border-radius: 2px; flex: none; }
 .trade-key .read i { background: var(--accent); }
 .trade-key .feed i { background: color-mix(in srgb, var(--text-muted) 65%, var(--bg)); }
+
+/* ---------- what the first slider is actually worth ----------
+   Minutes are weightless: everybody has an hour. The same figure as whole days
+   of a year, over a strip of the waking day it comes out of, is the arithmetic
+   nobody has done — so the weight is carried by the figures, not by copy
+   telling the reader how to feel about them. */
+.weigh {
+  margin-top: var(--space-2); padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+.weigh-figure {
+  display: flex; align-items: baseline; gap: 0.5em; flex-wrap: wrap;
+  margin: var(--space-2) 0 var(--space-1);
+}
+.weigh-figure .big {
+  font-family: var(--font-mono); font-size: var(--step-2); font-weight: 650;
+  color: var(--accent-2); line-height: 1; font-variant-numeric: tabular-nums;
+}
+.weigh-figure .unit { font-size: var(--step-0); color: var(--text); }
+.weigh .gauge { margin-bottom: 0; }
+
+/* The book you would read, as a thing with a width. Seen spine-on: two covers
+   and the paper between them, the whole drawn to scale against the other
+   settings and never in millimetres, which would be a claim about paper this
+   page cannot make. */
+.thick { display: flex; align-items: flex-end; min-height: 72px; margin: var(--space-2) 0; }
+.thick-book {
+  width: 160px; min-height: 7px; border-radius: 1px;
+  background:
+    repeating-linear-gradient(to bottom,
+      color-mix(in srgb, var(--text-muted) 40%, var(--bg)) 0 1px,
+      transparent 1px 3px),
+    color-mix(in srgb, var(--text-muted) 22%, var(--bg));
+  border-block: 3px solid var(--accent-2);
+  transition: height var(--t-view);
+}
+.muted-note { color: var(--text-dim); }
 
 /* ---------- the answer, as a shelf ----------
    One spine per finished book, drawn from the figure above it — the count is

@@ -13,7 +13,7 @@
 <link rel="icon" href="/assets/img/icon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
 <script>document.documentElement.className += ' js';</script>
-<link rel="stylesheet" href="/css/site.css?v=20261217b">
+<link rel="stylesheet" href="/css/site.css?v=20261217c">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -52,15 +52,33 @@
       <div class="calc-fields">
         <div class="field">
           <label for="mins">Time a day in feeds and short video
-            <span class="val" id="mins-val">2 h</span></label>
-          <input type="range" id="mins" min="10" max="360" step="5" value="120">
-          <p class="gauge">Screen Time on iPhone, or Digital Wellbeing on Android, already has this
-            number if you would rather not guess.</p>
+            <span class="val" id="mins-val">2 h 40 min</span></label>
+          <input type="range" id="mins" min="10" max="360" step="5" value="160">
+          <div class="weigh">
+            <div class="daybar-track" aria-hidden="true"><i id="feed-fill"></i></div>
+            <p class="weigh-figure">
+              <span class="big" id="feed-days">41</span>
+              <span class="unit" id="feed-days-label">whole days a year</span>
+            </p>
+            <p class="gauge" id="feed-note"></p>
+          </div>
+          <p class="gauge">Screen Time on iPhone or Digital Wellbeing on Android already holds your
+            real number. The slider starts at the global average, not at a guess.</p>
         </div>
         <div class="field">
           <label for="read">Of that, time a day you would read instead
             <span class="val" id="read-val">30 min</span></label>
           <input type="range" id="read" min="5" max="120" step="5" value="30">
+          <div class="trade">
+            <div class="trade-bar" role="img" aria-labelledby="trade-label">
+              <i class="read" id="bar-read" style="width:19%"></i>
+              <i class="feed" id="bar-feed" style="width:81%"></i>
+            </div>
+            <p class="trade-key" id="trade-label">
+              <span class="read"><i></i><span id="key-read">30 min reading</span></span>
+              <span class="feed"><i></i><span id="key-feed">2 h 10 min still scrolling</span></span>
+            </p>
+          </div>
           <p class="gauge" id="read-gauge"></p>
         </div>
         <div class="field">
@@ -68,25 +86,23 @@
             <span class="val" id="wpm-val">238 wpm</span></label>
           <input type="range" id="wpm" min="120" max="450" step="2" value="238">
           <p class="gauge" id="wpm-gauge"></p>
+          <p class="gauge">Don't know yours?
+            <a href="/tools/reading-speed/">Measure it in two minutes</a> — the test runs in this
+            browser, and this slider starts from your figure once you have one.</p>
         </div>
         <div class="field">
           <label for="pages">Length of a book you would read
             <span class="val" id="pages-val">300 pages</span></label>
           <input type="range" id="pages" min="150" max="3000" step="10" value="300">
+          <div class="thick" aria-hidden="true">
+            <div class="thick-book" id="thick"></div>
+          </div>
           <p class="gauge" id="pages-gauge"></p>
+          <p class="gauge muted-note">Thickness drawn to scale against the other lengths, not life
+            size.</p>
         </div>
       </div>
 
-      <div class="trade">
-        <div class="trade-bar" role="img" aria-labelledby="trade-label">
-          <i class="read" id="bar-read" style="width:25%"></i>
-          <i class="feed" id="bar-feed" style="width:75%"></i>
-        </div>
-        <p class="trade-key" id="trade-label">
-          <span class="read"><i></i><span id="key-read">30 min a day reading</span></span>
-          <span class="feed"><i></i><span id="key-feed">1 h 30 min a day still scrolling</span></span>
-        </p>
-      </div>
     </div>
 
     <div class="answer" aria-live="polite">
@@ -99,6 +115,14 @@
         <div class="shelf-books" id="shelf" role="img" aria-labelledby="shelf-note"></div>
         <div class="shelf-line"></div>
         <p class="shelf-note" id="shelf-note"></p>
+      </div>
+
+      <div class="answer-cta">
+        <p id="cta-line"></p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.flowread.app"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.2 17.3 12 4 21.8z"/></svg>Get it on Google Play</a>
+          <a class="btn" href="/read/">Start a book now, free</a>
+        </div>
       </div>
     </div>
   </div>
@@ -118,6 +142,14 @@
           It is a starting point, not a verdict on you — the
           <a href="/tools/reading-speed/">speed test</a> gives you your own number, and nothing on
           this page gets better by putting it higher than it is.</p>
+        <p><strong>Where the slider starts.</strong> 2 h 40 min a day is DataReportal's
+          <em>Digital 2026</em> figure for social and video platforms together — the report gives
+          <strong>18 hours and 36 minutes a week</strong> per user, and the daily figure is that
+          divided by seven. It is a global average across internet users, so it is a starting
+          point and not a statement about you; your phone has the real number. The days-a-year
+          figure beside it is the same minutes multiplied by 365, and the share is of a 16-hour
+          waking day, the same waking day
+          <a href="/tools/how-long-is-this-book/">the book calculator</a> uses.</p>
         <p><strong>Pages into words.</strong> A page is taken as <strong>275 words</strong>, which is
           typical for a trade paperback set at a normal size. Your speed is measured in words, so the
           page count has to become words somewhere; this is where, and it is the one number on this
@@ -125,6 +157,10 @@
         <p><strong>Book length.</strong> 300 pages is ordinary for general non-fiction — about 82,500
           words at the rate above. The slider goes to 3,000 for the long Victorian novels and the
           collected editions, where one book really is a year's reading.</p>
+        <p><strong>The drawn book is relative, not life size.</strong> Its width tracks the page
+          count and nothing else. A real book's thickness depends on its paper, which is not
+          something this page could know — so the drawing compares one setting with another and
+          claims no millimetres.</p>
         <p><strong>Every day.</strong> The figure assumes the reading happens on all 365 days. It
           will not. Halve it for a realistic year and the trade still holds.</p>
         <p><strong>What is not claimed.</strong> Nothing here says reading faster means
@@ -214,6 +250,13 @@
   // Fixed heights, cycled. Random heights would reshuffle the whole shelf on
   // every slider move, which reads as a glitch rather than as books.
   var H = [40, 46, 43, 36, 45, 41, 47, 38, 44, 42, 37, 46];
+  // A waking day, in minutes — the same yardstick /tools/how-long-is-this-book/
+  // uses, so the two pages do not quote one reader two different days.
+  var WAKING_MINS = 16 * 60;
+  // Pixels per page for the drawn thickness. It is a RELATIVE drawing and the
+  // page says so: a real book's thickness depends on its paper, which is not
+  // something this page could know (§1.5).
+  var PX_PER_PAGE = 0.058;
 
   var els = {
     mins: document.getElementById('mins'),
@@ -238,7 +281,13 @@
     keyRead: document.getElementById('key-read'),
     keyFeed: document.getElementById('key-feed'),
     shelf: document.getElementById('shelf'),
-    shelfNote: document.getElementById('shelf-note')
+    shelfNote: document.getElementById('shelf-note'),
+    feedFill: document.getElementById('feed-fill'),
+    feedDays: document.getElementById('feed-days'),
+    feedDaysLabel: document.getElementById('feed-days-label'),
+    feedNote: document.getElementById('feed-note'),
+    thick: document.getElementById('thick'),
+    ctaLine: document.getElementById('cta-line')
   };
   var nf = new Intl.NumberFormat('en-US');
 
@@ -261,13 +310,20 @@
     return 'Well above average. How much is taken in at this pace varies a lot, so nothing here treats it as better.';
   }
 
+  /* The share comes FIRST, both ways round, because the question the slider
+     actually raises is "how much am I giving up" and the answer is "a fifth of
+     it, and the rest is untouched". The old copy named the share in two bands
+     out of five, so the reader had to work it out exactly where it mattered. */
   function readNote(read, mins) {
     var share = Math.round(read / mins * 100);
-    if (read <= 10) return 'A few pages in a queue. This is the size of change that survives.';
-    if (share <= 25) return 'About a quarter of the time above, left alone the rest of the day.';
-    if (share <= 60) return 'Roughly ' + share + '% of it. Ambitious, but a real evening looks like this.';
-    if (share < 100) return 'Most of the time above. Worth asking whether you would keep this up in March.';
-    return 'All of it. The honest answer is that almost nobody does this — try a smaller number too.';
+    var s = share >= 100
+      ? 'All of the time above. '
+      : share + '% of the time above, and the other ' + (100 - share) + '% is untouched. ';
+    if (share >= 100) return s + 'Almost nobody does this — try a smaller number too.';
+    if (read <= 10) return s + 'A few pages in a queue, which is the size of change that survives.';
+    if (share <= 25) return s + 'Small enough to hold on a bad week.';
+    if (share <= 60) return s + 'Ambitious, but a real evening looks like this.';
+    return s + 'Most of it. Worth asking whether you would keep this up in March.';
   }
 
   function pagesNote(pages) {
@@ -277,6 +333,33 @@
     if (pages <= 450) return s + ' — an ordinary novel or general non-fiction.';
     if (pages <= 900) return s + ' — a long novel, or a serious history.';
     return s + ' — a Victorian doorstop or a collected edition.';
+  }
+
+  /* WHAT THE FIRST SLIDER IS ACTUALLY WORTH. A number of minutes is weightless
+     — everyone has an hour. The same figure as whole days of the year, and as a
+     share of a waking day, is the thing nobody has done the arithmetic on. Both
+     are arithmetic from the slider and the stated 16-hour day; nothing here is
+     a claim about anyone's life (§1.5), and there is no second sentence telling
+     the reader how to feel about it. */
+  function drawFeed(mins) {
+    var hoursYear = mins * 365 / 60;
+    var days = mins * 365 / 1440;
+    var shown = days >= 10 ? Math.round(days) : Math.round(days * 10) / 10;
+    out.feedFill.style.width = Math.min(100, mins / WAKING_MINS * 100) + '%';
+    out.feedDays.textContent = nf.format(shown);
+    out.feedDaysLabel.textContent = (shown === 1 ? 'whole day a year' : 'whole days a year');
+    out.feedNote.textContent = hrs(mins) + ' a day is ' +
+      Math.round(mins / WAKING_MINS * 100) + '% of a 16-hour waking day — ' +
+      nf.format(Math.round(hoursYear)) + ' hours a year, drawn above as one block an hour.';
+  }
+
+  /* A page count is a number; a book is a thing you can see is heavy. The book
+     lies flat and its THICKNESS is the height, which is the dimension the
+     question asks about — spine-on, 300 pages drew as a sliver taller than it
+     was wide, which reads as anything but a book. Linear in pages with a floor,
+     so the thinnest setting is still a book and not a line. */
+  function drawThickness(pages) {
+    out.thick.style.height = Math.max(7, Math.round(pages * PX_PER_PAGE)) + 'px';
   }
 
   function drawShelf(books) {
@@ -327,6 +410,8 @@
     out.wpm.textContent = wpm + ' wpm';
     out.pages.textContent = nf.format(pages) + ' pages';
 
+    drawFeed(mins);
+    drawThickness(pages);
     out.readGauge.textContent = readNote(read, mins);
     out.wpmGauge.textContent = wpmNote(wpm);
     out.pagesGauge.textContent = pagesNote(pages);
@@ -340,14 +425,25 @@
     var share = read / mins * 100;
     out.barRead.style.width = share + '%';
     out.barFeed.style.width = (100 - share) + '%';
-    out.keyRead.textContent = hrs(read) + ' a day reading';
-    out.keyFeed.textContent = hrs(mins - read) + ' a day still scrolling';
+    out.keyRead.textContent = hrs(read) + ' reading';
+    out.keyFeed.textContent = hrs(mins - read) + ' still scrolling';
 
     out.formula.textContent = read + ' min × ' + wpm + ' words/min × 365 days ÷ ('
       + nf.format(pages) + ' pages × ' + WORDS_PER_PAGE + ' words) = '
       + (books < 10 ? books.toFixed(1) : nf.format(Math.round(books))) + ' books';
 
     drawShelf(books);
+
+    /* The ask, where the answer is. It names the two figures the reader just
+       made — the books and the minutes — because the claim is that the minutes
+       are the hard part, and the page has just shown what they are worth. */
+    out.ctaLine.textContent = (books < 1
+      ? 'Even at this setting it is a book you have not read yet, and ' + hrs(read) +
+        ' a day is the whole of it. '
+      : (books < 10 ? books.toFixed(1) : nf.format(Math.round(books))) + ' books a year is ' +
+        hrs(read) + ' a day, every day. ') +
+      'The arithmetic is the easy part — FlowRead offers you those minutes inside the app ' +
+      'that usually takes them, and lets you carry on with one tap.';
   }
 
   /* A speed measured on /tools/reading-speed/ and kept in this browser. It
@@ -372,6 +468,6 @@
   render();
 })();
 </script>
-<script src="/js/site.js?v=20261217b" defer></script>
+<script src="/js/site.js?v=20261217c" defer></script>
 </body>
 </html>

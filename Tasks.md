@@ -978,6 +978,45 @@ in one day (§28.4), and the first live read after the deploy came back as the *
 browser's own cache of the HTML, which is exactly what the letter is for.
 
 
+### scroll-to-books, second pass — six owner notes, 2026-12-17 (built, deploy owed)
+
+Branch `tool-scroll-to-books-v2`. The arithmetic is untouched; every change is about whether the
+questions land.
+
+1. **Question 1 had no weight, and its default was a guess.** Minutes are weightless — everybody
+   has an hour. It now carries the same minutes as **whole days of a year** (a 24-hour day) over a
+   **strip of the waking day** they come out of, which is the arithmetic nobody has done: 2 h 40 min
+   is 41 whole days and 973 hours a year. **The weight is in the figures, with no sentence telling
+   the reader how to feel about them** (§1.6 in spirit — this page may not flatter and may not
+   scold). **The default is now sourced**: DataReportal's *Digital 2026* gives **18 h 36 min a
+   week** for social plus video, and 160 min is that divided by seven on the slider's 5-minute step.
+   The source, the division and the two denominators are all named in the assumptions, because a
+   default that looks authoritative had better be. **Verified against the report itself, not
+   recalled** — the first read came back as a model summary and was re-fetched until the sentence
+   was verbatim, which is the same bar `blog/average-reading-speed` set.
+2. **Question 2 now leads with the share, both ways round.** *"19% of the time above, and the other
+   81% is untouched."* The old copy named the share in two bands out of five, so the reader had to
+   work it out exactly where it mattered.
+3. **The speed test is offered beside the speed slider**, as it now is on the third tool. It was
+   only in the assumptions block, which is the last place a reader looks and the one place they are
+   not asking the question.
+4. **A book length is drawn.** The book lies flat and its **thickness is the height**, which is the
+   dimension the question asks about: 150 pages is 9px, 3,000 is 174. Spine-on it drew as a sliver
+   taller than it was wide, which reads as anything but a book. **Relative, never millimetres** —
+   real thickness is a property of paper, which this page cannot know, and it says so twice.
+5. **The trade block was a fifth control.** Standing under all four sliders it read as another
+   input and said nothing about how small the slice is. It now sits **under the slider that creates
+   it** — the proportion *is* the answer to question 2 — taller (14px), and its key names what is
+   **kept** rather than only what is given up.
+6. **A call to action inside the answer card**, as on the third tool, naming the two figures the
+   reader just made: *"32 books a year is 30 min a day, every day."* Play primary, `/read` second
+   (17.21).
+
+**`tests/tools/scroll.js` — 37 checks, plain node.** This page had shipped with none, and it has
+three figures that cannot be read off the screen: whole-days-a-year (a 24-hour denominator beside a
+16-hour one), the share, and the drawn thickness with its floor. It also pins the sourced default to
+the quoted weekly figure, so the two cannot drift apart. The stamp is `?v=20261217c`.
+
 ### `/tools/` kept, and given a job — 2026-12-10
 
 **The question was whether a tools index earns a page at all.** At 170 words against the
