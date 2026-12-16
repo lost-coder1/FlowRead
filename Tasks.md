@@ -5076,3 +5076,19 @@ back exactly the row's height, which is the height of the words — and crops th
 line, with a fade so it reads as a screen continuing below rather than a picture with its
 bottom cut off. Measured at 1440: both columns' feet at 1823px, delta 0. Below 58rem the rule
 does not apply and the phone is whole, as it is on a phone.
+
+**The screenshot in that column was a stale screen, and is replaced (owner, 2026-12-17).** It
+was `own-books.webp`, taken before EPUB, so the import grid it showed had no EPUB card — a
+page selling a reader that opens EPUBs, illustrated by a screen that cannot. Rebuilt from the
+owner's own capture as `assets/img/import-epub.webp` (540×1101, the device's own aspect).
+**`site/index.html` still carries the old shot** in the same position, with an alt that lists
+the pre-EPUB cards; swapping it there is a separate call, not taken here.
+
+**Deployed 2026-12-17.** Ten files: every page (the `?v=20261217c` stamp moved on all of
+them), `css/site.css`, `css/landing.css` and the new image. Cache cleared, then each text file
+fetched back and `cmp`-ed **byte-identical** against the local file, and the image verified the
+way §28.4 requires of a binary — **decoded**: 540×1101 both sides, pixels identical, and in
+this case the bytes matched too. Live page re-tested end to end afterwards: the result scrolls
+into view on *I've finished*, the card's left edge and the h1 are both at the same x, the two
+workings columns' feet are level to the pixel, and the image served is `import-epub.webp`.
+This deploy also carried **Phase B (scroll-to-books)**, which had been waiting.
