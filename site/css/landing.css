@@ -2,7 +2,7 @@
    Layout only — every colour, radius and timing is a token from §15.
    Imports the shared chrome so the nav and footer match the other pages. */
 
-@import url("site.css?v=20261214");
+@import url("site.css?v=20261216");
 
 /* ---------- hero ---------- */
 .hero { padding-block: clamp(3.5rem, 8vw, 7rem) clamp(3rem, 6vw, 5rem); overflow: hidden; }
@@ -241,3 +241,15 @@
   .applogos .label:first-child { white-space: nowrap; }
   .applogos .label:last-child { display: none; }
 }
+
+/* The live-reader invitation under the five mode cards. The cards are static
+   mock-ups and say so; this is the line that turns them into something the
+   visitor can do, and it sits here rather than in the hero because the hero's
+   job is the Play button (§21 — /read is a funnel, not a second product). Left
+   aligned like every other block on the page, and a secondary .btn, so it
+   never competes with the store CTA. */
+.try-live {
+  margin-top: var(--space-4);
+  display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap;
+}
+.try-live p { margin: 0; color: var(--text-2); max-width: 38rem; }

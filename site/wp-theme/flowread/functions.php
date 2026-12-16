@@ -52,7 +52,7 @@ function flowread_site_root_url() {
  * be forgotten, and the static pages' own `?v=` is the same idea written by
  * hand because they have no PHP to ask.
  */
-function flowread_asset_ver( $root_relative, $fallback = '20261214' ) {
+function flowread_asset_ver( $root_relative, $fallback = '20261216' ) {
 	// ABSPATH is the WordPress root (.../public_html/blog/); the shared assets
 	// sit one level up, at the document root the static pages are served from.
 	$path = dirname( untrailingslashit( ABSPATH ) ) . $root_relative;
@@ -98,6 +98,7 @@ function flowread_fallback_nav() {
 		<a href="/#reading"><?php esc_html_e( 'Reading', 'flowread' ); ?></a>
 		<a href="/#pricing"><?php esc_html_e( 'Pricing', 'flowread' ); ?></a>
 		<a href="/tools/"><?php esc_html_e( 'Tools', 'flowread' ); ?></a>
+		<a href="/read/"><?php esc_html_e( 'Web reader', 'flowread' ); ?></a>
 		<a href="/blog/" aria-current="page"><?php esc_html_e( 'Blog', 'flowread' ); ?></a>
 	</nav>
 	<?php

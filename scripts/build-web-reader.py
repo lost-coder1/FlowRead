@@ -469,6 +469,12 @@ def site_chrome_markup():
     if not m:
         fail("site/index.html has no <header class=\"site-head\"> to lift")
     head = re.sub(r'href="#', 'href="/#', m.group(0))
+    # The nav now carries a link to this very page. Every other page marks its
+    # own entry, and a nav that does not is a nav you cannot locate yourself in.
+    head, marked = re.subn(r'<a href="/read/"(?![^>]*aria-current)',
+                           '<a href="/read/" aria-current="page"', head, count=1)
+    if not marked:
+        fail("site/index.html's nav has no /read/ link to mark as the current page")
     return (
         '<div class="fr-chrome">\n' + head + '\n</div>\n'
         '<script src="/js/site.js" defer></script>\n'

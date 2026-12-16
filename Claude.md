@@ -1845,6 +1845,12 @@ useflowread.com/            custom landing            — hand-built, §15 palet
   from now.
 - **Hostinger for three years is accepted** (owner), with the renewal price understood to be higher
   than the term price and DNS delegated to Cloudflare.
+- **The static pages stamp `?v=YYYYMMDD` by hand, and a changed stylesheet is not deployed until
+  that stamp moves** (2026-12-16). The theme derives its version from `filemtime`; the hand-built
+  pages cannot, so `site.css`, `landing.css` and `site.js` carry one date across every page and the
+  `@import` inside `landing.css`. A deploy that uploads the file and leaves the stamp alone
+  byte-verifies perfectly and changes nothing a returning visitor sees — which is how it was found.
+  **Byte-verification proves the file is on the server, never that a browser will fetch it.**
 - **§21's byte-identical check holds for text and cannot hold for images on this host** (measured
   2026-12-16). The server re-encodes an uploaded PNG and stamps EXIF into it, so the hosted bytes
   are never the bytes sent — `icon-512.png` came back 204,641 bytes against 186,831 uploaded. The
