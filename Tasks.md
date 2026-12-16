@@ -5067,3 +5067,12 @@ It is now the rounded multiple landing on 1, and one phrasing serves both direct
 cached `site.css?v=20261217c` across reloads and showed the old centred card. §28.4's stamp
 rule is about exactly this; the stamp is already at `c` and still unpublished, so one deploy
 carries Phase B and this.
+
+**The two columns now end level (owner, 2026-12-17).** The phone ran several hundred pixels
+past the prose beside it, because a grid row takes the height of its taller column and a
+fixed-aspect screenshot beside reflowing text will never match by accident. `workings--level`
+takes the media column out of that measurement — `height: 0`, then `min-height: 100%` gives it
+back exactly the row's height, which is the height of the words — and crops the phone at that
+line, with a fade so it reads as a screen continuing below rather than a picture with its
+bottom cut off. Measured at 1440: both columns' feet at 1823px, delta 0. Below 58rem the rule
+does not apply and the phone is whole, as it is on a phone.

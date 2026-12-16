@@ -529,6 +529,22 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
      with the text being read and clear of the sticky header. */
   .workings .trade-media { position: sticky; top: calc(56px + var(--space-3)); }
 }
+/* THE TWO COLUMNS END LEVEL, which a fixed-aspect phone beside reflowing prose
+   cannot otherwise promise: the grid row takes the height of whichever column
+   is taller, so the phone simply ran on past the text beside it. `height: 0`
+   takes the media column out of that measurement entirely and `min-height:100%`
+   gives it back exactly the row's height — the height of the words — so the
+   phone is cropped at the foot of the prose rather than setting the foot
+   itself. The fade is what makes the crop read as a screen continuing below,
+   instead of a photograph with its bottom cut off. */
+@media (min-width: 58rem) {
+  .workings--level .trade-media {
+    height: 0; min-height: 100%; overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 99%);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent 99%);
+  }
+}
+
 /* The column leads with the words and ends on the phone, whose foot lines up
    with the foot of the assumptions beside it. */
 .trade-media { display: flex; flex-direction: column; }
