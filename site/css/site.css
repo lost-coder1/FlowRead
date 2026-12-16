@@ -356,6 +356,46 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
 .trade-key .read i { background: var(--accent); }
 .trade-key .feed i { background: color-mix(in srgb, var(--text-muted) 65%, var(--bg)); }
 
+/* ---------- the speed test: a reading task, laid out as one ----------
+   The passage is set to the reading measure, as any passage must be — long
+   lines are read worse, and this page measures reading. That left the right
+   half of a 1040px card empty beside it. The card itself becomes the column:
+   controls, passage and result in one measure, which is what the page is. It
+   costs nothing on a phone, where the card is already narrower than the cap. */
+/* Narrow, and LEFT — centring it left the card out of step with the heading
+   above it, which is the one thing on the page it has to line up with. */
+.calc--read { max-width: 44rem; }
+.calc--read .readout { scroll-margin-top: calc(56px + var(--space-3)); }
+.passage { margin-top: var(--space-3); color: var(--text-dim); }
+
+/* A number on its own cannot say whether it is a lot. The notch is the average
+   for the kind of text the reader just read; the marker is them. No adjective
+   is attached to the comparison — that is the reader's to make (§1.5). */
+.scale { margin: var(--space-3) 0 var(--space-2); }
+.scale-track {
+  position: relative; height: 14px; border-radius: var(--r-sm);
+  background: var(--surface-2); border: 1px solid var(--border);
+  background-image: repeating-linear-gradient(to right,
+    transparent 0, transparent calc(100% / 8 - 1px),
+    var(--border) calc(100% / 8 - 1px), var(--border) calc(100% / 8));
+}
+.scale-avg {
+  position: absolute; top: -3px; bottom: -3px; width: 2px;
+  background: var(--text); opacity: 0.75;
+}
+.scale-you {
+  position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px;
+  border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 0 3px var(--surface);
+}
+.scale-key { color: var(--text-muted); margin: var(--space-2) 0 0; }
+
+/* The one thing on this page that is below the fold at the moment it becomes
+   worth seeing. A link, not a button: the button row below it is the ask, and
+   this is a pointer to the rest of the page. */
+.demo-jump { margin-top: var(--space-2); }
+#demo-section { scroll-margin-top: 5rem; padding-top: var(--space-4); }
+
 /* ---------- what the first slider is actually worth ----------
    Minutes are weightless: everybody has an hour. The same figure as whole days
    of a year, over a strip of the waking day it comes out of, is the arithmetic
@@ -489,6 +529,22 @@ a.card:hover { border-color: var(--accent-2); background: var(--surface-2); }
      with the text being read and clear of the sticky header. */
   .workings .trade-media { position: sticky; top: calc(56px + var(--space-3)); }
 }
+/* THE TWO COLUMNS END LEVEL, which a fixed-aspect phone beside reflowing prose
+   cannot otherwise promise: the grid row takes the height of whichever column
+   is taller, so the phone simply ran on past the text beside it. `height: 0`
+   takes the media column out of that measurement entirely and `min-height:100%`
+   gives it back exactly the row's height — the height of the words — so the
+   phone is cropped at the foot of the prose rather than setting the foot
+   itself. The fade is what makes the crop read as a screen continuing below,
+   instead of a photograph with its bottom cut off. */
+@media (min-width: 58rem) {
+  .workings--level .trade-media {
+    height: 0; min-height: 100%; overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 99%);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent 99%);
+  }
+}
+
 /* The column leads with the words and ends on the phone, whose foot lines up
    with the foot of the assumptions beside it. */
 .trade-media { display: flex; flex-direction: column; }

@@ -46,7 +46,7 @@
         press done the moment you finish the last line.</p>
     </div>
 
-    <div class="calc">
+    <div class="calc calc--read">
       <div class="btn-row">
         <button class="btn btn-primary" id="start">Start reading</button>
         <button class="btn" id="done" disabled>I've finished</button>
@@ -54,7 +54,7 @@
         <span class="mono muted" id="clock" aria-live="off">0.0 s</span>
       </div>
 
-      <article id="passage" class="prose" style="margin-top:var(--space-3); color:var(--text-dim)" aria-hidden="true">
+      <article id="passage" class="prose passage" aria-hidden="true">
         <p>It was the best of times, it was the worst of times, it was the age of wisdom, it was
         the age of foolishness, it was the epoch of belief, it was the epoch of incredulity, it was
         the season of Light, it was the season of Darkness, it was the spring of hope, it was the
@@ -72,7 +72,28 @@
         <span class="big mono" id="wpm">—</span>
         <p class="muted">words a minute</p>
         <p class="small mono" id="detail"></p>
+
+        <div class="scale" id="scale" hidden>
+          <div class="scale-track" aria-hidden="true">
+            <b class="scale-avg" id="scale-avg"></b>
+            <i class="scale-you" id="scale-you"></i>
+          </div>
+          <p class="small scale-key" id="scale-key"></p>
+        </div>
+
         <p class="small" id="verdict"></p>
+
+        <p class="demo-jump" id="demo-jump" hidden>
+          <a href="#demo-section" id="demo-jump-link">See the same passage played at your speed</a>
+        </p>
+
+        <div class="answer-cta" id="result-cta" hidden>
+          <p id="cta-line"></p>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.flowread.app"><svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2.2 17.3 12 4 21.8z"/></svg>Get it on Google Play</a>
+            <a class="btn" href="/tools/how-long-is-this-book/">How long is a book at this speed?</a>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -105,7 +126,7 @@
       <p class="small muted demo-caveat" id="demo-blurb"></p>
     </div>
 
-    <p class="note prose" style="margin-top:var(--space-3)">This is a taste, not the app: one fixed
+    <p class="note" style="margin-top:var(--space-3)">This is a taste, not the app: one fixed
       passage, no settings, nothing kept. In FlowRead all five modes run on your own books and share
       one position, so you can switch mid-sentence and carry on where you were.</p>
   </div>
@@ -113,21 +134,45 @@
 
 <section class="section">
   <div class="wrap">
+    <div class="section-head">
+      <h2>What this number is, and is not</h2>
+      <p class="mono formula">wpm = words ÷ (seconds ÷ 60)</p>
+    </div>
+
+    <div class="workings workings--level">
     <div class="assumptions prose">
       <p><strong>The passage.</strong> The opening of <em>A Tale of Two Cities</em>, which is in the
         public domain. Word count is taken from the text on this page, not estimated.</p>
       <p><strong>What this measures.</strong> One pass, one passage, on a screen. It does not test
         comprehension, and a single reading varies by mood, tiredness and how interesting the text
         is. Treat it as a rough number for the
-        <a href="/tools/scroll-to-books/">books calculator</a>, not a score.</p>
-      <p><strong>For reference</strong>, a 2019 meta-analysis of 190 studies put average silent
-        reading of English non-fiction at about 238 words a minute. Faster is not better if you
-        stop taking it in.</p>
+        <a href="/tools/scroll-to-books/">books calculator</a> and
+        <a href="/tools/how-long-is-this-book/">the book-length calculator</a>, not a score.</p>
+      <p><strong>You are compared against fiction, because you read fiction.</strong> The same 2019
+        meta-analysis of 190 studies puts silent reading of English <em>fiction</em> at about
+        <strong>260</strong> words a minute and non-fiction at <strong>238</strong>, and the
+        passage above is a novel — so 260 is the figure on the scale. Measured on non-fiction your
+        own number would usually come out a little lower. Faster is not better if you stop taking
+        it in.</p>
       <p><strong>Nothing leaves this page.</strong> No account, no result stored.</p>
       <p><strong>The mode demo.</strong> It plays at the number you measured and follows the same
         timing rules the app uses, including the longer pause at a full stop. It does not measure
         anything: RSVP, Chunk and Scroll are played at a speed you set, so timing yourself in them
         would measure the setting, not the reading.</p>
+    </div>
+
+      <div class="trade-media">
+        <h3>A speed is not a habit</h3>
+        <p>Reading faster shortens a book. It does not get the book opened on the evening you had
+          other plans — which is the half of this a number cannot help with. In the app all five
+          modes run on your own files and share one position, so switching mid-sentence costs
+          nothing.</p>
+        <div class="device device--sm">
+          <div class="device-screen">
+            <img src="/assets/img/import-epub.webp" width="540" height="1101" loading="lazy" decoding="async" alt="">
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -191,6 +236,84 @@
   var wpmOut = document.getElementById('wpm');
   var detail = document.getElementById('detail');
   var verdict = document.getElementById('verdict');
+  var scale = document.getElementById('scale');
+  var scaleYou = document.getElementById('scale-you');
+  var scaleAvg = document.getElementById('scale-avg');
+  var scaleKey = document.getElementById('scale-key');
+  var demoJump = document.getElementById('demo-jump');
+  var demoJumpLink = document.getElementById('demo-jump-link');
+  var resultCta = document.getElementById('result-cta');
+  var ctaLine = document.getElementById('cta-line');
+
+  /* THE PASSAGE IS FICTION, SO THE COMPARISON IS FICTION. The same 2019
+     meta-analysis gives 260 wpm for silent reading of English fiction and 238
+     for non-fiction; this page used to print a number taken on a novel and set
+     it beside the non-fiction figure, which is a quiet mismatch of exactly the
+     kind §1.5 is about. Named on the page, both figures, with the reason. */
+  var FICTION_WPM = 260;
+  // The scale a result is drawn on. Wide enough to hold an ordinary reader and
+  // a quick one; past either end the marker stops and the key says so, rather
+  // than drawing someone off the track.
+  var SCALE_MIN = 100, SCALE_MAX = 500;
+  // The book the result is quoted against, matching the other two tools.
+  var BOOK_PAGES = 300, WORDS_PER_PAGE = 275;
+
+  /* Carried by the reader's own tap, never volunteered: this runs on "I've
+     finished" and nowhere else. Motion is dropped for anyone who asks for it to
+     be, the way §25 honours the same preference in the app. */
+  function revealResult() {
+    if (!result.scrollIntoView) return;
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try { result.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); }
+    catch (e) { result.scrollIntoView(); }
+  }
+
+  function hrs(mins) {
+    var h = Math.floor(mins / 60), m = Math.round(mins % 60);
+    if (h && m) return h + ' h ' + m + ' min';
+    if (h) return h + ' h';
+    return m + ' min';
+  }
+
+  /* A NUMBER ON ITS OWN CANNOT SAY WHETHER IT IS A LOT. 312 wpm means nothing
+     to someone who has never measured anything; against a notch at the average
+     it means something immediately. Same device as the other two tools, same
+     rule: the page puts the figure beside something and attaches no adjective
+     to it (§1.5). */
+  function drawScale(wpm) {
+    var pos = (wpm - SCALE_MIN) / (SCALE_MAX - SCALE_MIN) * 100;
+    scaleYou.style.left = Math.max(0, Math.min(100, pos)) + '%';
+    scaleAvg.style.left = ((FICTION_WPM - SCALE_MIN) / (SCALE_MAX - SCALE_MIN) * 100) + '%';
+    /* One phrasing in both directions — "1.05× under it" was both awkward and a
+       second way of saying the same thing. And the band for "about average" is
+       the rounded multiple landing exactly on 1, not a tolerance: a tolerance
+       of 0.05 puts 0.95 on the boundary, where it is neither branch depending
+       on how the floating point falls. The harness found that, not a reader. */
+    var times = Math.round(wpm / FICTION_WPM * 100) / 100;
+    var against = times === 1 ? 'right about the average' : times + '× the average';
+    scaleKey.textContent = 'The notch is ' + FICTION_WPM + ' wpm, the average for silent reading ' +
+      'of fiction. Yours is ' + against + (pos > 100 ? ', past the end of the scale' : '') + '.';
+    scale.hidden = false;
+  }
+
+  function drawAfter(wpm, doubted) {
+    demoJumpLink.textContent = 'See the same passage played at ' + wpm + ' wpm';
+    demoJump.hidden = false;
+    /* A FIGURE THE PAGE HAS JUST DOUBTED MAY NOT BE BUILT ON. Above 700 wpm the
+       verdict says to run it again, so quoting "a 300-page book is 34 minutes"
+       beside it would be the page contradicting itself in the same card — a
+       confident wrong number with a warning printed above it (§1.5). The ask
+       stays; only the estimate goes. */
+    ctaLine.textContent = doubted
+      ? 'Run it again at a reading pace for a figure worth building on. Either way, the hours ' +
+        'are the hard part, not the speed — which is what FlowRead is for: a few pages inside ' +
+        'the app that usually takes your evening, and one tap to carry on.'
+      : 'At ' + wpm + ' wpm a ' + BOOK_PAGES + '-page book is ' +
+        hrs(BOOK_PAGES * WORDS_PER_PAGE / wpm) + ' of reading. Finding those hours is the part ' +
+        'FlowRead is for: it offers you a few pages inside the app that usually takes your ' +
+        'evening, and lets you carry on with one tap.';
+    resultCta.hidden = false;
+  }
 
   // Counted from the DOM, so editing the passage can never make the number a lie.
   var words = passage.textContent.trim().split(/\s+/).filter(function (w) {
@@ -228,6 +351,10 @@
       wpmOut.textContent = '—';
       detail.textContent = secs.toFixed(1) + ' s for ' + words + ' words';
       verdict.textContent = 'That was too quick to be a reading of it. Press try again.';
+      /* Nothing was measured, so nothing is drawn, offered or compared: a scale
+         with a marker on it would be the fantasy the guard above exists to
+         refuse (§1.5). */
+      scale.hidden = true; demoJump.hidden = true; resultCta.hidden = true;
       return;
     }
     var wpm = Math.round(words / (secs / 60));
@@ -242,6 +369,9 @@
        Wrapped because private-mode Safari throws on write rather than refusing:
        a measurement the reader can see must not be lost to a storage error. */
     try { if (window.localStorage) localStorage.setItem('fr_tool_wpm', String(wpm)); } catch (e) {}
+    drawScale(wpm);
+    drawAfter(wpm, wpm > 700);
+    revealResult();
     Demo.show(wpm);
   });
 

@@ -4995,3 +4995,100 @@ Kept as the procedure to reuse for 16.1's billing device run.
 *Full history in [Tasks-archive.md](Tasks-archive.md).*
 
 ---
+
+### 17.11 — the speed test, second pass (2026-12-17, branch `tool-reading-speed-v2`)
+
+Four defects raised in review, plus the owner's three questions about the page.
+
+1. **The result card had no call to action.** The number landed and the page asked for
+   nothing at the one moment the reader is most interested. It now carries Play first and
+   "How long is a book at this speed?" second, with a line that quotes the figure as a book:
+   *At 446 wpm a 300-page book is 3 h 5 min of reading.*
+2. **A bare wpm figure says nothing.** Added the scale the other two tools now use — a
+   100–500 track with a notch at the average and a marker for the reader. Past either end the
+   marker stops and the key says so rather than drawing someone off the track.
+3. **The passage is fiction and the benchmark was non-fiction.** The same 2019 meta-analysis
+   gives 260 wpm for fiction and 238 for non-fiction; the page measured on a novel and printed
+   the non-fiction figure beside it. The scale's notch is now 260, both figures are named with
+   the reason, and the assumptions say a non-fiction reading would usually come out lower.
+4. **`how-long-is-this-book` was not linked from here**, though the verdict already promised
+   "both calculators". Linked from the result CTA and the assumptions.
+
+**A figure the page has just doubted is no longer built on.** Above 700 wpm the verdict tells
+the reader to run it again; quoting a book estimate in the same card contradicted it. The ask
+stays, the estimate goes (§1.5).
+
+**The empty space was the passage column, and the fix is the opposite of widening it.** The
+passage is set to the reading measure, as any passage must be — this page measures reading —
+which left the right half of a 1040px card bare. The card itself is now the column
+(`.calc--read`, 44rem, centred), so controls, passage and result read as one task. Nothing
+below 44rem is affected, so the phone layout is unchanged by it.
+
+**The mode demo stays, and is now offered rather than left below the fold.** It is the only
+place in the project where the engines run at the reader's own measured number — the landing
+page's demos are generic — so it earns its place; what it did not have was a way to be found.
+The result card now carries *See the same passage played at 446 wpm*, a link rather than a
+button so the Play button stays the only primary. The demo section's top padding was cut as
+well: a full section's worth of air above it read as the end of the page, which was the other
+half of why nobody scrolled.
+
+**`tests/tools/speed.js`** (25 checks) covers the arithmetic, the under-four-seconds guard
+clearing all three new blocks, the scale's clamp at both ends, the doubted-figure branch, and
+the stored measurement. The page's two IIFEs share one `<script>`, so the harness cuts the
+mode demo in memory at its own banner and stubs the two methods the test calls — a DOM deep
+enough to satisfy the demo would be a second renderer in a test file. The cut is asserted, so
+a moved banner fails loudly.
+
+**Found by the harness, not by a reader:** the "about average" band was a 0.05 tolerance,
+which puts 0.95× exactly on the boundary — neither branch, depending on the floating point.
+It is now the rounded multiple landing on 1, and one phrasing serves both directions.
+
+**Not deployed.** Phase B (scroll-to-books) is also still local; the stamp is at
+`20261217c` and the live site is at `b`, so one deploy carries both.
+
+**Second round on the same branch, from the owner's screenshot (2026-12-17).**
+
+- **The centred card broke the one alignment that matters.** Narrowing it was right; centring
+  it left the card out of step with the heading above it. It is narrow and *left* now, so the
+  card's left edge and the h1 share a line (verified at 1440: both at 200px).
+- **"I've finished" appeared to do nothing, and that is why nobody found the demo.** The
+  buttons sit at the *top* of the card and the result renders below the whole passage, so on a
+  normal-length reading the result — and the link to the demo under it — was off screen at the
+  moment of the tap. The page now carries the reader to the result on that tap, and only on
+  that tap; `prefers-reduced-motion` drops the animation, as §25 does in the app.
+- **The assumptions section had no heading and no second column**, so it was a narrow strip of
+  small text against an empty half-page. It takes the shape the other two tools already use:
+  a `section-head` with the formula, then `.workings` — the assumptions on the left and
+  *A speed is not a habit* with the reader screenshot on the right.
+- **The note after the demo card** was capped at the reading measure inside a full-width wrap,
+  so it hugged the left edge of the card it belongs to. It is the card's width now.
+
+**Noted for the deploy:** the stale-stylesheet trap bit locally too — the browser kept the
+cached `site.css?v=20261217c` across reloads and showed the old centred card. §28.4's stamp
+rule is about exactly this; the stamp is already at `c` and still unpublished, so one deploy
+carries Phase B and this.
+
+**The two columns now end level (owner, 2026-12-17).** The phone ran several hundred pixels
+past the prose beside it, because a grid row takes the height of its taller column and a
+fixed-aspect screenshot beside reflowing text will never match by accident. `workings--level`
+takes the media column out of that measurement — `height: 0`, then `min-height: 100%` gives it
+back exactly the row's height, which is the height of the words — and crops the phone at that
+line, with a fade so it reads as a screen continuing below rather than a picture with its
+bottom cut off. Measured at 1440: both columns' feet at 1823px, delta 0. Below 58rem the rule
+does not apply and the phone is whole, as it is on a phone.
+
+**The screenshot in that column was a stale screen, and is replaced (owner, 2026-12-17).** It
+was `own-books.webp`, taken before EPUB, so the import grid it showed had no EPUB card — a
+page selling a reader that opens EPUBs, illustrated by a screen that cannot. Rebuilt from the
+owner's own capture as `assets/img/import-epub.webp` (540×1101, the device's own aspect).
+**`site/index.html` still carries the old shot** in the same position, with an alt that lists
+the pre-EPUB cards; swapping it there is a separate call, not taken here.
+
+**Deployed 2026-12-17.** Ten files: every page (the `?v=20261217c` stamp moved on all of
+them), `css/site.css`, `css/landing.css` and the new image. Cache cleared, then each text file
+fetched back and `cmp`-ed **byte-identical** against the local file, and the image verified the
+way §28.4 requires of a binary — **decoded**: 540×1101 both sides, pixels identical, and in
+this case the bytes matched too. Live page re-tested end to end afterwards: the result scrolls
+into view on *I've finished*, the card's left edge and the h1 are both at the same x, the two
+workings columns' feet are level to the pixel, and the image served is `import-epub.webp`.
+This deploy also carried **Phase B (scroll-to-books)**, which had been waiting.
