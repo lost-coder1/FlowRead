@@ -26,6 +26,15 @@ owes only its upload.** `web-reader` is merged to `master` (`e0d77c1`). Also cor
 the debug build had been given a suffixed `applicationId`, which took Play Billing — and so §24's
 whole Pro/free test matrix — away from the owner's device. Reverted; `Claude.md` §24 now binds it.
 
+**In flight:** **16.40 — the stalled download** is built and **device-verified** on
+`download-stall-detection`, against a staged trickling server rather than a real outage. The run
+found two defects, one of them the fix undoing itself — Stop was inert on a source that never sends
+another byte, which is the §1.5 failure being fixed, reintroduced inside the fix. Both fixed and
+covered. **It owes only a merge and a versionCode (52).**
+It matters more this week than it did in November: four markets just opened onto a library whose
+**127 of 150 entries point at one host**, and a new reader whose first download hangs has no reason
+to suspect Gutenberg rather than us.
+
 **Still owed and unscheduled, each a small thing that is nobody's task yet:**
 - ~~**~5 new Hindi keys from 17.8** (`upload.card.sample.*`, `settings.web.nudge.*`,
   `upload.web.note*`) joining the **~12 EPUB strings from 1.6.0**, and now `onboarding.ready.body`
@@ -2356,7 +2365,7 @@ feature is degraded, or find a third mechanism. Decide that before filing, not a
 
 ---
 
-## Task 16.40 — A stalled download is indistinguishable from a broken app — **open, owner 2026-11-30**
+## Task 16.40 — A stalled download is indistinguishable from a broken app — ✅ **built and device-verified 2026-12-16**, branch `download-stall-detection`
 
 **Found by the owner**, testing *The Brothers Karamazov* and *Frankenstein*: both sat at "0.1 MB"
 indefinitely. **Not our bug, but our silent failure.**
@@ -2373,9 +2382,99 @@ which Android blocks by default at targetSdk 36; `gutenberg.readingroo.ms` was d
 once the stream opens it reports bytes and nothing else, so a source trickling at 1.6 KB/s looks
 exactly like an app that has hung. The error taxonomy already distinguishes `network` from `server`
 (§1.5, and the reason `_fetchBook` carries `reason` at all) — it simply is not consulted after the
-first byte arrives. **Owed:** a stall timeout in `_readWithProgress` — no bytes for ~20s says the
-source is slow or unavailable and offers to cancel — plus two i18n keys. Small, contained, and it
-would have turned an evening's confusion into one honest sentence.
+first byte arrives. ~~**Owed:** a stall timeout in `_readWithProgress`~~ — **built
+2026-12-16, see below.** It turns an evening's confusion into one honest sentence.
+
+### What was built — 2026-12-16
+
+**It warns; it never aborts, and that is the decision inside this fix.** A hard timeout has to be
+short enough to catch a 1.6 KB/s trickle, and at that length it also kills a legitimately slow
+download on a weak connection — the primary market's ordinary case, and a worse wrong than a long
+wait. So after **20s with no bytes** the overlay states what is true (the book's server is slow,
+*not* your connection — the same §1.5 distinction `freebooks.error.download_server` already draws),
+leaves the download running, and offers **Stop the download**. If bytes resume the notice clears and
+the progress figure comes back, because a warning that outlives its condition is the next confident
+wrong answer.
+
+- **Not a toast**, for §26.3's reason: `showToast()` carries no action, and an offer to stop that
+  nobody can press is not one. It goes on the overlay the download already owns, as a quieter
+  sibling of 16.32's `.loading-prefix` — no accent border and **not `--error`**, since nothing has
+  failed yet.
+- **Stopping says nothing afterwards.** The error carries `cancelled` and `_handleCardTap` returns
+  before the toast: the user stopped it on purpose, from a notice that told them why, and reporting
+  that back as a failure is the app arguing with a decision it just asked for. The card returns to
+  Download, which is the whole answer.
+- **The partial bytes are dropped whole**, and `reader.cancel()` runs on every exit — otherwise a
+  stopped download keeps draining the mirror's bandwidth, which is the thing that was overloaded to
+  begin with.
+- **The subtle part is the held read promise.** A `reader.read()` cannot be withdrawn once started,
+  so when the timer wins the race the *same* pending read is awaited again next time round. Racing
+  a fresh `read()` would queue a second read on one stream and lose bytes — which presents as a
+  corrupt book, not as a bug in a timeout.
+- **No stall detection on the `arrayBuffer()` fallback**, deliberately. That path is one opaque
+  await with nothing to measure, and the old WebViews that land there are the least likely to be on
+  a fast link — but inventing a timeout around an unobservable wait is a guess, and §1.5 forbids a
+  confident guess more than it forbids a gap.
+
+**`tests/download/run.js` — 13 checks, plain node**, because a twenty-second silence from someone
+else's server cannot be staged by hand; that it could not be is what made the original evening
+confusing. It reaches a private function by transforming the source **in memory** and asserting
+every anchor, so a moved file fails loudly rather than testing nothing, and it pins `_STALL_MS` at
+20000 in the shipped file while running the logic at 40ms.
+
+**Two new keys, `freebooks.stall.body` and `freebooks.stall.stop`**, both files at 826 and in sync.
+**Hindi signed off 2026-12-16 (owner)**, with the rest of that day's outstanding strings.
+
+**Blast radius, checked rather than assumed before merging:** `_readWithProgress` has exactly one
+caller and no other download path goes through it · the `cancelled` marker is only ever set and read
+here (`page.js`'s `_swipeState.cancelled` is an unrelated local object that is never thrown) · the
+overlay gained new ids and classes only — no existing selector, element or `showLoading`/
+`hideLoading` behaviour changed, and a `display: none` child creates no flex gap, so OCR's own
+overlay furniture is untouched · **two concurrent downloads cannot contend for the single
+`#loading-stall`**, because `#loading-overlay` is `position: fixed; inset: 0` with no
+`pointer-events` override and so swallows the tap that would start a second · and **`free-books.js`
+is one of the 19 scripts the web build omits**, so none of this code runs on `/read` (the markup and
+CSS ship there inert, which costs nothing).
+
+**It reaches `/read` too**, since the web reader is generated from `www/` and this is shared code
+(§28.5's asymmetry) — though with the samples bundled there is nothing there to stall.
+
+### The device run — 2026-12-16, Galaxy S23 FE (Android 16). **It found two defects, one of them the fix undoing itself.**
+
+Staged rather than waited for: a local HTTP server trickling bytes on a schedule, reached over
+`adb reverse tcp:8099`, with two temporary catalogue entries pointing at it. **The recipe, because
+it will be wanted again and nothing in the repo holds it:** a server that writes a chunk, flushes,
+sleeps 30s, writes again (one route that resumes, one that goes quiet for ten minutes); cleartext
+to `localhost` needs `android/app/src/debug/AndroidManifest.xml` carrying
+`<application android:usesCleartextTraffic="true" />`, which is **debug-only so the release
+manifest and §21's verified permission set cannot change**. Both the debug manifest and the
+catalogue entries were removed afterwards and the rebuilt debug APK re-checked for zero
+`usesCleartextTraffic` occurrences.
+
+**Confirmed working:** at 8s the overlay read *"Downloading… 0.0 MB"* — the original defect exactly
+— and at ~22s the notice appeared and named the source rather than the connection; it cleared the
+moment bytes resumed and reappeared on the second silence; the book then imported and opened, 89
+pages, **paragraph 240 of 240 present and in order**, which is the device proof that the held
+pending read loses nothing across a stall.
+
+**Defect 1 — Stop took the tap and did nothing, on exactly the source it exists for.** The cancel
+was checked *after* `reader.read()` resolved, and on a source that goes quiet and never returns it
+never resolves. The first version's own comment reasoned this through and got it backwards. **The
+unit test could not have caught it** — its cancel case eventually delivered a byte. Fixed by making
+Stop a third party to the race (`cancelSignal`), so it wins immediately; the abandoned read is
+`.catch()`-swallowed or `app.js`'s boundary shows an error card for a download the user chose to
+stop. **`tests/download/run.js` grew a never-resolving stream** and the new checks were confirmed to
+**fail against the old code and pass against the new** — 17 checks. `Claude.md` §20 now carries the
+general rule.
+
+**Defect 2 — the explanation was the hardest thing on screen to read.** `--text-dim` over the
+overlay's 0.85 backdrop, with cards showing through, left the sentence barely legible. Now
+`--text-muted`, matching `#loading-message`: quieter than the progress line is bought with size and
+weight, not with contrast. §22 rule 4's reasoning — a slot whose job is to explain cannot clip the
+explanation — applies to contrast as much as to truncation.
+
+**Also observed, both correct:** §4.2 marked the book read on reaching page 89, and a stale
+catalogue entry whose library row had been removed fell through to re-download rather than failing.
 
 **The larger finding, which is a product decision and not a bug.** **127 of the 150 catalogue
 entries point at `gutenberg.org`** (next: `castefreeindia.com` 18, `mkgandhi.org` 3, `tipitaka.org`

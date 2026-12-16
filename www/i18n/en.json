@@ -487,6 +487,8 @@
   "freebooks.loading.downloading": "Downloading {title}…",
   "freebooks.loading.downloading_pct": "Downloading {title}… {pct}%",
   "freebooks.loading.downloading_mb": "Downloading {title}… {mb} MB",
+  "freebooks.stall.body": "'{title}' has gone quiet — the book's server is slow right now, not your connection. It may still finish on its own.",
+  "freebooks.stall.stop": "Stop the download",
   "freebooks.error.download_failed": "Could not download '{title}'. Check your connection and try again.",
   "freebooks.error.download_server": "Could not download '{title}'. The book's server is not responding — this is not your connection. Try again later.",
   "freebooks.empty": "No books match your filters.",

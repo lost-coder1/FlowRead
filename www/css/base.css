@@ -369,6 +369,58 @@ a:hover {
   background: rgba(232, 197, 71, 0.12);
 }
 
+/* The stall notice (Tasks 16.40). Deliberately quieter than .loading-prefix:
+   that button is an offer the user may want, this is an explanation they did
+   not ask for, and the download underneath is still the main event. No accent
+   border, no --error — nothing has failed yet, and dressing a slow source as a
+   fault would be its own confident wrong answer (Claude.md 1.5). */
+.loading-stall {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  max-width: min(420px, calc(100vw - 2 * var(--space-xl)));
+}
+
+#loading-stall-message {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  /* --text-muted, matching #loading-message, and NOT --text-dim: measured on a
+     device 2026-12-16, where --text-dim over the overlay's 0.85 backdrop left
+     the sentence barely readable against the cards showing through. A slot
+     whose whole job is to explain something cannot be the hardest thing on the
+     screen to read (§1.5, and §22 rule 4's reasoning about never clipping an
+     explanation). Quieter than the progress line is bought with size and
+     weight, not with contrast. */
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.6;
+  padding: 0 var(--space-md);
+  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.loading-stall-cancel {
+  padding: var(--space-sm) var(--space-lg);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: border-color 0.15s ease-out, color 0.15s ease-out;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.loading-stall-cancel:active {
+  border-color: var(--text-muted);
+  color: var(--text);
+}
+
 /* The bar under the engine tabs while a book is only partly recognised. Carries
    a statement and at most one action; it is never a modal (Claude.md 20) and it
    never grows to two lines of chrome. */

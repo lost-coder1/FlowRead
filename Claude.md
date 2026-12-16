@@ -108,6 +108,9 @@ tests/epub/        — 17.5's browser harness: the parser needs a real DOM. Not 
                      not in the app bundle; `books/` is gitignored and rebuilt by its README.
 tests/review/      — 17.12's gate harness: two asks in a lifetime cannot be checked by hand.
                      Plain node, no device.
+tests/download/    — 16.40's stall harness: a twenty-second silence from someone else's
+                     server cannot be staged by hand. Plain node; it transforms the source in
+                     memory and asserts every anchor, so a moved file fails loudly.
 android/app/src/main/java/com/flowread/app/
   FlowReadIapPlugin.java · FlowReadOcrPlugin.java · FlowReadDeviceSyncPlugin.java
   MainActivity.java · FlowReadNudgePlugin.java · FlowReadWidgetProvider.java
@@ -1104,7 +1107,12 @@ classes during playback. **Nudge detection must be battery-conscious** — no ti
 locks outside reading views. **Widget updates are event-driven**, pushed on position-save.
 
 **UX.** Reading position is sacred — every navigation calls `savePosition()`. Never more than one
-modal at a time. Always show a loading state over 200ms. Never show raw exception text. **Nudge
+modal at a time. Always show a loading state over 200ms. Never show raw exception text.
+**A control offered because something went wrong may not wait on that thing to come right** — it
+has to act on its own, immediately. 16.40's Stop button was checked after the next chunk of a
+stalled download arrived, so on the dead source it exists for it took the tap and did nothing; the
+§1.5 failure being fixed, reintroduced inside the fix. Found on a device, not by the tests that
+covered the resumable case. **Nudge
 screens always show the escape hatch (§8.1)** — a product/legal rule, not a style preference; no
 future task overrides it without an explicit logged owner decision.
 
@@ -1195,7 +1203,7 @@ is current.**
   R8 was checked rather than assumed: `FlowReadReviewPlugin`, `requestReview` and `getAppIcons`
   survive under their real names, since a stripped plugin would make the ask fail silently forever.
   **Carries ~12 Hindi EPUB strings that are not signed off** (§16).
-- **1.6.1 / versionCode 51 is built and signed, not uploaded** (2026-12-16, `master`). It carries
+- **1.6.1 / versionCode 51 is uploaded** (2026-12-16, `master`; confirmed by the owner the same day). It carries
   **one correctness fix and nothing else**, and that fix is a §1.5 failure that has been shipping
   since Phase 3: `[hidden]` did not hide. `.btn { display: inline-flex }` outranks the user agent's
   `[hidden] { display: none }`, so the home Share button, the "Your words" row and the "Highlights"
@@ -1208,7 +1216,10 @@ is current.**
   **Verified from the artifact, not the config:** versionCode 51, versionName 1.6.1, targetSdk 36,
   minSdk 24, **no `application-debuggable`**, permission set byte-for-byte 1.6.0's — so no
   privacy-policy republish and no Data safety change is owed (§28.3 rule 7). Notes in
-  `release-notes-1.6.1.txt`, longest locale 208 of Play's 500 characters.
+  `release-notes-1.6.1.txt`, longest locale 208 of Play's 500 characters. **Next versionCode is
+  52** — 51 is spent, and a number is free only when Play says so. **Owed on it:** a release-build
+  pass (everything was checked with R8 off, §24) and the Pro-tier paths, which are unverified on
+  this build.
 - **17.7 and 17.8 are done and `/read` is live** (2026-12-16) — `platform.js` seams the app from the
   browser, and `useflowread.com/read/` is generated from `www/` at every deploy, never hand-copied
   (§28.5). Deployed byte-verified against the hosted files after a cache purge (§21). The device run
@@ -1222,6 +1233,19 @@ is current.**
   cadence has started running. **It did not close §3's gap** — the drops went to *both* paid tiers
   on 2026-11-24, so shipping them gave the subscription nothing the lifetime tier lacks. §3's gap
   is still open and is now the project's central product question.
+- **Tier 1 is filed and the listing is live — 2026-12-16 (owner).** 17.1's prices were filed across
+  all four objects (app availability, `pro_lifetime`, and **both base plans separately**, which is
+  §28.3 rule 1's silent failure), 17.3's one global listing was entered with both rebuilt
+  screenshots, the Privacy policy URL and the accessibility declaration withdrawn, and 1.6.1 was
+  uploaded. **What is not closed is the part that is not paperwork: filing is not storing.** Play
+  rounds to its own price points — ₹2,999/₹999/₹149 came back as ₹3,000/₹1,000/₹150 on 2026-11-01 —
+  so what Play stored must be re-read per country, and each base plan's country list diffed against
+  the app's rather than assumed. **`site/index.html` hardcodes `$69.99`, `$29.99` and `$4.99`**, so a
+  rounded US figure makes the landing page false on the first page a stranger sees (§1.5, §28.4).
+- **Hindi is signed off as of 2026-12-16** (owner) — the ~12 EPUB strings from 1.6.0, 17.8's ~5 web
+  strings, `onboarding.ready.body`, and the five drops strings that post-dated the 2026-12-16
+  sign-off. Provisional and revisited on user feedback, as before, which §16 makes a copy judgement
+  and never a licence to let a key go missing.
 - **Immediate priority is now Phase 17 (§28)** — Tier 1 international, decided 2026-12-10. The
   annual at `$29.99` is the rung below ₹2,999 that this line used to ask for; the recurring
   exclusive for the subscription (§3) is **not** solved by it and stays open, now at a price where
