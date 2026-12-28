@@ -8,7 +8,7 @@ decision taken. Completed work and resolved device findings live in
 **[Tasks-archive.md](Tasks-archive.md)**. The split rule: anything that would change a future
 decision stays here or in `Claude.md`; a record of an action already taken goes to the archive.
 
-**Last updated:** 2026-12-28 — **1.6.3 / versionCode 53 is built and signed, NOT uploaded.** It
+**Last updated:** 2026-12-28 — **1.6.3 / versionCode 53 is UPLOADED** (owner, 2026-12-28); 54 is next. It
 carries one change: Settings' chosen nudge apps are icon chips with a one-tap × instead of a
 comma-joined line (branch `nudge-app-chips`). **Device-verified on a side-by-side debug build**
 (SM-S711B): chips render with real icons and wrap; × removes in place; removing the last app stops
