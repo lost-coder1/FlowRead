@@ -8,7 +8,18 @@ decision taken. Completed work and resolved device findings live in
 **[Tasks-archive.md](Tasks-archive.md)**. The split rule: anything that would change a future
 decision stays here or in `Claude.md`; a record of an action already taken goes to the archive.
 
-**Last updated:** 2026-12-16 (latest) — **Tier 1 is filed and 1.6.1 is uploaded.** The owner
+**Last updated:** 2026-12-28 — **1.6.3 / versionCode 53 is built and signed, NOT uploaded.** It
+carries one change: Settings' chosen nudge apps are icon chips with a one-tap × instead of a
+comma-joined line (branch `nudge-app-chips`). **Device-verified on a side-by-side debug build**
+(SM-S711B): chips render with real icons and wrap; × removes in place; removing the last app stops
+the service (`running: false`); the picker still adds. One new key, `settings.nudge.apps_remove`,
+Hindi approved by the owner. **Verified from the artifact:** 53 / 1.6.3, targetSdk 36, minSdk 24,
+`apksigner` v2 **Verifies** with the same cert as 52 (`4a5a5e5c…509d0361`), no
+`application-debuggable`, no `usesCleartextTraffic`; **no native or manifest change since 52**, so
+the permission set and R8 entry points are unchanged and no policy republish is owed.
+`release-notes-1.6.3.txt`, longest locale 260 of 500. **Not yet run as a release build on device.**
+
+**Previously:** 2026-12-16 — **Tier 1 is filed and 1.6.1 is uploaded.** The owner
 cleared the whole Console critical path in one sitting: **1.6.1 / versionCode 51 uploaded**, **17.3's
 listing entered** (copy, both rebuilt screenshots, the Privacy policy URL, the accessibility
 declaration withdrawn), and **17.1's prices filed** across all four objects — app availability,
