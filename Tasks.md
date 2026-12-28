@@ -41,6 +41,13 @@ Two things are wrong on the live site:
   ✅ **Fixed 2026-12-28:** `flowread_head_meta()` stands down while AIOSEO is loaded; server copy
   verified md5-identical to the repo, live page now carries each tag once.
 - **Play listing contact email** is `hello@useflowread.com` (owner, 2026-12-28). 17.17 is closed.
+- ✅ **17.14 closed 2026-12-28 (owner's set): AIOSEO + Site Kit, nothing else chosen.** Deleted:
+  Yoast (inactive), `hostinger-easy-onboarding`, `hostinger-ai-assistant`, `hostinger-reach`, and
+  four unused themes (`twentytwentyfive` kept as WordPress's fallback). AIOSEO auto-updates turned
+  on (it was off, against §28.4). Remaining: `hostinger` (host settings) and two must-use host
+  plugins. Live blog, post, sitemap and root re-checked 200 afterwards. **Still open:**
+  `default_comment_status` is `open`, so a new post takes comments, and WordPress stores a
+  commenter's IP — at odds with the policy's claim. The one live post is closed.
 
 **Previously:** 2026-12-16 — **Tier 1 is filed and 1.6.1 is uploaded.** The owner
 cleared the whole Console critical path in one sitting: **1.6.1 / versionCode 51 uploaded**, **17.3's
