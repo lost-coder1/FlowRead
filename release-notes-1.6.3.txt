@@ -1,0 +1,15 @@
+<en-US>
+• The apps you've chosen for reading nudges now appear in Settings as their own icons, each with a small × to remove it in one tap. Before, taking an app off the list meant reopening the picker, finding it again and unticking it.
+</en-US>
+<de-DE>
+• Die Apps, die du für Lese-Erinnerungen gewählt hast, erscheinen in den Einstellungen jetzt mit ihrem eigenen Symbol, jeweils mit einem kleinen ×, um sie mit einem Tippen zu entfernen. Vorher musstest du die Auswahl erneut öffnen, die App suchen und abwählen.
+</de-DE>
+<es-ES>
+• Las apps que elegiste para los avisos de lectura ahora aparecen en Ajustes con su propio icono, cada una con una pequeña × para quitarla con un toque. Antes, para quitar una app había que volver a abrir el selector, buscarla y desmarcarla.
+</es-ES>
+<pt-BR>
+• Os apps que você escolheu para os lembretes de leitura agora aparecem nas Configurações com o próprio ícone, cada um com um pequeno × para removê-lo com um toque. Antes, para tirar um app da lista era preciso reabrir o seletor, encontrá-lo e desmarcá-lo.
+</pt-BR>
+<ja-JP>
+• 読書ナッジの対象に選んだアプリが、設定画面にアイコン付きで表示されるようになりました。それぞれの小さな × をタップするだけで外せます。これまでは、選択画面を開き直してアプリを探し、チェックを外す必要がありました。
+</ja-JP>

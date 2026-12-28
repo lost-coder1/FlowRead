@@ -584,6 +584,7 @@
   "settings.nudge.apps_label": "Apps",
   "settings.nudge.apps_choose": "Choose",
   "settings.nudge.apps_none": "No app chosen yet.",
+  "settings.nudge.apps_remove": "Remove {app}",
   "settings.nudge.mode_label": "Nudge me",
   "settings.nudge.mode_threshold": "After a while in the app",
   "settings.nudge.mode_every_open": "Every time I open it",

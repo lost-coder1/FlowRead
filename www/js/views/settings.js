@@ -420,7 +420,7 @@ function renderSettings() {
             <span class="settings-row-label">${t('settings.nudge.apps_label')}</span>
             <button class="btn btn-ghost settings-inline-btn settings-inline-btn--cta" id="btn-settings-nudge-apps">${t('settings.nudge.apps_choose')}</button>
           </div>
-          <p class="settings-copy text-muted" id="settings-nudge-apps-summary"></p>
+          <div class="nudge-chosen" id="settings-nudge-apps-summary"></div>
           <div id="settings-nudge-permissions"></div>
           <p class="settings-copy">${t('settings.nudge.mode_label')}</p>
           <label class="settings-toggle">
@@ -1136,16 +1136,55 @@ async function syncNudgeStatus() {
   el.innerHTML = infoHint('nudge-status', short.join(' \u00b7 '), long.join(' '));
 }
 
-function syncNudgeApps() {
+/* The chosen apps as chips — icon, name, and a remove button on each.
+ * Removing used to mean reopening the picker and finding the app again to
+ * untick it; a list the user can see should be a list they can edit in place.
+ * `fetched` stops the icon top-up below from re-rendering more than once. */
+function syncNudgeApps(fetched) {
   const el = qs('#settings-nudge-apps-summary');
   if (!el || typeof NudgeAppsFeature === 'undefined') return;
   const targets = NudgeAppsFeature.getTargets();
   if (!targets.length) {
-    el.textContent = t('settings.nudge.apps_none');
+    el.innerHTML = '<p class="nudge-chosen-empty">' + escapeHtml(t('settings.nudge.apps_none')) + '</p>';
     return;
   }
-  const names = targets.map(function(p) { return NudgeAppsFeature.labelFor(p); });
-  el.textContent = names.join(', ');
+
+  el.innerHTML = '<ul class="nudge-chip-list">' + targets.map(function(pkg) {
+    const label = NudgeAppsFeature.labelFor(pkg);
+    const art = NudgeAppsFeature.iconFor(pkg);
+    const icon = art
+      ? '<img class="nudge-chip-icon" src="' + escapeHtml(art) + '" alt="">'
+      : '<span class="nudge-chip-icon nudge-app-icon-fallback">' +
+          escapeHtml((label || '?').charAt(0).toUpperCase()) + '</span>';
+    return '<li class="nudge-chip">' + icon +
+      '<span class="nudge-chip-label">' + escapeHtml(label) + '</span>' +
+      '<button type="button" class="nudge-chip-remove" data-pkg="' + escapeHtml(pkg) + '" ' +
+        'aria-label="' + escapeHtml(t('settings.nudge.apps_remove', { app: label })) + '">' +
+        '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true">' +
+          '<path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/>' +
+        '</svg>' +
+      '</button>' +
+    '</li>';
+  }).join('') + '</ul>';
+
+  qsa('.nudge-chip-remove', el).forEach(function(btn) {
+    btn.addEventListener('click', async function() {
+      const pkg = btn.getAttribute('data-pkg');
+      btn.disabled = true;
+      /* setTargets mirrors to native, which stops the service when the last
+         app goes (§8.4 rule 3) — nothing else to tell it here. */
+      await NudgeAppsFeature.setTargets(NudgeAppsFeature.getTargets().filter(function(p) { return p !== pkg; }));
+      syncNudgeApps(true);
+      syncNudgePermissions();
+      syncNudgeStatus();
+    });
+  });
+
+  /* An app chosen on an older build may have no cached icon; fetch once and
+     repaint rather than leave the initial standing in for good. */
+  if (!fetched && targets.some(function(p) { return !NudgeAppsFeature.iconFor(p); })) {
+    NudgeAppsFeature.ensureIcons(targets).then(function() { syncNudgeApps(true); });
+  }
 }
 
 /* Renders one row per permission with its live state. Each says plainly what is

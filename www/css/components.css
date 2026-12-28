@@ -3015,6 +3015,84 @@
   color: var(--accent);
 }
 
+/* Settings' chosen-apps list: one chip per app, removable in place. */
+.nudge-chosen {
+  margin-bottom: var(--space-sm);
+}
+
+.nudge-chosen-empty {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.nudge-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nudge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  max-width: 100%;
+  min-height: 40px;
+  padding: 0 var(--space-xs) 0 var(--space-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.nudge-chip-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  object-fit: contain;
+  font-size: 11px;
+}
+
+.nudge-chip-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--text);
+}
+
+/* 32px target on a 12px glyph: small to look at, not small to hit. */
+.nudge-chip-remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  padding: 0;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color 0.12s ease, background 0.12s ease;
+}
+
+.nudge-chip-remove:hover,
+.nudge-chip-remove:active,
+.nudge-chip-remove:focus-visible {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.nudge-chip-remove:disabled { opacity: 0.4; }
+
 /* ─── Settings rows ──────────────────────────────────────────────────── */
 
 /* Sits on the right of a .settings-row, so it must not stretch to fill it. */

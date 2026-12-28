@@ -563,6 +563,7 @@
   "settings.nudge.apps_label": "Apps",
   "settings.nudge.apps_choose": "चुनें",
   "settings.nudge.apps_none": "अभी कोई app नहीं चुना।",
+  "settings.nudge.apps_remove": "{app} हटाएँ",
   "settings.nudge.mode_label": "Nudge कब करें",
   "settings.nudge.mode_threshold": "App में कुछ समय बीतने पर",
   "settings.nudge.mode_every_open": "हर बार खोलने पर",
