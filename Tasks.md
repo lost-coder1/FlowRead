@@ -17,7 +17,23 @@ Hindi approved by the owner. **Verified from the artifact:** 53 / 1.6.3, targetS
 `apksigner` v2 **Verifies** with the same cert as 52 (`4a5a5e5c…509d0361`), no
 `application-debuggable`, no `usesCleartextTraffic`; **no native or manifest change since 52**, so
 the permission set and R8 entry points are unchanged and no policy republish is owed.
-`release-notes-1.6.3.txt`, longest locale 260 of 500. **Not yet run as a release build on device.**
+`release-notes-1.6.3.txt`, longest locale 260 of 500. **✅ Run on device as the store release build
+(owner, 2026-12-28)** — the first R8-on run since 1.6.0, which also covers the "device run owed"
+items it carries (17.12's review ask, the 10-page OCR prefix). **✅ 17.1's last verification done
+(owner, 2026-12-28): subscriptions are live in all four Tier 1 markets.**
+
+**Site audit, 2026-12-28 — every file in `site/` fetched back and compared:** 86 byte-identical,
+so **17.11's third tool and the scroll-to-books second pass are both deployed** (the "deploy owed"
+notes below are stale). The four icon PNGs differ only because the host re-encodes (§28.4).
+Two things are wrong on the live site:
+- **`/read` is behind `www/`.** The live copy predates 1.6.2: no stall notice (16.40) and the old
+  *"Three curated books every month"* drops strings (§12). `site/read/` in the repo has both, but
+  was never deployed, and it now also predates 1.6.3's chips. Owed: regenerate with
+  `scripts/build-web-reader.py`, deploy, verify byte-identical.
+- **`/blog/privacy-policy/` is WordPress's sample policy, published.** "Suggested text:" headings,
+  and it says comments collect **the visitor's IP address** — a second, false privacy policy on the
+  domain whose real one says the IP is never read (§8.6). 17.15 removed the sample post and missed
+  this page. Owed: unpublish it, and point the URL at `/privacy/`.
 
 **Previously:** 2026-12-16 — **Tier 1 is filed and 1.6.1 is uploaded.** The owner
 cleared the whole Console critical path in one sitting: **1.6.1 / versionCode 51 uploaded**, **17.3's
