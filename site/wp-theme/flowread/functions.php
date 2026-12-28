@@ -114,6 +114,14 @@ function flowread_fallback_nav() {
  *  truncated first paragraph reads as a machine wrote it, and a post without a
  *  hand-written excerpt is better off with no tag than a bad one (§1.5). */
 function flowread_head_meta() {
+	/* AIOSEO was installed by the owner (2026-12-28) and writes these same
+	   tags. Two descriptions and two og:title tags on one page leave the
+	   choice to whoever scrapes it, so the theme stands down while it is
+	   active and takes over again if it is ever removed. */
+	if ( defined( 'AIOSEO_VERSION' ) || function_exists( 'aioseo' ) ) {
+		return;
+	}
+
 	$desc  = '';
 	$title = '';
 	$url   = '';

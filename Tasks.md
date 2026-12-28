@@ -33,7 +33,14 @@ Two things are wrong on the live site:
 - **`/blog/privacy-policy/` is WordPress's sample policy, published.** "Suggested text:" headings,
   and it says comments collect **the visitor's IP address** — a second, false privacy policy on the
   domain whose real one says the IP is never read (§8.6). 17.15 removed the sample post and missed
-  this page. Owed: unpublish it, and point the URL at `/privacy/`.
+  this page. ✅ **Fixed 2026-12-28:** page 3 trashed (recoverable from wp-admin's Trash),
+  `wp_page_for_privacy_policy` set to 0, and `blog/.htaccess` gained a `# BEGIN FlowRead` block
+  above WordPress's, 301-ing `/blog/privacy-policy` to `/privacy/` (backup:
+  `.htaccess.bak-20261228`). Verified from outside: both spellings 301, the pages API is empty.
+- **AIOSEO is installed (owner) and doubled every head tag** — two descriptions, two og:title.
+  ✅ **Fixed 2026-12-28:** `flowread_head_meta()` stands down while AIOSEO is loaded; server copy
+  verified md5-identical to the repo, live page now carries each tag once.
+- **Play listing contact email** is `hello@useflowread.com` (owner, 2026-12-28). 17.17 is closed.
 
 **Previously:** 2026-12-16 — **Tier 1 is filed and 1.6.1 is uploaded.** The owner
 cleared the whole Console critical path in one sitting: **1.6.1 / versionCode 51 uploaded**, **17.3's
