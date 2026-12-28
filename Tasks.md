@@ -46,8 +46,15 @@ Two things are wrong on the live site:
   four unused themes (`twentytwentyfive` kept as WordPress's fallback). AIOSEO auto-updates turned
   on (it was off, against §28.4). Remaining: `hostinger` (host settings) and two must-use host
   plugins. Live blog, post, sitemap and root re-checked 200 afterwards. **Still open:**
-  `default_comment_status` is `open`, so a new post takes comments, and WordPress stores a
-  commenter's IP — at odds with the policy's claim. The one live post is closed.
+  ~~`default_comment_status` is `open`~~ — ✅ **closed 2026-12-28** (and `default_ping_status`),
+  so no new post takes comments and WordPress never stores a commenter's IP.
+- ✅ **Second post live 2026-12-28: `/blog/one-sec-alternative/`** (post 24, comments and pings
+  closed). Source `site/blog-posts/one-sec-alternative.html`, uploaded md5-identical. Chosen over
+  Opal because one sec's users already want a *pause*, not a wall (§8.1) and it is on Android.
+  Every one sec fact is from its own FAQ or the PNAS paper; **its Android detection mechanism is
+  not stated first-party, so the post makes no claim about it**. No FlowRead price (§28.4). Live
+  page: 200, one description, no comment form, in the blog index and `post-sitemap.xml`.
+  **Owed (owner): a hand-written AIOSEO description** — the excerpt stands in until then.
 
 **Previously:** 2026-12-16 — **Tier 1 is filed and 1.6.1 is uploaded.** The owner
 cleared the whole Console critical path in one sitting: **1.6.1 / versionCode 51 uploaded**, **17.3's
