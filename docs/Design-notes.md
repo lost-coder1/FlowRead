@@ -1631,6 +1631,20 @@ enough to stay honest; two stylesheets are not.
 each is a page a stranger can be linked to. §1.5 binds them: a calculator whose arithmetic flatters
 the user is the same failure as a confident wrong page count, and here it is the first impression.
 
+**Why blog posts are scored offline (2026-12-30).** AIOSEO computes TruSEO in the editor's browser
+and stores only the total (`wp_aioseo_posts.seo_score`), so without a local check a post is tuned
+by trial and error in wp-admin. Its analysis is the Yoast engine bundled into the plugin's
+`dist/Lite/assets/index-*.js`; `scripts/blog-seo-check.mjs` re-implements the same assessments
+with the score values read out of that file. The text analysis is approximate, and calibration
+against the two live posts put it **1 and 6 points under** AIOSEO (81 vs 82, 82 vs 88), which is
+the safe direction for an 80 gate. What moves the number most is cheap and honest: the keyphrase in
+the first paragraph, in the meta description, in a third or more of the subheadings, and at the
+start of the SEO title, plus one image whose alt text describes it. Shorter sentences are the main
+readability cost in this house style. **Nofollow on external citations costs a point and is kept**
+for third-party sources. **The trap is the one the reading-speed post already shows:** a phrase
+dropped into a sentence for density ("manages average reading speed of 300 words") reads as
+written for a machine, which is the opposite of what a stranger landing from search should meet.
+
 **Hostinger and Cloudflare.** The domain for three years is the owner's call and is fine; the
 renewal rate is higher than the term rate, which is worth knowing rather than discovering.
 Cloudflare takes DNS because §8.6's Worker is already there, and a PHP app on shared hosting is the
