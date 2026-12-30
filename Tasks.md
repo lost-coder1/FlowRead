@@ -8,7 +8,25 @@ decision taken. Completed work and resolved device findings live in
 **[Tasks-archive.md](Tasks-archive.md)**. The split rule: anything that would change a future
 decision stays here or in `Claude.md`; a record of an action already taken goes to the archive.
 
-**Last updated:** 2026-12-28 — **1.6.3 / versionCode 53 is UPLOADED** (owner, 2026-12-28); 54 is next. It
+**Last updated:** 2026-12-30 — **blog posts are now scored before upload** (branch `blog-seo`).
+AIOSEO is the Yoast engine bundled in the plugin; `scripts/blog-seo-check.mjs` runs the same
+assessments offline over `site/blog-posts/<slug>.html` + `<slug>.seo.json`, gate **80** (`Claude.md`
+§28.4). Calibrated on the two live posts: 81 vs AIOSEO's 82 (one sec), 82 vs 88 (reading speed) —
+it reads low, the safe side. **Both repo copies were stale** (the owner's wp-admin edits: the nudge
+image, the keyphrase edits) and are now pulled back md5-identical to the live post content.
+**`/read` is not rebuilt (owner, 2026-12-30):** the old drops strings are in its `en.json` but no
+code that renders them ships (`free-books.js` and `purchase.js` are omitted), and the stall notice
+belongs to the catalogue download `/read` does not have. The owner accepts the excerpt as the one sec
+post's AIOSEO description.
+Three things found on the live posts, **not changed, owner's call**:
+- **The one sec post's image says "Nudge 1 of 10 today"** beside a list saying *three nudges per app
+  per day by default* — §28.4: an image must make the same claim as the words beside it. Its alt
+  text is `nudge_image`, which describes nothing to a screen reader.
+- **The reading-speed post's first sentence now reads "manages average reading speed of 300 words a
+  minute"**, and its meta description "manages average reading speed 300 WPM" — the keyphrase has
+  cost the grammar (§28.4's new line).
+
+**Previously:** 2026-12-28 — **1.6.3 / versionCode 53 is UPLOADED** (owner, 2026-12-28); 54 is next. It
 carries one change: Settings' chosen nudge apps are icon chips with a one-tap × instead of a
 comma-joined line (branch `nudge-app-chips`). **Device-verified on a side-by-side debug build**
 (SM-S711B): chips render with real icons and wrap; × removes in place; removing the last app stops
@@ -575,13 +593,13 @@ globally, India included.
 | 17.21 | **A way into `/read` from the site** — it was linked from the footer and nowhere else | 17.19 | 28.4, 28.5, 21 | ✅ **done 2026-12-16** — owner-reported. Two placements, chosen against §21's bottleneck: `/read` is a funnel to the store, never a second product, so it may never outrank the Play button. **(1) Under the five mode cards in `#reading`** — the visitor has just looked at five static mock-ups, so *"Those are pictures. The reader itself runs in a browser"* turns the section into something they can do, on a **secondary** `.btn`. **(2) `Web reader` in the nav** on every static page and in the WordPress fallback nav, which is the one the live blog renders (no `primary` menu is assigned). `/read` marks its own entry `aria-current`, done in the build since it lifts the nav wholesale. **Rejected:** the hero (its job is the store button), and the *"never touch a server"* statement beat (true, and turning a calm statement into a CTA is a §15 cost for a link that already exists twice above it). **Caught on the way:** the first deploy changed nothing visible — the static pages stamp `?v=` by hand and the stamp had not moved, so every browser kept the cached stylesheet. Now in `Claude.md` §28.4 |
 | 17.9 | Domain, Cloudflare DNS, WordPress in `/blog`, `flowread-tokens.css` | — | 28.4 | ✅ **mostly done 2026-12-10** — see below; **Cloudflare deferred** |
 | 17.10 | Landing page | 17.9 | 28.4 | ✅ **redesigned and live 2026-12-10** (branch `site-landing-redesign`) |
-| 17.11 | The funnel tools (screen-time→books, reading-speed test, how-long-is-this-book) | 17.9 | 28.4 | ✅ **all three built 2026-12-16** — the third on branch `tool-how-long-is-this-book`, deploy owed |
+| 17.11 | The funnel tools (screen-time→books, reading-speed test, how-long-is-this-book) | 17.9 | 28.4 | ✅ **all three built 2026-12-16 and deployed** (confirmed by the 2026-12-28 audit) |
 | 17.12 | In-app review ask, sequenced **behind** §14's share offer | — | 28.7 | ✅ **built 2026-12-15** (branch `nudge-app-icon`) — **device run owed** |
 | 17.13 | Drop curation for Tier 1 readers — curation only, never a regional re-ordering of the shelf | — | 28.1, 12 |
-| 17.14 | WordPress plugins: decide the set, install and activate | 17.9 | 28.4 | **still open** — the installed set is now *known* (below), not yet decided or pruned |
+| 17.14 | WordPress plugins: decide the set, install and activate | 17.9 | 28.4 | ✅ **closed 2026-12-28** — AIOSEO + Site Kit (owner's set), the rest deleted |
 | 17.15 | Delete the WordPress sample content; publish at least one real post | 17.9, 17.14 | 28.4 | ✅ **done 2026-12-10** — sample post deleted, `/blog/average-reading-speed/` live |
 | 17.16 | Bring `/tools/` and both calculators onto the landing page's design | 17.10 | 28.4, 15 | ✅ **done 2026-12-10** — deployed and merged to `master` |
-| 17.17 | Domain email: pick Zoho or Hostinger, decide the mailboxes, cut the personal address out of the policy and the listing | 17.9 | 28.3, 28.4, 12.1 | opened 2026-12-10 |
+| 17.17 | Domain email: pick Zoho or Hostinger, decide the mailboxes, cut the personal address out of the policy and the listing | 17.9 | 28.3, 28.4, 12.1 | ✅ **closed 2026-12-28** — `hello@useflowread.com`, on the listing too |
 | 17.18 | The header on a phone (a menu, not a dead end), the workings phone, the Reddit mark, and asset versioning across the site **and** the theme | 17.16 | 28.4, 15, 1.5 | ✅ **done 2026-12-14** — deployed and merged to `master` (`db8354a`) |
 
 ### 17.14–17.16 — opened 2026-12-10 (owner)

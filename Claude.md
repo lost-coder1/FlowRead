@@ -1105,6 +1105,10 @@ useflowread.com/            custom landing            — hand-built, §15 palet
 - **The tools must each be honest on their own** — §1.5 governs a calculator exactly as it governs a
   page count, and these pages are the first thing a stranger sees.
 - **A site newsletter is not an account and may never be joined to app data.**
+- **A blog post is scored before upload**: `node scripts/blog-seo-check.mjs` over
+  `site/blog-posts/<slug>.html` and its `.seo.json`, **80 or above**, and the repo copy is the live
+  one (pull it back after any wp-admin edit). **A keyphrase never costs a true or grammatical
+  sentence** — §1.5 outranks the score, and a forced phrase is the visible kind of SEO.
 - **Two things never move to this domain:** §12's catalogue URL and the GitHub-hosted privacy policy
   that shipped builds link.
 - **The static pages stamp `?v=YYYYMMDD` by hand, and a changed stylesheet is not deployed until that
