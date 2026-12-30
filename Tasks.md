@@ -555,6 +555,97 @@ which are the two to run first if time is short.
 
 ---
 
+## Phase 18 — The first 500 downloads (opened 2026-12-30, owner)
+
+> **Supersedes `GTM_Strategy.md` and `launch-day-plan.md`**, both written in June for the
+> speed-reading app ("Read anything faster", r/speedreading, r/GradSchool). Their positioning is
+> pre-pivot; the habit pitch of `Claude.md` §0 is the only story now.
+
+**Why 500:** it is the threshold the owner set for deciding the widget (Q7) and the leaderboard
+(Q5) on data. **The goal is installs that read**, not installs; Play Console's retained-installer
+figure is read beside the raw count.
+
+**Where we start (owner, 2026-12-30):**
+- **Store listing conversion 26.6%.** That is within the normal range for the category, and ASO is
+  done (`store_listing.md`). **The bottleneck is traffic, not the listing** — so this phase is about
+  sending people to it, and the listing is not reopened unless conversion drops.
+- **No spend before the first sale.** A paid test (Google App Campaigns, India) is revisited only
+  after one.
+- **The owner posts as the maker on Reddit, and nowhere else.** Everything elsewhere is faceless,
+  under the FlowRead name.
+
+**Measured without touching the app:** every link we post to the store carries a Play referrer —
+`https://play.google.com/store/apps/details?id=com.flowread.app&referrer=utm_source%3D<source>%26utm_medium%3D<medium>%26utm_campaign%3D<campaign>`
+— and Play Console's acquisition report counts installs per tag. **§8.6 is not extended**: no new
+event, no install id, no geography. Read weekly. **A channel that brings under 10 installs from two
+honest attempts is dropped.**
+
+### 18.1 Reddit — the owner, in the maker's voice
+The highest-intent free channel, and the one where a real person is the asset. **One subreddit a
+week, never two at once**, so each one's referrer count means something. Each post: the problem
+first, the nudge clip inline, the escape hatch stated (§8.1 is the thing this audience fears most —
+a wall), "free for one app", the link last, and the owner replying to every comment for the first
+two hours. **Read each subreddit's self-promotion rules before drafting**; several allow it only in
+a weekly thread, and a removed post is worse than none.
+
+| Week | Subreddit | Angle |
+|---|---|---|
+| 1 | r/nosurf | "I kept reaching for Instagram, so I built something that hands me a book instead" |
+| 2 | r/digitalminimalism | The nudge-not-wall design: why it never blocks, and the usage-access-not-accessibility choice |
+| 3 | r/androidapps | Maker post: what it does, what it does not (no iPhone, no hard blocking), free tier |
+| 4 | an Indian books/reading community | Hindi books and a Hindi interface; the one angle no competitor has |
+
+**Drafts are mine to write and the owner's to post** — and to edit into their own voice, since a
+post that reads as written by a marketer is what this audience downvotes.
+
+### 18.2 Shorts — faceless, animated, built in `video/`
+**Built by Claude in the existing Remotion project, one new vertical composition reused across the
+series.** §27 binds every one of them: nothing zooms or pans the footage, the push stops where the
+escape hatch does, **no call to action below 1536px**, the feed is drawn not recorded, every word
+lives in `strings.ts`, and **no caption names a count of drops**. 15–30 seconds, captions readable
+without sound (most are watched muted), the Play link in the description with its referrer.
+
+| # | Short | Built from | Needs footage? |
+|---|---|---|---|
+| S1 | **"What happens when I open Instagram now"** — drawn feed, thumb reaches, nudge, two pages, unlock | `Feed.tsx`, clips 01–03 | existing |
+| S2 | **"20 minutes of scrolling a day is ~21 books a year"** — the arithmetic animated, line by line | the scroll-to-books tool's figures (238 wpm, 275 words/page) | none |
+| S3 | **"The average reader does 238 words a minute, not 300"** — the myth and the source | the reading-speed post (Brysbaert 2019) | none |
+| S4 | **"Five ways to read the same page"** — Page, RSVP, Chunk, Focus Bold, Scroll, one beat each | clip 02 + drawn stages | partly |
+| S5 | **"A nudge, not a wall"** — the escape hatch held on screen, every time | clip 01 | existing |
+| S6 | **"A breath, or a page?"** — the one sec post as 20 seconds, fair to one sec | the one sec post | none |
+
+**Hindi first where no footage is needed** — S2, S3 and S6 are animation and type only, so a Hindi
+cut costs strings, not a shoot. That sidesteps 16.36's footage debt rather than waiting on it. The
+owner approves every Hindi line (§16). **Every number on screen is one already published with its
+source** (§1.5); a short is not where a new figure is introduced.
+
+**Owner decision, open:** where the shorts are posted — a FlowRead YouTube Shorts / Instagram
+account under the brand name (faceless, so within the owner's constraint), or Reddit only as the
+video inside 18.1's posts.
+
+### 18.3 The blog — one post a week, each with its short
+Comparison and how-to searches with intent: *Opal alternative for Android*, *ScreenZen
+alternative*, *how to read more books*, *how to stop doomscrolling*. **Each scores 80+ on
+`scripts/blog-seo-check.mjs` before upload** (`Claude.md` §28.4) and embeds the matching short. It
+compounds over months; it runs beside 18.1, never instead of it.
+
+### 18.4 Free listings, once
+- **AlternativeTo**: FlowRead as an alternative to one sec, Opal and ScreenZen — people on those
+  pages are already looking. Honest about Android-only. (Owner account.)
+- **`castefreeindia.com`**: 18 catalogue books are published there by the owner; a "read these in
+  FlowRead" link on those pages is the cheapest install path we have.
+
+### The 30 days
+| Week | Reddit (owner) | Shorts (Claude) | Blog |
+|---|---|---|---|
+| 1 | r/nosurf | composition + S1, S5 | — |
+| 2 | r/digitalminimalism | S2 (en + hi), S3 | Opal alternative |
+| 3 | r/androidapps | S4, S6 | how to read more books |
+| 4 | Indian community | Hindi S3, S6 | ScreenZen alternative |
+
+AlternativeTo and `castefreeindia.com` in week 1. **Review on day 30 against the referrer counts**
+and keep only what worked.
+
 ## Phase 17 — International (opened 2026-12-10)
 
 > **Contract: `Claude.md` §28. Reasoning, competitor prices and the per-market ladder: notes §28.**

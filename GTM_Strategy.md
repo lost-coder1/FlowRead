@@ -1,3 +1,6 @@
+> **Superseded 2026-12-30** by Phase 18 in `Tasks.md`. Written for the pre-pivot speed-reading
+> app; kept for history only. Do not plan from it.
+
 # FlowRead — Go-To-Market Strategy
 
 > **Status:** Android live on Play Store. iOS pending.
