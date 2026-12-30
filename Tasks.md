@@ -619,9 +619,8 @@ cut costs strings, not a shoot. That sidesteps 16.36's footage debt rather than 
 owner approves every Hindi line (§16). **Every number on screen is one already published with its
 source** (§1.5); a short is not where a new figure is introduced.
 
-**Owner decision, open:** where the shorts are posted — a FlowRead YouTube Shorts / Instagram
-account under the brand name (faceless, so within the owner's constraint), or Reddit only as the
-video inside 18.1's posts.
+**Decided 2026-12-30 (owner): a faceless FlowRead account** on YouTube Shorts and Instagram,
+under the brand name. **The shorts tell a story of the app's benefit, not a feature list** (owner).
 
 ### 18.3 The blog — one post a week, each with its short
 Comparison and how-to searches with intent: *Opal alternative for Android*, *ScreenZen
