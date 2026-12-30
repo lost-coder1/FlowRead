@@ -607,7 +607,7 @@ without sound (most are watched muted), the Play link in the description with it
 
 | # | Short | Built from | Needs footage? |
 |---|---|---|---|
-| S1 | **"What happens when I open Instagram now"** — drawn feed, thumb reaches, nudge, two pages, unlock | `Feed.tsx`, clips 01–03 | existing |
+| S1 | **"Page 12"** — a late night lost to the feed, the book left on page 12, the next day's reflex meeting the nudge, two pages, the unlock, and the shelf twenty minutes a day fills. ✅ **built 2026-12-30** (`ShortS1.tsx`, branch `short-s1`), English rendered to `video/out/ShortS1-en.mp4` (31.2s). Hindi lines drafted, **not signed off**, composition not registered | `Feed.tsx`, clips 01–03 | existing |
 | S2 | **"20 minutes of scrolling a day is ~21 books a year"** — the arithmetic animated, line by line | the scroll-to-books tool's figures (238 wpm, 275 words/page) | none |
 | S3 | **"The average reader does 238 words a minute, not 300"** — the myth and the source | the reading-speed post (Brysbaert 2019) | none |
 | S4 | **"Five ways to read the same page"** — Page, RSVP, Chunk, Focus Bold, Scroll, one beat each | clip 02 + drawn stages | partly |

@@ -90,3 +90,59 @@ export const STRINGS: Record<Locale, Strings> = {
     store: "Google Play पर उपलब्ध",
   },
 };
+
+/* Phase 18's shorts. A story told to the viewer in the second person, so no
+   user is invented and no testimonial is implied (section 1.5). Every figure
+   is one already published with its source: 21 books a year is the reading-
+   speed post's own arithmetic (238 wpm, 275 words a page, 20 minutes a day,
+   300-page books), and the footnote says so on screen. */
+export type ShortS1Strings = {
+  late: string;
+  late2: string;
+  book: string;
+  bookPage: string;
+  reflex: string;
+  question: string;
+  choice: string;
+  pages: string;
+  still: string;
+  twenty: string;
+  books: string;
+  footnote: string;
+};
+
+/* The non-breaking spaces are deliberate: Caption wraps on whitespace, and
+   without them a line ends with one stranded word ("call.", "year."). */
+export const SHORT_S1: Record<Locale, ShortS1Strings> = {
+  en: {
+    late: "11:47 pm. *Just five more minutes.*",
+    late2: "That was *forty minutes* ago.",
+    book: "The book you meant to read is *still on page 12*.",
+    bookPage: "p. 12",
+    reflex: "Next day. *Same reflex.*",
+    question: "But this time, *a question*.",
+    choice: "Read first, or go straight in. *Your call.*",
+    pages: "Two pages. *Then a few more.*",
+    still: "Instagram is *still there*. You just read first.",
+    twenty: "*Twenty minutes* a day, instead.",
+    books: "That's about *21 books* a year.",
+    footnote: "At the average 238 words a minute, 275 words a page, 300-page books",
+  },
+  /* NOT SIGNED OFF -- drafted so the Hindi cut can be laid out and checked
+     for fit. The Hindi composition is not registered until the owner has
+     approved every line (section 16). */
+  hi: {
+    late: "रात 11:47। *बस पाँच मिनट और।*",
+    late2: "वो *चालीस मिनट* पहले की बात थी।",
+    book: "जो किताब पढ़नी थी, वो *अब भी पेज 12 पर है*।",
+    bookPage: "पेज 12",
+    reflex: "अगला दिन। *वही आदत।*",
+    question: "पर इस बार, *एक सवाल*।",
+    choice: "पहले पढ़ें, या सीधे जाएं। *फैसला आपका।*",
+    pages: "दो पन्ने। *फिर कुछ और।*",
+    still: "Instagram *वहीं है*। बस आपने पहले पढ़ा।",
+    twenty: "रोज़ *बीस मिनट*, स्क्रॉल की जगह।",
+    books: "यानी साल में लगभग *21 किताबें*।",
+    footnote: "औसतन 238 शब्द प्रति मिनट, 275 शब्द प्रति पेज, 300 पेज की किताबें",
+  },
+};
