@@ -22,9 +22,10 @@ Three things found on the live posts, **not changed, owner's call**:
 - **The one sec post's image says "Nudge 1 of 10 today"** beside a list saying *three nudges per app
   per day by default* — §28.4: an image must make the same claim as the words beside it. Its alt
   text is `nudge_image`, which describes nothing to a screen reader.
-- **The reading-speed post's first sentence now reads "manages average reading speed of 300 words a
-  minute"**, and its meta description "manages average reading speed 300 WPM" — the keyphrase has
-  cost the grammar (§28.4's new line).
+- ~~The reading-speed post's first sentence and meta description~~ ✅ **fixed 2027-01-02 (owner):**
+  "the average reading speed is 300 words a minute", and a new description leading with 238. Score
+  unchanged at 82; live content verified byte-identical to the repo. Prompted by Search Console: ~60
+  impressions, 0 clicks.
 
 **Previously:** 2026-12-28 — **1.6.3 / versionCode 53 is UPLOADED** (owner, 2026-12-28); 54 is next. It
 carries one change: Settings' chosen nudge apps are icon chips with a one-tap × instead of a
@@ -590,7 +591,7 @@ a weekly thread, and a removed post is worse than none.
 
 | Week | Subreddit | Angle |
 |---|---|---|
-| 1 | r/nosurf | "I kept reaching for Instagram, so I built something that hands me a book instead" |
+| 1 | ~~r/nosurf~~ | **Closed to us (owner, 2027-01-02): rule 1 bans apps, self-promotion and studies.** A lessons-only post with no app is still allowed there; the draft in `docs/growth/reddit-01-nosurf.md` minus its FlowRead paragraph |
 | 2 | r/digitalminimalism | The nudge-not-wall design: why it never blocks, and the usage-access-not-accessibility choice |
 | 3 | r/androidapps | Maker post: what it does, what it does not (no iPhone, no hard blocking), free tier |
 | 4 | an Indian books/reading community | Hindi books and a Hindi interface; the one angle no competitor has |
