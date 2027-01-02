@@ -623,19 +623,21 @@ source** (§1.5); a short is not where a new figure is introduced.
 under the brand name. **The shorts tell a story of the app's benefit, not a feature list** (owner).
 **YouTube channel kit (2027-01-02):** name, handle, description and links in
 `video/scripts/youtube-channel.md`; banner `video/out/youtube-banner.png` from the `YouTubeBanner`
-still. Its link tag is `utm_source=youtube&utm_medium=channel`. Shorts descriptions do not make links
+still. **The site footer links both channels** (every static page and the WordPress `footer.php`,
+2027-01-02; deploy owed). Its link tag is `utm_source=youtube&utm_medium=channel`. Shorts descriptions do not make links
 clickable, so the About page and a pinned comment carry the link. ✅ **Channel created 2027-01-02 (owner).**
 **S1 posted 2027-01-02 (owner): `ShortS1-Jake-A`** as a YouTube Short, an Instagram Reel and an Instagram story. Its link tag is `utm_campaign=s1`; title and description are in `youtube-channel.md`.
 
 ### 18.3 The blog — one post a week, each with its short
 Comparison and how-to searches with intent: *Opal alternative for Android*, *ScreenZen
 alternative*, *how to read more books*, *how to stop doomscrolling*. **Each scores 80+ on
-`scripts/blog-seo-check.mjs` before upload** (`Claude.md` §28.4) and embeds the matching short. It
+`scripts/blog-seo-check.mjs` before upload** (`Claude.md` §28.4). **No video on the site — not the
+landing page, not the blog** (owner, 2027-01-02): the shorts live on YouTube and Instagram only. It
 compounds over months; it runs beside 18.1, never instead of it.
 
 ### 18.4 Free listings, once
 - **AlternativeTo**: FlowRead as an alternative to one sec, Opal and ScreenZen — people on those
-  pages are already looking. Honest about Android-only. (Owner account.)
+  pages are already looking. Honest about Android-only. (Owner account.) ✅ **listed 2027-01-02 (owner).**
 - **`castefreeindia.com`**: 18 catalogue books are published there by the owner; a "read these in
   FlowRead" link on those pages is the cheapest install path we have.
 
