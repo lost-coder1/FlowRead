@@ -5,3 +5,8 @@ dist
 
 # Ignore the output video from Git but not videos you import into src/.
 out
+
+# Generated illustrations and clips (scripts/runware*.mjs regenerates them);
+# the spend log is kept.
+public/scenes/*/*
+!public/scenes/*/cost.log

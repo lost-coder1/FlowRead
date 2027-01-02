@@ -90,3 +90,71 @@ export const STRINGS: Record<Locale, Strings> = {
     store: "Google Play पर उपलब्ध",
   },
 };
+
+/* Phase 18's shorts. A story told to the viewer in the second person, so no
+   user is invented and no testimonial is implied (section 1.5). Every figure
+   is one already published with its source: 21 books a year is the reading-
+   speed post's own arithmetic (238 wpm, 275 words a page, 20 minutes a day,
+   300-page books), and the footnote says so on screen. */
+/* S1 -- "Page 12" (script: video/scripts/S1-page-12.md). One story, two
+   characters: the name and the pronoun are the only things that change, so
+   both cuts are built from one template and cannot drift apart. English only:
+   the Tier 1 audience is the target (owner, 2026-12-31), and a Hindi cut
+   would need its own signed-off lines (section 16).
+
+   U+00A0 joins the last two words where a caption would otherwise strand
+   one on its own line. */
+export type S1Character = "emily" | "jake";
+
+export type ShortS1Strings = {
+  wants: string;
+  every: string;
+  phone: string;
+  five: string;
+  clockA: string;
+  clockB: string;
+  deleted: string;
+  blocker: string;
+  reflex: string;
+  thaler: string;
+  idea: string;
+  taps: string;
+  choice: string;
+  most: string;
+  skips: string;
+  finished: string;
+  closing: string;
+};
+
+/* she / her (possessive) / her (object): "his call" but "taps him". */
+const s1 = (name: string, she: string, her: string, herObj: string): ShortS1Strings => {
+  const cap = (w: string) => w[0].toUpperCase() + w.slice(1);
+  const She = cap(she);
+  return {
+    wants: `${name} wants to *read more.*`,
+    every: `Every night, ${she} picks up the\u00a0book.`,
+    phone: `And then *${her}\u00a0phone.*`,
+    five: `*\u201cJust five minutes.\u201d*`,
+    clockA: "11:47",
+    clockB: "12:52",
+    deleted: `${She} deleted Instagram. *It was back in two\u00a0days.*`,
+    blocker: `${She} tried a blocker. *Turned it off in a\u00a0week.*`,
+    reflex: `It was never about willpower. *It\u2019s a\u00a0reflex.*`,
+    thaler: `Nobel-winning economist Richard Thaler co-wrote a book called *Nudge.*`,
+    idea: `Make the better choice easier, *without taking any choice\u00a0away.*`,
+    taps: `When \u201cfive minutes\u201d turns into fifteen, *FlowRead taps ${herObj} on the\u00a0shoulder.*`,
+    choice: `Read a few pages first? Or continue to Instagram. *${cap(her)}\u00a0call.*`,
+    most: `Most nights, ${she} reads the few pages. *Some nights, a\u00a0chapter.*`,
+    skips: `Some nights ${she} skips it. *That\u2019s fine\u00a0too.*`,
+    finished: `Last week ${she} finished the book that sat on *page 12 for\u00a0months.*`,
+    closing: `No blocking. No willpower. *Just\u00a0a\u00a0nudge.*`,
+  };
+};
+
+export const SHORT_S1: Record<S1Character, ShortS1Strings> = {
+  emily: s1("Emily", "she", "her", "her"),
+  jake: s1("Jake", "he", "his", "him"),
+};
+
+/* The book drawn in the Nudge beat carries no title: real cover art is
+   somebody else's design, and the caption names the book. */

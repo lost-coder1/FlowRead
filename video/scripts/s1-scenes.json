@@ -1,0 +1,48 @@
+{
+  "short": "s1",
+  "model": "runware:101@1",
+  "width": 896,
+  "height": 1600,
+  "steps": 28,
+  "seed": 4127,
+  "style": "Flat editorial illustration with soft paper grain, simple shapes, low-key cinematic lighting. Palette: near-black warm charcoal background, deep brown shadows, warm off-white highlights, a single amber-gold lamp glow. Calm, quiet, late night mood. No text, no letters, no numbers, no logos, no faces visible",
+  "scenes": [
+    {
+      "id": "t1-nightstand",
+      "prompt": "Vertical composition. A bedside nightstand at night beside a bed, a small lamp casting a warm amber pool of light, a closed hardcover book lying on the nightstand with a thin red ribbon bookmark sticking out near the front, a smartphone face down next to it, dark bedroom behind"
+    },
+    {
+      "id": "t2-scroll",
+      "prompt": "Vertical composition. Seen from behind and slightly above, a young woman lying in bed in a dark bedroom, only the back of her head and shoulder visible, holding a glowing smartphone, cold blue-white screen light on her hand and pillow, the bedside lamp switched off, a closed book on the nightstand in shadow"
+    },
+    {
+      "id": "t3-reading",
+      "prompt": "Vertical composition. Close view of two hands holding an open paperback book in bed, the bedside lamp on, warm amber light on the pages and the blanket, a smartphone resting face down on the blanket beside the book, cozy and calm"
+    },
+    {
+      "id": "reach",
+      "prompt": "Vertical composition. Close view of a bedside nightstand at night, the small lamp on with a warm amber pool of light, a closed hardcover book with a thin red ribbon bookmark, and a smartphone lying next to it whose screen has just lit up with cold blue-white light. A single hand in a dark grey sweater sleeve, plain short nails, reaching from the right edge past the book toward the phone"
+    },
+    {
+      "id": "scroll-f",
+      "prompt": "Vertical composition. Seen strictly from behind, the back of the head toward the viewer, the face completely hidden and turned away. A young woman with long dark hair lying on her side in bed in a dark bedroom, holding a glowing smartphone in front of her, cold blue-white screen light on her hand, hair and pillow. The bedside lamp is switched off and dark. A closed book lies on the nightstand in shadow"
+    },
+    {
+      "id": "scroll-m",
+      "prompt": "Vertical composition. Seen strictly from behind, the back of the head toward the viewer, the face completely hidden and turned away. A young man with short dark hair lying on his side in bed in a dark bedroom, holding a glowing smartphone in front of him, cold blue-white screen light on his hand, hair and pillow. The bedside lamp is switched off and dark. A closed book lies on the nightstand in shadow"
+    },
+    {
+      "id": "thumb",
+      "prompt": "Vertical composition. Extreme close-up of a hand holding a smartphone in a dark room, the thumb raised and hovering just above the glowing screen, about to tap, the screen a soft blank blue-white glow with no interface, light falling on the thumb and fingers, dark grey sweater sleeve, plain short nails"
+    },
+    {
+      "id": "read-m",
+      "prompt": "Vertical composition. Close view of two large masculine hands with plain short nails and a dark grey sweater sleeve holding an open paperback book in bed, a bedside lamp on above, warm amber light on the pages and the blanket, a smartphone resting face down on the blanket beside the book, cozy and calm",
+      "seed": 4127
+    },
+    {
+      "id": "shelf",
+      "prompt": "Vertical composition. A small wooden bookshelf on a wall in a dark bedroom lit by a warm amber lamp, a row of book spines of different heights and muted colours, one gap in the row, and a hand in a dark grey sweater sleeve sliding a closed hardcover book with a red ribbon bookmark into the gap"
+    }
+  ]
+}

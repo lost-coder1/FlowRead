@@ -607,7 +607,7 @@ without sound (most are watched muted), the Play link in the description with it
 
 | # | Short | Built from | Needs footage? |
 |---|---|---|---|
-| S1 | **"What happens when I open Instagram now"** — drawn feed, thumb reaches, nudge, two pages, unlock | `Feed.tsx`, clips 01–03 | existing |
+| S1 | **"Page 12"** — rebuilt 2026-12-31 as a character story (owner: the first cut "looks like a feature list"). Script `video/scripts/S1-page-12.md`: someone wants to read more, loses the evening to the phone, deleting and blocking did not stick, the nudge leaves the choice, most nights a few pages, the book off page 12. ✅ **four cuts rendered**: `ShortS1-{Emily,Jake}-{A,B}` — A (42s) carries the Thaler/*Nudge* beat, B (36s) does not; **owner to pick**. Illustrations and clips generated on Runware (`scripts/runware*.mjs`, $2.57, logged per call in `public/scenes/s1/cost.log`; images gitignored). English only: shorts target Tier 1 (owner, 2026-12-31). Open: the nudge footage shows "1 of 10 today" (owner's cap), the default is 3 | `Feed.tsx`, clip 01, Runware scenes | Runware credits |
 | S2 | **"20 minutes of scrolling a day is ~21 books a year"** — the arithmetic animated, line by line | the scroll-to-books tool's figures (238 wpm, 275 words/page) | none |
 | S3 | **"The average reader does 238 words a minute, not 300"** — the myth and the source | the reading-speed post (Brysbaert 2019) | none |
 | S4 | **"Five ways to read the same page"** — Page, RSVP, Chunk, Focus Bold, Scroll, one beat each | clip 02 + drawn stages | partly |

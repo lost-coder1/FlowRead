@@ -25,8 +25,10 @@ type Token = { w: string; accent: boolean };
 function tokenize(text: string): Token[] {
   const out: Token[] = [];
   text.split("*").forEach((part, i) => {
+    /* Not \s: that matches U+00A0, and a non-breaking space is how a string
+       keeps its last two words together on a wrapped line. */
     part
-      .split(/\s+/)
+      .split(/[ \t\n\r]+/)
       .filter(Boolean)
       .forEach((w) => {
         if (/^[.,;:!?'")\]।]+$/.test(w) && out.length) out[out.length - 1].w += w;
