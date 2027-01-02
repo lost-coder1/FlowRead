@@ -158,3 +158,10 @@ export const SHORT_S1: Record<S1Character, ShortS1Strings> = {
 
 /* The book drawn in the Nudge beat carries no title: real cover art is
    somebody else's design, and the caption names the book. */
+
+/* The YouTube channel banner (Phase 18.2). English only, like the shorts. */
+export const BANNER = {
+  tagline: "Read more. Scroll less.",
+  sub: "A gentle nudge to read, right when you reach for the feed.",
+  store: "Free to start on Google Play",
+};

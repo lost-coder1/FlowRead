@@ -621,6 +621,11 @@ source** (§1.5); a short is not where a new figure is introduced.
 
 **Decided 2026-12-30 (owner): a faceless FlowRead account** on YouTube Shorts and Instagram,
 under the brand name. **The shorts tell a story of the app's benefit, not a feature list** (owner).
+**YouTube channel kit (2027-01-02):** name, handle, description and links in
+`video/scripts/youtube-channel.md`; banner `video/out/youtube-banner.png` from the `YouTubeBanner`
+still. Its link tag is `utm_source=youtube&utm_medium=channel`. Shorts descriptions do not make links
+clickable, so the About page and a pinned comment carry the link. ✅ **Channel created 2027-01-02 (owner).**
+**S1 posted 2027-01-02 (owner): `ShortS1-Jake-A`** as a YouTube Short, an Instagram Reel and an Instagram story. Its link tag is `utm_campaign=s1`; title and description are in `youtube-channel.md`.
 
 ### 18.3 The blog — one post a week, each with its short
 Comparison and how-to searches with intent: *Opal alternative for Android*, *ScreenZen
