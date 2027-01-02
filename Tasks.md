@@ -629,6 +629,16 @@ clickable, so the About page and a pinned comment carry the link. ✅ **Channel 
 **S1 posted 2027-01-02 (owner): `ShortS1-Jake-A`** as a YouTube Short, an Instagram Reel and an Instagram story. Its link tag is `utm_campaign=s1`; title and description are in `youtube-channel.md`.
 
 ### 18.3 The blog — one post a week, each with its short
+
+**The content is about reading more, not about the app (owner, 2027-01-02).** A post earns its place
+by helping someone read more, whether or not they install anything; the app is mentioned where it
+genuinely helps, once, near the end, and some posts will not mention it at all. The pillars:
+**the habit** (getting back into reading, reading instead of scrolling at night, finishing books),
+**reading itself** (speed, focus, comprehension, how long a book takes: the cluster Search Console
+already shows Google trusting us with), **finding books** (free and legal; the Z-Library post's
+promised companion) and **the phone** (doomscrolling, screen time). The tools are this pillar's
+non-app helpers. **First signal, 2027-01-02:** 67 queries, nearly all reading-speed variants on
+`/blog/average-reading-speed/`, 0 clicks.
 Comparison and how-to searches with intent: *Opal alternative for Android*, *ScreenZen
 alternative*, *how to read more books*, *how to stop doomscrolling*. **Each scores 80+ on
 `scripts/blog-seo-check.mjs` before upload** (`Claude.md` §28.4). **No video on the site — not the
@@ -660,7 +670,8 @@ file; comments closed, category `blog`, excerpt = the meta description, AIOSEO f
 | 3 | r/androidapps | S4, S6 | how to read more books |
 | 4 | Indian community | Hindi S3, S6 | ScreenZen alternative |
 
-AlternativeTo and `castefreeindia.com` in week 1. **Review on day 30 against the referrer counts**
+AlternativeTo in week 1 (✅). **`castefreeindia.com` is on hold (owner, 2027-01-02).** Week 1's
+r/nosurf draft: `docs/growth/reddit-01-nosurf.md`. **Review on day 30 against the referrer counts**
 and keep only what worked.
 
 ## Phase 17 — International (opened 2026-12-10)
