@@ -1,0 +1,14 @@
+2026-12-31T11:46:33.074Z t1-nightstand runware:101@1 $0.00572
+2026-12-31T11:46:40.975Z t2-scroll runware:101@1 $0.00572
+2026-12-31T11:46:48.894Z t3-reading runware:101@1 $0.00572
+2026-12-31T11:56:35.532Z v1-reading alibaba:wan@3.0 5s $0.5038
+2026-12-31T11:58:11.739Z reach runware:101@1 $0.00572
+2026-12-31T11:58:21.100Z scroll-f runware:101@1 $0.00572
+2026-12-31T11:58:30.025Z scroll-m runware:101@1 $0.00572
+2026-12-31T11:58:38.338Z thumb runware:101@1 $0.00572
+2026-12-31T11:58:46.951Z read-m runware:101@1 $0.00572
+2026-12-31T11:58:55.657Z shelf runware:101@1 $0.00572
+2026-12-31T12:00:12.534Z v3-thumb alibaba:wan@3.0 5s $0.5038
+2026-12-31T12:00:13.148Z v2-reach alibaba:wan@3.0 5s $0.5038
+2026-12-31T12:00:13.228Z v1m-reading alibaba:wan@3.0 5s $0.5038
+2026-12-31T12:00:57.355Z v4-shelf alibaba:wan@3.0 5s $0.5038

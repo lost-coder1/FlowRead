@@ -24,9 +24,13 @@ const PlayMark: React.FC<{ size: number }> = ({ size }) => (
   </svg>
 );
 
-export const EndCard: React.FC<{ portrait?: boolean; locale?: Locale }> = ({
+/* `bare` drops the tagline and the feature row: a story short closes on its
+   own line, and three features under it would turn the ending back into the
+   feature list the story replaced (owner, 2026-12-31). The promo never sets it. */
+export const EndCard: React.FC<{ portrait?: boolean; locale?: Locale; bare?: boolean }> = ({
   portrait = false,
   locale = "en",
+  bare = false,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -64,7 +68,7 @@ export const EndCard: React.FC<{ portrait?: boolean; locale?: Locale }> = ({
           </div>
         </div>
 
-        {(() => {
+        {bare ? null : (() => {
           /* 76 is the Latin box this card shipped with -- looser than the
              caption's 1.18 and deliberately so. Only the Devanagari case is
              computed, so the English card is byte-for-byte what it was. */
@@ -91,7 +95,7 @@ export const EndCard: React.FC<{ portrait?: boolean; locale?: Locale }> = ({
             footnote, when it is in fact the whole objection-handling: no
             sign-up, no connection, no card. Full brightness, larger, and
             arriving one at a time so each is actually read. */}
-        <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
+        <div style={{ display: bare ? "none" : "flex", alignItems: "center", gap: 22 }}>
           {S.features.map((item, i) => (
             <React.Fragment key={item}>
               {i > 0 ? (

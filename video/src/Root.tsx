@@ -5,7 +5,7 @@ import { PromoVertical, V_WIDTH, V_HEIGHT } from "./flowread/PromoVertical";
 import { FPS, WIDTH, HEIGHT } from "./flowread/theme";
 import { FgsDemo, W as FGS_W, H as FGS_H, TOTAL_FRAMES as FGS_FRAMES } from "./flowread/FgsDemo";
 import { Locale } from "./flowread/strings";
-import { ShortS1, S1_FRAMES, S1_WIDTH, S1_HEIGHT } from "./flowread/ShortS1";
+import { ShortS1, s1Frames, S1_WIDTH, S1_HEIGHT } from "./flowread/ShortS1";
 
 /* Four renders off two compositions: the orientation is layout, the locale is
    copy, and neither duplicates the edit. */
@@ -44,16 +44,22 @@ export const RemotionRoot: React.FC = () => (
       height={FGS_H}
     />
 
-    {/* Phase 18's shorts. English only until the owner signs off the Hindi
-        lines in strings.ts (section 16); the HI cut is one more entry here. */}
-    <Composition
-      id="ShortS1"
-      component={ShortS1}
-      durationInFrames={S1_FRAMES}
-      fps={FPS}
-      width={S1_WIDTH}
-      height={S1_HEIGHT}
-      defaultProps={{ locale: "en" as Locale }}
-    />
+    {/* Phase 18's shorts. S1 is four cuts of one script (owner, 2026-12-31):
+        Emily or Jake, with (A) or without (B) the Nudge beat. English only:
+        the shorts are for the Tier 1 audience. */}
+    {(["emily", "jake"] as const).flatMap((character) =>
+      ([true, false] as const).map((nudgeBook) => (
+        <Composition
+          key={`${character}-${nudgeBook}`}
+          id={`ShortS1-${character === "emily" ? "Emily" : "Jake"}-${nudgeBook ? "A" : "B"}`}
+          component={ShortS1}
+          durationInFrames={s1Frames(nudgeBook)}
+          fps={FPS}
+          width={S1_WIDTH}
+          height={S1_HEIGHT}
+          defaultProps={{ character, nudgeBook }}
+        />
+      )),
+    )}
   </>
 );

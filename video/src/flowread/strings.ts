@@ -96,53 +96,65 @@ export const STRINGS: Record<Locale, Strings> = {
    is one already published with its source: 21 books a year is the reading-
    speed post's own arithmetic (238 wpm, 275 words a page, 20 minutes a day,
    300-page books), and the footnote says so on screen. */
+/* S1 -- "Page 12" (script: video/scripts/S1-page-12.md). One story, two
+   characters: the name and the pronoun are the only things that change, so
+   both cuts are built from one template and cannot drift apart. English only:
+   the Tier 1 audience is the target (owner, 2026-12-31), and a Hindi cut
+   would need its own signed-off lines (section 16).
+
+   U+00A0 joins the last two words where a caption would otherwise strand
+   one on its own line. */
+export type S1Character = "emily" | "jake";
+
 export type ShortS1Strings = {
-  late: string;
-  late2: string;
-  book: string;
-  bookPage: string;
+  wants: string;
+  every: string;
+  phone: string;
+  five: string;
+  clockA: string;
+  clockB: string;
+  deleted: string;
+  blocker: string;
   reflex: string;
-  question: string;
+  thaler: string;
+  idea: string;
+  taps: string;
   choice: string;
-  pages: string;
-  still: string;
-  twenty: string;
-  books: string;
-  footnote: string;
+  most: string;
+  skips: string;
+  finished: string;
+  closing: string;
 };
 
-/* The non-breaking spaces are deliberate: Caption wraps on whitespace, and
-   without them a line ends with one stranded word ("call.", "year."). */
-export const SHORT_S1: Record<Locale, ShortS1Strings> = {
-  en: {
-    late: "11:47 pm. *Just five more minutes.*",
-    late2: "That was *forty minutes* ago.",
-    book: "The book you meant to read is *still on page 12*.",
-    bookPage: "p. 12",
-    reflex: "Next day. *Same reflex.*",
-    question: "But this time, *a question*.",
-    choice: "Read first, or go straight in. *Your call.*",
-    pages: "Two pages. *Then a few more.*",
-    still: "Instagram is *still there*. You just read first.",
-    twenty: "*Twenty minutes* a day, instead.",
-    books: "That's about *21 books* a year.",
-    footnote: "At the average 238 words a minute, 275 words a page, 300-page books",
-  },
-  /* NOT SIGNED OFF -- drafted so the Hindi cut can be laid out and checked
-     for fit. The Hindi composition is not registered until the owner has
-     approved every line (section 16). */
-  hi: {
-    late: "रात 11:47। *बस पाँच मिनट और।*",
-    late2: "वो *चालीस मिनट* पहले की बात थी।",
-    book: "जो किताब पढ़नी थी, वो *अब भी पेज 12 पर है*।",
-    bookPage: "पेज 12",
-    reflex: "अगला दिन। *वही आदत।*",
-    question: "पर इस बार, *एक सवाल*।",
-    choice: "पहले पढ़ें, या सीधे जाएं। *फैसला आपका।*",
-    pages: "दो पन्ने। *फिर कुछ और।*",
-    still: "Instagram *वहीं है*। बस आपने पहले पढ़ा।",
-    twenty: "रोज़ *बीस मिनट*, स्क्रॉल की जगह।",
-    books: "यानी साल में लगभग *21 किताबें*।",
-    footnote: "औसतन 238 शब्द प्रति मिनट, 275 शब्द प्रति पेज, 300 पेज की किताबें",
-  },
+/* she / her (possessive) / her (object): "his call" but "taps him". */
+const s1 = (name: string, she: string, her: string, herObj: string): ShortS1Strings => {
+  const cap = (w: string) => w[0].toUpperCase() + w.slice(1);
+  const She = cap(she);
+  return {
+    wants: `${name} wants to *read more.*`,
+    every: `Every night, ${she} picks up the\u00a0book.`,
+    phone: `And then *${her}\u00a0phone.*`,
+    five: `*\u201cJust five minutes.\u201d*`,
+    clockA: "11:47",
+    clockB: "12:52",
+    deleted: `${She} deleted Instagram. *It was back in two\u00a0days.*`,
+    blocker: `${She} tried a blocker. *Turned it off in a\u00a0week.*`,
+    reflex: `It was never about willpower. *It\u2019s a\u00a0reflex.*`,
+    thaler: `Nobel-winning economist Richard Thaler co-wrote a book called *Nudge.*`,
+    idea: `Make the better choice easier, *without taking any choice\u00a0away.*`,
+    taps: `When \u201cfive minutes\u201d turns into fifteen, *FlowRead taps ${herObj} on the\u00a0shoulder.*`,
+    choice: `Read a few pages first? Or continue to Instagram. *${cap(her)}\u00a0call.*`,
+    most: `Most nights, ${she} reads the few pages. *Some nights, a\u00a0chapter.*`,
+    skips: `Some nights ${she} skips it. *That\u2019s fine\u00a0too.*`,
+    finished: `Last week ${she} finished the book that sat on *page 12 for\u00a0months.*`,
+    closing: `No blocking. No willpower. *Just\u00a0a\u00a0nudge.*`,
+  };
 };
+
+export const SHORT_S1: Record<S1Character, ShortS1Strings> = {
+  emily: s1("Emily", "she", "her", "her"),
+  jake: s1("Jake", "he", "his", "him"),
+};
+
+/* The book drawn in the Nudge beat carries no title: real cover art is
+   somebody else's design, and the caption names the book. */
