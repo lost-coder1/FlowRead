@@ -644,7 +644,7 @@ came from** (Play's IP policy; this page, the app and the account share one owne
 sourced to the DOJ release and TorrentFreak. The legal free-books list is its own post (owner).
 ✅ **Uploaded as a WordPress draft 2027-01-02: post 28**, content verified byte-identical to the repo
 file; comments closed, category `blog`, excerpt = the meta description, AIOSEO focus keyphrase set.
-**Owner to review and publish.** After any wp-admin edit, pull the content back into the repo (§28.4).
+✅ **Published 2027-01-02** at `/blog/download-books-from-z-library/`, unedited from the repo copy (hash-checked); title, meta description, canonical, images and sitemap entry verified live. After any wp-admin edit, pull the content back into the repo (§28.4).
 
 ### 18.4 Free listings, once
 - **AlternativeTo**: FlowRead as an alternative to one sec, Opal and ScreenZen — people on those
