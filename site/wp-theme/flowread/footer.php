@@ -22,6 +22,8 @@
 			</div>
 			<div>
 				<p class="small"><a href="https://play.google.com/store/apps/details?id=com.flowread.app">Google Play</a> ·
+          <a href="https://www.youtube.com/channel/UCJKnZ6Gh_SLOpcIi5FCQriw" rel="me">YouTube</a> ·
+          <a href="https://www.instagram.com/flowread_app" rel="me">Instagram</a> ·
 					<a href="/privacy/"><?php esc_html_e( 'Privacy policy', 'flowread' ); ?></a></p>
 				<p class="small muted"><?php esc_html_e( 'Android only. Google Play and the Play logo are trademarks of Google LLC.', 'flowread' ); ?></p>
 			</div>
