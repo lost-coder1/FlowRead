@@ -642,7 +642,9 @@ seizure, copycat sites harvesting logins), then turns to reading an EPUB or PDF 
 that works is a piracy guide whatever its tone), and **the reading half never says where the file
 came from** (Play's IP policy; this page, the app and the account share one owner). Facts are
 sourced to the DOJ release and TorrentFreak. The legal free-books list is its own post (owner).
-Not yet uploaded.
+✅ **Uploaded as a WordPress draft 2027-01-02: post 28**, content verified byte-identical to the repo
+file; comments closed, category `blog`, excerpt = the meta description, AIOSEO focus keyphrase set.
+**Owner to review and publish.** After any wp-admin edit, pull the content back into the repo (§28.4).
 
 ### 18.4 Free listings, once
 - **AlternativeTo**: FlowRead as an alternative to one sec, Opal and ScreenZen — people on those
