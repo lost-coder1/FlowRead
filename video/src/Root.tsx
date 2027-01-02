@@ -6,6 +6,7 @@ import { FPS, WIDTH, HEIGHT } from "./flowread/theme";
 import { FgsDemo, W as FGS_W, H as FGS_H, TOTAL_FRAMES as FGS_FRAMES } from "./flowread/FgsDemo";
 import { Locale } from "./flowread/strings";
 import { ShortS1, s1Frames, S1_WIDTH, S1_HEIGHT } from "./flowread/ShortS1";
+import { Banner, BANNER_W, BANNER_H } from "./flowread/Banner";
 
 /* Four renders off two compositions: the orientation is layout, the locale is
    copy, and neither duplicates the edit. */
@@ -61,5 +62,15 @@ export const RemotionRoot: React.FC = () => (
         />
       )),
     )}
+
+    {/* The YouTube channel banner: a still, rendered with `remotion still`. */}
+    <Composition
+      id="YouTubeBanner"
+      component={Banner}
+      durationInFrames={1}
+      fps={FPS}
+      width={BANNER_W}
+      height={BANNER_H}
+    />
   </>
 );
