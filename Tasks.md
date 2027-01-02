@@ -624,7 +624,7 @@ under the brand name. **The shorts tell a story of the app's benefit, not a feat
 **YouTube channel kit (2027-01-02):** name, handle, description and links in
 `video/scripts/youtube-channel.md`; banner `video/out/youtube-banner.png` from the `YouTubeBanner`
 still. **The site footer links both channels** (every static page and the WordPress `footer.php`,
-2027-01-02; deploy owed). Its link tag is `utm_source=youtube&utm_medium=channel`. Shorts descriptions do not make links
+2027-01-02; ✅ deployed the same day, 7 static pages verified byte-identical against the hosted copy, blog footer checked rendered). Its link tag is `utm_source=youtube&utm_medium=channel`. Shorts descriptions do not make links
 clickable, so the About page and a pinned comment carry the link. ✅ **Channel created 2027-01-02 (owner).**
 **S1 posted 2027-01-02 (owner): `ShortS1-Jake-A`** as a YouTube Short, an Instagram Reel and an Instagram story. Its link tag is `utm_campaign=s1`; title and description are in `youtube-channel.md`.
 
@@ -634,6 +634,15 @@ alternative*, *how to read more books*, *how to stop doomscrolling*. **Each scor
 `scripts/blog-seo-check.mjs` before upload** (`Claude.md` §28.4). **No video on the site — not the
 landing page, not the blog** (owner, 2027-01-02): the shorts live on YouTube and Instagram only. It
 compounds over months; it runs beside 18.1, never instead of it.
+
+**Z-Library post (drafted 2027-01-02, owner's idea): `site/blog-posts/download-books-from-z-library.html`**,
+scored 89. A deadpan "complete guide" whose four steps are honest about what happens (the 2022
+seizure, copycat sites harvesting logins), then turns to reading an EPUB or PDF in FlowRead.
+**Binding on it and any edit to it:** no real address, mirror or workaround, ever (§12.1 — a guide
+that works is a piracy guide whatever its tone), and **the reading half never says where the file
+came from** (Play's IP policy; this page, the app and the account share one owner). Facts are
+sourced to the DOJ release and TorrentFreak. The legal free-books list is its own post (owner).
+Not yet uploaded.
 
 ### 18.4 Free listings, once
 - **AlternativeTo**: FlowRead as an alternative to one sec, Opal and ScreenZen — people on those
